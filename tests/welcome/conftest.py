@@ -3,6 +3,7 @@
 
 import pytest
 
+from pages import SolutionLibraryPanel
 from pages.main_window_page import MainWindowPage
 from pages.welcome_page import WelcomePage
 from utils.mech_vision_app import MechVisionApp, wait_for_main_window
@@ -32,3 +33,12 @@ def main_page(mech_app) -> MainWindowPage:
         main_handle = wait_for_main_window(timeout=60)
 
     return MainWindowPage.attach(main_handle, timeout=60)
+
+@pytest.fixture
+def library(welcome_page: WelcomePage) -> SolutionLibraryPanel:
+    panel = welcome_page.create_from_library()
+    try:
+        yield panel
+    finally:
+        if panel.is_open():
+            panel.back_to_welcome()

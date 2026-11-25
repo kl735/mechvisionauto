@@ -8,6 +8,8 @@ import time
 from pywinauto import Application
 
 from utils.window_helper import (
+    is_window_alive,
+    is_window_visible,
     process_id_from_window,
     visible_process_windows,
     wait_window_hidden,
@@ -34,6 +36,7 @@ class PythonPackageManagerPage:
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
         self.timeout = timeout
+        self._handle = window.handle
         self._validate_window()
 
     @classmethod
@@ -91,7 +94,7 @@ class PythonPackageManagerPage:
     @property
     def handle(self) -> int:
         """返回窗口原生句柄。"""
-        return self.window.handle
+        return self._handle
 
     @property
     def element_info(self):
@@ -99,15 +102,12 @@ class PythonPackageManagerPage:
         return self.window.element_info
 
     def exists(self, timeout: float = 1) -> bool:
-        """判断窗口是否存在。"""
-        try:
-            return self.window.exists(timeout=timeout)
-        except Exception:
-            return False
+        """判断窗口是否存在。关窗后不走 UIA，避免 ElementFromHandle COMError。"""
+        return is_window_alive(self._handle)
 
     def is_visible(self) -> bool:
-        """判断窗口是否可见。"""
-        return self.exists() and self.window.is_visible()
+        """判断窗口是否可见。关窗后按 Win32 句柄判断。"""
+        return is_window_visible(self._handle)
 
     def focus(self) -> None:
         """使用 Win32 句柄将窗口置于前台。"""

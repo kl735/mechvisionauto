@@ -1,0 +1,205 @@
+# coding: utf-8
+"""Mech-Vision 消息弹窗 Page Object。"""
+
+from __future__ import annotations
+
+import time
+
+from pywinauto import Application
+
+from utils.window_helper import (
+    process_id_from_window,
+    visible_process_windows,
+    wait_window_hidden,
+)
+
+
+class StyledMessageDialog:
+    """封装 mmind::StyledMessageBox 提示框的共用操作。"""
+
+    MESSAGE_BOX_CLASS = "mmind::StyledMessageBox"
+    WINDOW_TITLE = "Mech-Vision"
+    EXPECTED_TEXT = ""
+
+    def __init__(self, window, timeout: float = 10) -> None:
+        self.window = window
+        self.timeout = timeout
+
+    @classmethod
+    def wait_for_open(
+        cls,
+        reference_hwnd: int,
+        timeout: float = 10,
+    ) -> "StyledMessageDialog":
+        """等待同一进程中、文案匹配的 StyledMessageBox。"""
+        process_id = process_id_from_window(reference_hwnd)
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for hwnd in visible_process_windows(process_id):
+                if hwnd == reference_hwnd:
+                    continue
+                try:
+                    app = Application(backend="uia").connect(handle=hwnd)
+                    window = app.window(handle=hwnd)
+                    info = window.element_info
+                    if (
+                        info.class_name != cls.MESSAGE_BOX_CLASS
+                        or info.name != cls.WINDOW_TITLE
+                    ):
+                        continue
+                    dialog = cls(window, timeout)
+                    if (
+                        not cls.EXPECTED_TEXT
+                        or cls.EXPECTED_TEXT in dialog.message_text()
+                    ):
+                        return dialog
+                except Exception:
+                    continue
+            time.sleep(0.1)
+        raise TimeoutError(
+            f"未出现提示框：{cls.EXPECTED_TEXT or cls.MESSAGE_BOX_CLASS}"
+        )
+
+    def message_text(self) -> str:
+        """获取提示框中的可见文本。"""
+        texts = [
+            control.window_text().strip()
+            for control in self.window.descendants(control_type="Text")
+            if control.is_visible() and control.window_text().strip()
+        ]
+        return "\n".join(dict.fromkeys(texts))
+
+    def named_buttons(self) -> list[str]:
+        """返回提示框中可见按钮的标题。"""
+        return [
+            button.window_text().strip()
+            for button in self.window.descendants(control_type="Button")
+            if button.is_visible() and button.window_text().strip()
+        ]
+
+    def confirm_button(self):
+        """定位“确定”按钮。"""
+        button = self.window.child_window(
+            title="确定",
+            control_type="Button",
+        )
+        button.wait("exists visible enabled", timeout=self.timeout)
+        return button
+
+    def confirm(self) -> None:
+        """点击“确定”并等待提示框关闭。"""
+        hwnd = self.window.handle
+        self.confirm_button().invoke()
+        wait_window_hidden(hwnd, timeout=self.timeout)
+
+
+class InvalidSolutionDialog(StyledMessageDialog):
+    """封装选择非方案文件夹后弹出的提示框。"""
+
+    EXPECTED_TEXT = "无效方案文件夹"
+
+
+class LatestLibraryResourceDialog(StyledMessageDialog):
+    """封装“当前已是最新案例库资源”提示框。"""
+
+    EXPECTED_TEXT = "当前已是最新案例库资源"
+
+
+class DuplicateNameDialog(StyledMessageDialog):
+    """封装案例库创建时已存在同名方案/工程的提示框。"""
+
+    EXPECTED_TEXT = "此位置已存在同名方案"
+
+
+class DownloadConfirmDialog:
+    """封装案例库下载资源时的确认提示框。"""
+
+    MESSAGE_BOX_CLASSES = {
+        "mmind::StyledMessageBox",
+        "#32770",
+    }
+    YES_TITLES = ("确定", "是(Y)", "是(&Y)", "是", "Yes", "Yes(Y)")
+
+    def __init__(self, window, timeout: float = 10) -> None:
+        self.window = window
+        self.timeout = timeout
+
+    @classmethod
+    def wait_for_open(
+        cls,
+        reference_hwnd: int,
+        timeout: float = 10,
+    ) -> "DownloadConfirmDialog":
+        """等待同一进程中的下载确认框出现。"""
+        process_id = process_id_from_window(reference_hwnd)
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for hwnd in visible_process_windows(process_id):
+                if hwnd == reference_hwnd:
+                    continue
+                try:
+                    app = Application(backend="uia").connect(handle=hwnd)
+                    window = app.window(handle=hwnd)
+                    info = window.element_info
+                    dialog = cls(window, timeout=10)
+                    class_name = info.class_name or ""
+                    if (
+                        class_name in cls.MESSAGE_BOX_CLASSES
+                        or "MessageBox" in class_name
+                        or dialog.yes_button_control() is not None
+                    ):
+                        if dialog.yes_button_control() is not None:
+                            return dialog
+                except Exception:
+                    continue
+            time.sleep(0.1)
+        raise TimeoutError("未出现案例库下载确认框")
+
+    def yes_button_control(self):
+        """定位“是”或“确定”按钮，找不到时返回 None。"""
+        try:
+            buttons = self.window.descendants(control_type="Button")
+        except Exception:
+            return None
+        for button in buttons:
+            title = button.window_text().strip()
+            if (
+                title in self.YES_TITLES
+                or title.startswith("是")
+                or title.lower().startswith("yes")
+            ):
+                return button
+        return None
+
+    def named_buttons(self) -> list[str]:
+        """返回确认框中可见按钮的标题。"""
+        return [
+            button.window_text().strip()
+            for button in self.window.descendants(control_type="Button")
+            if button.is_visible() and button.window_text().strip()
+        ]
+
+    def cancel_button(self):
+        """定位“取消”按钮，找不到时返回 None。"""
+        try:
+            buttons = self.window.descendants(control_type="Button")
+        except Exception:
+            return None
+        for button in buttons:
+            title = button.window_text().strip()
+            if (
+                title in ("取消", "取消(N)", "取消(&N)", "Cancel")
+                or title.startswith("取消")
+            ):
+                return button
+        return None
+
+    def confirm(self) -> None:
+        """点击“是”并等待确认框关闭。"""
+        button = self.yes_button_control()
+        if button is None:
+            raise LookupError("下载确认框中未找到“是”按钮")
+        hwnd = self.window.handle
+        self.window.set_focus()
+        button.invoke()
+        wait_window_hidden(hwnd, timeout=self.timeout)

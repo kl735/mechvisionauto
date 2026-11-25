@@ -9,8 +9,11 @@ from pywinauto import Application
 from pywinauto.mouse import click, keyboard, scroll
 from pywinauto.timings import wait_until
 
+from pages.folder_dialog import FolderDialog
+from pages.message_dialog import DownloadConfirmDialog
 from utils.solution_library_resources import count_online_resources
 from utils.window_helper import (
+    is_window_alive,
     process_id_from_window,
     visible_process_windows,
     wait_window_hidden,
@@ -28,314 +31,6 @@ RECENT_PREFIX = f"{MAIN_PREFIX}.recentProjectsWidget"
 TEMPLATE_TITLE_PREFIX = f"{TEMPLATE_PREFIX}.titleBar"
 TEMPLATE_CARD_PREFIX = f"{TEMPLATE_PREFIX}.frame_cardInfo"
 TEMPLATE_DETAIL_PREFIX = f"{TEMPLATE_PREFIX}.widget_detail"
-
-class StyledMessageDialog:
-    """封装 mmind::StyledMessageBox 提示框的共用定位与确定操作。"""
-
-    MESSAGE_BOX_CLASS = "mmind::StyledMessageBox"
-    WINDOW_TITLE = "Mech-Vision"
-    EXPECTED_TEXT = ""
-
-    def __init__(self, window, timeout: float = 10) -> None:
-        self.window = window
-        self.timeout = timeout
-
-    @classmethod
-    def wait_for_open(
-        cls,
-        reference_hwnd: int,
-        timeout: float = 10,
-    ) -> "StyledMessageDialog":
-        """等待同一进程中、文案匹配的 StyledMessageBox。"""
-        process_id = process_id_from_window(reference_hwnd)
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            for hwnd in visible_process_windows(process_id):
-                if hwnd == reference_hwnd:
-                    continue
-                try:
-                    app = Application(backend="uia").connect(handle=hwnd)
-                    window = app.window(handle=hwnd)
-                    info = window.element_info
-                    if (
-                        info.class_name != cls.MESSAGE_BOX_CLASS
-                        or info.name != cls.WINDOW_TITLE
-                    ):
-                        continue
-                    dialog = cls(window, timeout)
-                    if (
-                        not cls.EXPECTED_TEXT
-                        or cls.EXPECTED_TEXT in dialog.message_text()
-                    ):
-                        return dialog
-                except Exception:
-                    continue
-            time.sleep(0.1)
-        raise TimeoutError(
-            f"未出现提示框：{cls.EXPECTED_TEXT or cls.MESSAGE_BOX_CLASS}"
-        )
-
-    def message_text(self) -> str:
-        """获取提示框中的可见文本。"""
-        texts = [
-            control.window_text().strip()
-            for control in self.window.descendants(control_type="Text")
-            if control.is_visible() and control.window_text().strip()
-        ]
-        return "\n".join(dict.fromkeys(texts))
-
-    def named_buttons(self) -> list[str]:
-        """返回提示框中可见按钮的标题。"""
-        return [
-            button.window_text().strip()
-            for button in self.window.descendants(control_type="Button")
-            if button.is_visible() and button.window_text().strip()
-        ]
-
-    def confirm_button(self):
-        """定位“确定”按钮。"""
-        button = self.window.child_window(
-            title="确定",
-            control_type="Button",
-        )
-        button.wait("exists visible enabled", timeout=self.timeout)
-        return button
-
-    def confirm(self) -> None:
-        """点击“确定”并等待提示框关闭。"""
-        hwnd = self.window.handle
-        self.confirm_button().invoke()
-        wait_window_hidden(hwnd, timeout=self.timeout)
-
-
-class InvalidSolutionDialog(StyledMessageDialog):
-    """封装选择非方案文件夹后弹出的提示框。"""
-
-    EXPECTED_TEXT = "无效方案文件夹"
-
-
-class LatestLibraryResourceDialog(StyledMessageDialog):
-    """封装“当前已是最新案例库资源”提示框。"""
-
-    EXPECTED_TEXT = "当前已是最新案例库资源"
-
-
-class DuplicateNameDialog(StyledMessageDialog):
-    """封装案例库创建时已存在同名方案/工程的提示框。"""
-
-    EXPECTED_TEXT = "此位置已存在同名方案"
-
-
-class DownloadConfirmDialog:
-    """封装案例库下载资源时的确认提示框。"""
-
-    MESSAGE_BOX_CLASSES = {
-        "mmind::StyledMessageBox",
-        "#32770",
-    }
-    YES_TITLES = ("确定", "是(Y)", "是(&Y)", "是", "Yes", "Yes(Y)")
-
-    def __init__(self, window, timeout: float = 10) -> None:
-        self.window = window
-        self.timeout = timeout
-
-    @classmethod
-    def wait_for_open(
-        cls,
-        reference_hwnd: int,
-        timeout: float = 10,
-    ) -> "DownloadConfirmDialog":
-        """等待同一进程中的下载确认框出现。"""
-        process_id = process_id_from_window(reference_hwnd)
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            for hwnd in visible_process_windows(process_id):
-                if hwnd == reference_hwnd:
-                    continue
-                try:
-                    app = Application(backend="uia").connect(handle=hwnd)
-                    window = app.window(handle=hwnd)
-                    info = window.element_info
-                    dialog = cls(window, timeout=10)
-                    class_name = info.class_name or ""
-                    if (
-                        class_name in cls.MESSAGE_BOX_CLASSES
-                        or "MessageBox" in class_name
-                        or dialog.yes_button_control() is not None
-                    ):
-                        if dialog.yes_button_control() is not None:
-                            return dialog
-                except Exception:
-                    continue
-            time.sleep(0.1)
-        raise TimeoutError("未出现案例库下载确认框")
-
-    def yes_button_control(self):
-        """定位“是”或“确定”按钮，找不到时返回 None。"""
-        try:
-            buttons = self.window.descendants(control_type="Button")
-        except Exception:
-            return None
-        for button in buttons:
-            title = button.window_text().strip()
-            if (
-                title in self.YES_TITLES
-                or title.startswith("是")
-                or title.lower().startswith("yes")
-            ):
-                return button
-        return None
-
-    def named_buttons(self) -> list[str]:
-        """返回确认框中可见按钮的标题。"""
-        return [
-            button.window_text().strip()
-            for button in self.window.descendants(control_type="Button")
-            if button.is_visible() and button.window_text().strip()
-        ]
-
-    def cancel_button(self):
-        """定位“取消”按钮，找不到时返回 None。"""
-        try:
-            buttons = self.window.descendants(control_type="Button")
-        except Exception:
-            return None
-        for button in buttons:
-            title = button.window_text().strip()
-            if title in ("取消", "取消(N)", "取消(&N)", "Cancel") or title.startswith("取消"):
-                return button
-        return None
-
-    def confirm(self) -> None:
-        """点击“是”并等待确认框关闭。"""
-        button = self.yes_button_control()
-        if button is None:
-            raise LookupError("下载确认框中未找到“是”按钮")
-        hwnd = self.window.handle
-        self.window.set_focus()
-        button.invoke()
-        wait_window_hidden(hwnd, timeout=self.timeout)
-
-
-class WelcomeFolderDialog:
-    """封装欢迎页“打开方案/工程”使用的 Windows 文件夹选择框。"""
-
-    CLASS_NAME = "#32770"
-
-    def __init__(self, window, timeout: float = 10) -> None:
-        self.window = window
-        self.timeout = timeout
-
-    @classmethod
-    def wait_for_open(
-        cls,
-        reference_hwnd: int,
-        title: str,
-        timeout: float = 10,
-    ) -> "WelcomeFolderDialog":
-        """等待与欢迎窗口同进程、标题匹配的文件夹选择框。"""
-        process_id = process_id_from_window(reference_hwnd)
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            for hwnd in visible_process_windows(process_id):
-                try:
-                    app = Application(backend="uia").connect(handle=hwnd)
-                    window = app.window(handle=hwnd)
-                    info = window.element_info
-                    if (
-                        info.name == title
-                        and info.class_name == cls.CLASS_NAME
-                    ):
-                        return cls(window, timeout)
-                except Exception:
-                    continue
-            time.sleep(0.1)
-        raise TimeoutError(f"未出现“{title}”文件夹选择窗口")
-
-    def is_open(self) -> bool:
-        """文件夹选择框当前是否可见。"""
-        return self.window.exists(timeout=1) and self.window.is_visible()
-    # def address_edit(self):
-    #     """激活地址栏并定位地址编辑框。"""
-    #     self.window.set_focus()
-    #     keyboard.send_keys("%d")
-    #     edit = self.window.child_window(
-    #         title="地址",
-    #         control_type="Edit",
-    #     )
-    #     edit.wait("exists visible", timeout=self.timeout)
-    #     return edit
-
-    def current_path(self) -> str:
-        """读取地址栏编辑框中的完整路径。"""
-        self.window.set_focus()
-        keyboard.send_keys("%d")
-        edit = self.window.child_window(
-            title="地址",
-            control_type="Edit",
-        )
-        edit.wait("exists visible", timeout=self.timeout)
-        return edit.wrapper_object().iface_value.CurrentValue.strip()
-
-    def cancel_button(self):
-        """定位文件夹选择框中的“取消”按钮。"""
-        button = self.window.child_window(
-            auto_id="2",
-            control_type="Button",
-        )
-        button.wait("exists visible enabled", timeout=self.timeout)
-        return button
-
-    def cancel(self) -> None:
-        """取消选择并等待文件夹选择框关闭。"""
-        hwnd = self.window.handle
-        self.cancel_button().invoke()
-        wait_window_hidden(hwnd, timeout=self.timeout)
-
-    def folder_label(self):
-        """定位说明当前选择类型的“文件夹:”文本。"""
-        label = self.window.child_window(
-            auto_id="1090",
-            control_type="Text",
-        )
-        label.wait("exists visible", timeout=self.timeout)
-        return label
-
-    def select_folder_button(self):
-        """定位“选择文件夹”按钮。"""
-        button = self.window.child_window(
-            auto_id="1",
-            control_type="Button",
-        )
-        button.wait("exists visible enabled", timeout=self.timeout)
-        return button
-
-    def folder_edit(self):
-        """定位底部文件夹路径输入框。"""
-        edit = self.window.child_window(
-            auto_id="1152",
-            control_type="Edit",
-        )
-        edit.wait("exists visible enabled", timeout=self.timeout)
-        return edit
-
-    # def current_path(self) -> str:
-    #     """读取地址栏中的当前文件夹路径。"""
-    #     for control in self.window.descendants(control_type="ToolBar"):
-    #         text = control.window_text().strip()
-    #         prefix = "地址:"
-    #         if text.startswith(prefix):
-    #             return text[len(prefix):].strip()
-    #     raise RuntimeError("未读取到文件夹选择框的当前路径")
-
-    def open_folder(self, folder) -> None:
-        """输入目标文件夹并点击“选择文件夹”。"""
-        edit = self.folder_edit().wrapper_object()
-        edit.set_edit_text(str(folder))
-        hwnd = self.window.handle
-        self.select_folder_button().invoke()
-        wait_window_hidden(hwnd, timeout=self.timeout)
-
 
 class RecentUsePanel:
     """封装首页“最近使用”区域的切换、定位和打开操作。"""
@@ -466,7 +161,6 @@ class RecentUsePanel:
             mapping[name] = group[-1]
         return mapping
 
-
     def name_texts(self) -> list[str]:
         """返回最近使用列表中的文档标题。"""
         names = self.name_items()
@@ -528,8 +222,14 @@ class SolutionLibraryPanel:
 
     def is_open(self) -> bool:
         """判断当前是否已切换到案例库页面。"""
-        title = self.title_label()
-        return title.exists(timeout=1) and title.is_visible()
+        hwnd = getattr(self.page, "_handle", None)
+        if hwnd is not None and not is_window_alive(hwnd):
+            return False
+        try:
+            title = self.title_label()
+            return title.exists(timeout=1) and title.is_visible()
+        except Exception:
+            return False
 
     def title_label(self):
         """定位左上角“案例库”标题文本。"""
@@ -668,60 +368,6 @@ class SolutionLibraryPanel:
             f"卡片={len(self.card_items()) if self.card_list().exists(timeout=1) else 0}"
         )
     
-
-    # def _fully_visible_card_items(self) -> list:
-    #     items = self.card_items()
-    #     if not items:
-    #         return []
-    #     list_rect = self.card_list().wrapper_object().rectangle()
-    #     full_height = max(item.rectangle().height() for item in items)
-    #     visible = []
-    #     for item in items:
-    #         rect = item.rectangle()
-    #         if rect.top < list_rect.top - 1:
-    #             continue
-    #         if rect.bottom > list_rect.bottom + 1:
-    #             continue
-    #         if full_height and rect.height() < full_height * 0.9:
-    #             continue
-    #         visible.append(item)
-    #     return visible or items[:1]
-
-    # def _select_card_control(self, card, previous: str = "") -> str:
-    #     self.page.main_window.set_focus()
-    #     card.click_input()
-    #     return self._wait_solution_name(previous, timeout=3)
-
-    # def _wait_solution_name(self, previous: str, timeout: float) -> str:
-    #     deadline = time.monotonic() + timeout
-    #     current = previous
-    #     while time.monotonic() < deadline:
-    #         try:
-    #             current = self.selected_solution_name()
-    #         except Exception:
-    #             current = previous
-    #         if current and (not previous or current != previous):
-    #             return current
-    #         time.sleep(0.1)
-    #     try:
-    #         return self.selected_solution_name() or previous
-    #     except Exception:
-    #         return previous
-
-    # def _wheel_card_list(self, down: bool, card=None) -> None:
-    #     target = card or (self._fully_visible_card_items() or [None])[-1]
-    #     if target is None:
-    #         return
-    #     rect = target.rectangle()
-    #     scroll(
-    #         coords=(
-    #             (rect.left + rect.right) // 2,
-    #             (rect.top + rect.bottom) // 2,
-    #         ),
-    #         wheel_dist=-4 if down else 4,
-    #     )
-    #     time.sleep(0.2)
-
     def tab_titles(self) -> list[str]:
         """当前分类栏中可见的一级，按界面顺序去重。"""
         titles: list[str] = []
@@ -941,11 +587,17 @@ class SolutionLibraryPanel:
     def selected_solution_name(self) -> str:
         """读取当前选中案例卡片对应的方案名称。"""
         edit = self.solution_name_edit().wrapper_object()
-        text = edit.window_text().strip()
-        if text:
-            return text
         return edit.iface_value.CurrentValue.strip()
 
+    def set_solution_name(self, name: str) -> None:
+        """在“方案名称”编辑框中输入文本。"""
+        edit = self.solution_name_edit()
+        edit.wait(
+            "exists visible enabled ready",
+            timeout=self.page.timeout,
+        )
+        self.page.main_window.set_focus()
+        edit.set_edit_text(name)
 
     def path_edit(self):
         """定位底部详情区的“路径”输入框。"""
@@ -956,11 +608,31 @@ class SolutionLibraryPanel:
         edit.wait("exists visible", timeout=self.page.timeout)
         return edit
 
+    def selected_path(self) -> str:
+        """读取底部详情区“保存至”文本框中的路径。"""
+        edit = self.path_edit().wrapper_object()
+        return edit.iface_value.CurrentValue.strip()
+
     def select_dir_button(self):
         """定位路径输入框右侧的选择目录按钮。"""
         return self.page._control(
             f"{TEMPLATE_DETAIL_PREFIX}.lineEdit_path.pushButton_selectDir",
             "Group",
+        )
+
+    def open_save_dir_dialog(self) -> FolderDialog:
+        """点击“保存至”右侧文件夹图标并返回文件夹选择框。"""
+        button = self.select_dir_button()
+        button.wait(
+            "exists visible enabled ready",
+            timeout=self.page.timeout,
+        )
+        self.page.main_window.set_focus()
+        button.click_input()
+        return FolderDialog.wait_for_open(
+            self.page.main_window.handle,
+            "保存至",
+            timeout=self.page.timeout,
         )
 
     def docs_button(self):
@@ -989,14 +661,13 @@ class SolutionLibraryPanel:
         )
         button.invoke()
 
-
-
 class WelcomePage:
     """封装欢迎首页上的入口、最近使用列表和帮助链接。"""
 
     def __init__(self, main_window, timeout: float = 60) -> None:
         self.main_window = main_window
         self.timeout = timeout
+        self._handle = main_window.handle
         self.recent = RecentUsePanel(self)
         self.solution_library = SolutionLibraryPanel(self)
     @classmethod
@@ -1015,8 +686,6 @@ class WelcomePage:
         )
         uia_app = Application(backend="uia").connect(handle=native_window.handle)
         return cls(uia_app.window(handle=native_window.handle), timeout=timeout)
-        # uia_window = uia_app.window(handle=native_window.handle)
-        # return cls(uia_window, timeout=timeout)
 
     def exists(self, timeout: float = 5) -> bool:
         """欢迎首页是否存在。"""
@@ -1109,7 +778,7 @@ class WelcomePage:
         """点击“打开方案”，不处理后续文件选择框。"""
         self._click(self.open_solution_button())
 
-    def open_solution_dialog(self) -> WelcomeFolderDialog:
+    def open_solution_dialog(self) -> FolderDialog:
         """打开并返回“打开方案”文件夹选择框。"""
         button = self.open_solution_button()
         button.wait(
@@ -1117,7 +786,7 @@ class WelcomePage:
             timeout=self.timeout,
         )
         button.invoke()
-        return WelcomeFolderDialog.wait_for_open(
+        return FolderDialog.wait_for_open(
             self.main_window.handle,
             "打开方案",
             timeout=self.timeout,
@@ -1135,7 +804,7 @@ class WelcomePage:
         """点击“打开工程”，不处理后续文件选择框。"""
         self._click(self.open_project_button())
 
-    def open_project_dialog(self) -> WelcomeFolderDialog:
+    def open_project_dialog(self) -> FolderDialog:
         """打开并返回“打开工程”文件夹选择框。"""
         button = self.open_project_button()
         button.wait(
@@ -1143,7 +812,7 @@ class WelcomePage:
             timeout=self.timeout,
         )
         button.invoke()
-        return WelcomeFolderDialog.wait_for_open(
+        return FolderDialog.wait_for_open(
             self.main_window.handle,
             "打开工程",
             timeout=self.timeout,
@@ -1240,3 +909,4 @@ class WelcomePage:
     def open_qa_feedback(self) -> None:
         """点击“问答反馈”。"""
         self._click(self.qa_feedback_button())
+

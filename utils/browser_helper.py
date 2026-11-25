@@ -6,8 +6,11 @@ from __future__ import annotations
 import time
 from urllib.parse import urlparse, urlunparse
 
+import win32con  # pyright: ignore[reportMissingModuleSource]
 import win32gui  # pyright: ignore[reportMissingModuleSource]
 from pywinauto import Application
+
+from utils.window_helper import wait_window_hidden
 
 
 
@@ -103,3 +106,37 @@ def wait_for_docs_url(
         f"{timeout} 秒内未打开期望文档：{expected_url}；"
         f"当前浏览器标题：{last_titles}"
     )
+
+
+def wait_for_docs_url_containing(
+    path_part: str,
+    timeout: float = 20,
+    host: str = DOCS_HOST,
+) -> tuple[int, str, str]:
+    """等待任一浏览器打开 host 匹配且路径包含指定片段的文档。"""
+    deadline = time.monotonic() + timeout
+    last_urls: list[str] = []
+    while time.monotonic() < deadline:
+        last_urls = []
+        for hwnd in visible_browser_windows():
+            title = win32gui.GetWindowText(hwnd)
+            url = browser_url(hwnd, host=host)
+            last_urls.append(url or title)
+            if host.lower() in url.lower() and path_part in url:
+                return hwnd, title, url
+        time.sleep(0.2)
+    raise TimeoutError(
+        f"{timeout} 秒内未打开包含 {path_part!r} 的文档；"
+        f"当前浏览器：{last_urls}"
+    )
+
+
+def close_browser_window(hwnd: int, timeout: float = 10) -> None:
+    """关闭指定浏览器窗口。"""
+    try:
+        Application(backend="uia").connect(handle=hwnd).window(
+            handle=hwnd
+        ).close()
+    except Exception:
+        win32gui.PostMessage(hwnd, win32con.WM_CLOSE, 0, 0)
+    wait_window_hidden(hwnd, timeout=timeout)

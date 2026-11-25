@@ -5,10 +5,14 @@ from __future__ import annotations
 
 import re
 import time
+from pathlib import Path
 
 from pywinauto import Application
 
 from utils.window_helper import (
+    bring_window_to_front,
+    is_window_alive,
+    is_window_visible,
     process_id_from_window,
     visible_process_windows,
     wait_window_hidden,
@@ -42,6 +46,45 @@ class _AnalysisSubPanel:
             ):
                 return control
         return page_root
+
+    def vertical_scroll_bars(self) -> list:
+        """返回当前页可见的竖直滚动条。"""
+        bars: list = []
+        for control in self.root().descendants(control_type="ScrollBar"):
+            try:
+                if not control.is_visible():
+                    continue
+                rect = control.rectangle()
+            except Exception:
+                continue
+            if rect.height() > rect.width():
+                bars.append(control)
+        return bars
+
+    def can_scroll_vertically(self) -> bool:
+        """当前页内容是否可竖直滚动。"""
+        area = self.scroll_area()
+        try:
+            return bool(area.iface_scroll.CurrentVerticallyScrollable)
+        except Exception:
+            return bool(self.vertical_scroll_bars())
+
+    def scroll_down(self) -> None:
+        """尝试向下滚动当前页。"""
+        self.page.focus()
+        area = self.scroll_area()
+        try:
+            area.scroll("down", "large")
+            return
+        except Exception:
+            pass
+        try:
+            area.wheel_mouse_input(wheel_dist=-3)
+        except Exception:
+            bars = self.vertical_scroll_bars()
+            if not bars:
+                raise RuntimeError("当前页没有可滚动区域")
+            bars[0].wheel_mouse_input(wheel_dist=-3)
 
     def _find_visible(
         self,
@@ -139,14 +182,111 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
     """封装“工具介绍”右侧子页面。"""
 
     ROOT_CLASS = "mmind::ToolIntroductionPage"
+    # FoldableLabel：折叠约 45px，展开约 82px，取中间作临界。
+    BANNER_EXPAND_THRESHOLD = 60
 
-    def intro_banner_text(self) -> str:
-        """读取顶部蓝色说明横幅文本。"""
-        label = self._find_visible(
+    def intro_banner(self):
+        """定位顶部可折叠提示容器 mmind::FoldableLabel。"""
+        return self._find_visible(
+            "Group",
+            class_name="mmind::FoldableLabel",
+        )
+
+    def intro_banner_label(self):
+        """定位顶部蓝色说明横幅文本。"""
+        banner = self.intro_banner()
+        for control in banner.descendants(control_type="Text"):
+            if control.is_visible() and control.window_text().strip():
+                return control
+        return self._find_visible(
             "Text",
             class_name="mmind::ElidedTextLabel",
         )
-        return label.window_text().strip()
+
+    def intro_banner_text(self) -> str:
+        """读取顶部蓝色说明横幅文本。"""
+        return self.intro_banner_label().window_text().strip()
+
+    def intro_banner_height(self) -> int:
+        """返回 FoldableLabel 高度：折叠约单行，展开后明显增高。"""
+        return self.intro_banner().rectangle().height()
+
+    def is_intro_banner_expanded(self) -> bool:
+        """高度达到临界值则视为已展开。"""
+        return self.intro_banner_height() >= self.BANNER_EXPAND_THRESHOLD
+
+    def intro_banner_toggle_button(self):
+        """定位顶部提示右侧的展开/收起按钮；没有则返回 None。"""
+        banner = self.intro_banner()
+        banner_rect = banner.rectangle()
+        candidates = []
+        for control_type in ("Button", "CheckBox"):
+            candidates.extend(banner.descendants(control_type=control_type))
+            candidates.extend(
+                self.root().descendants(control_type=control_type)
+            )
+        for control in candidates:
+            try:
+                if not control.is_visible():
+                    continue
+            except Exception:
+                continue
+            text = control.window_text().strip()
+            if text in ("评估影响因素", "重新评估影响因素"):
+                continue
+            if text in ("展开", "收起"):
+                return control
+            rect = control.rectangle()
+            inside = (
+                banner_rect.left <= rect.left
+                and rect.right <= banner_rect.right + 8
+                and abs(
+                    (rect.top + rect.bottom) / 2
+                    - (banner_rect.top + banner_rect.bottom) / 2
+                )
+                <= 24
+            )
+            compact = rect.width() <= 80 and rect.height() <= 80
+            if inside and compact:
+                return control
+        return None
+
+    def _click_intro_banner_toggle(self) -> None:
+        """点击展开/收起按钮；找不到则点 FoldableLabel 右侧箭头位置。"""
+        self.page.focus()
+        button = self.intro_banner_toggle_button()
+        if button is not None:
+            button.click_input()
+            return
+        banner = self.intro_banner()
+        rect = banner.rectangle()
+        banner.click_input(coords=(rect.width() - 16, rect.height() // 2))
+
+    def expand_intro_banner(self) -> None:
+        """展开顶部提示，直到高度达到展开临界值。"""
+        self._click_intro_banner_toggle()
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            if self.is_intro_banner_expanded():
+                return
+            time.sleep(0.1)
+        raise TimeoutError(
+            f"点击展开后高度未达到 {self.BANNER_EXPAND_THRESHOLD}："
+            f"{self.intro_banner_height()}"
+        )
+
+    def collapse_intro_banner(self) -> None:
+        """收起顶部提示，直到高度回到折叠临界以下。"""
+        self._click_intro_banner_toggle()
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            if not self.is_intro_banner_expanded():
+                return
+            time.sleep(0.1)
+        raise TimeoutError(
+            f"点击收起后高度仍不低于 {self.BANNER_EXPAND_THRESHOLD}："
+            f"{self.intro_banner_height()}"
+        )
 
     def prompt_label(self):
         """定位现场情况选择提示文本。"""
@@ -189,6 +329,14 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
             container=self.scroll_area(),
         )
 
+    def point_cloud_quality_label(self):
+        """定位第 3 题“点云质量是否正常?”标题。"""
+        return self._find_visible(
+            "Text",
+            title_re=r"点云质量是否正常[?？]",
+            container=self.scroll_area(),
+        )
+
     def evaluate_button(self):
         """定位“评估影响因素”或“重新评估影响因素”按钮。"""
         return self._find_visible(
@@ -205,11 +353,159 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
             container=self.scroll_area(),
         )
 
+    @staticmethod
+    def option_toggle_state(option) -> int:
+        """读取选项按钮的 Toggle 状态：0=Off，1=On。"""
+        wrapper = (
+            option.wrapper_object()
+            if hasattr(option, "wrapper_object")
+            else option
+        )
+        try:
+            return int(wrapper.get_toggle_state())
+        except Exception:
+            return int(wrapper.iface_toggle.CurrentToggleState)
+
+    def select_option(self, option) -> None:
+        """勾选指定选项；已选中时不重复点击。"""
+        self.page.focus()
+        if self.option_toggle_state(option) == 1:
+            return
+        option.invoke()
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            if self.option_toggle_state(option) == 1:
+                return
+            time.sleep(0.1)
+        raise TimeoutError(
+            f"选项未勾选成功：{option.window_text().strip()!r}"
+        )
+
+    def deselect_option(self, option) -> None:
+        """取消勾选指定选项；未选中时不重复点击。"""
+        self.page.focus()
+        if self.option_toggle_state(option) == 0:
+            return
+        try:
+            option.invoke()
+        except Exception:
+            option.click_input()
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            if self.option_toggle_state(option) == 0:
+                return
+            time.sleep(0.1)
+        raise TimeoutError(
+            f"选项未取消勾选：{option.window_text().strip()!r}"
+        )
+
+    def select_eih_same_position(self, choice: str) -> None:
+        """选择第 1 题：相机是否在同一拍照位置。"""
+        self.select_option(self.eih_same_position_option(choice))
+
+    def select_workpiece_position(self, choice: str) -> None:
+        """选择第 2 题：工件位置关系。"""
+        self.select_option(self.workpiece_position_option(choice))
+
+    def select_point_cloud_quality(self, choice: str) -> None:
+        """选择第 3 题：点云质量是否满足要求。"""
+        self.select_option(self.point_cloud_quality_option(choice))
+
+    def deselect_eih_same_position(self, choice: str) -> None:
+        """取消第 1 题选项。"""
+        self.deselect_option(self.eih_same_position_option(choice))
+
+    def deselect_workpiece_position(self, choice: str) -> None:
+        """取消第 2 题选项。"""
+        self.deselect_option(self.workpiece_position_option(choice))
+
+    def deselect_point_cloud_quality(self, choice: str) -> None:
+        """取消第 3 题选项。"""
+        self.deselect_option(self.point_cloud_quality_option(choice))
+
+    def clear_all_options(self) -> None:
+        """取消问卷中全部已选项。"""
+        for choice in ("是", "否"):
+            self.deselect_eih_same_position(choice)
+            self.deselect_point_cloud_quality(choice)
+        for choice in (
+            "位置相近",
+            "有明显的XYZ方向平移",
+            "有明显的旋转",
+        ):
+            self.deselect_workpiece_position(choice)
+
+    def is_evaluate_enabled(self) -> bool:
+        """评估影响因素按钮当前是否可用。"""
+        return bool(self.evaluate_button().is_enabled())
+
+    def evaluate_button_text(self) -> str:
+        """读取评估按钮当前文案。"""
+        return self.evaluate_button().window_text().strip()
+
+    def click_evaluate(self) -> None:
+        """点击“评估影响因素”或“重新评估影响因素”，并等到建议检查出现。"""
+        self.page.focus()
+        button = self.evaluate_button()
+        try:
+            button.click_input()
+        except Exception:
+            button.invoke()
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            if self.suggested_check_items():
+                return
+            time.sleep(0.1)
+        raise TimeoutError("评估后未出现建议检查结果")
+
+    _STATIC_INTRO_TEXTS = {
+        "建议检查",
+        "请根据现场实际情况进行如下选择：",
+        "是",
+        "否",
+        "位置相近",
+        "有明显的XYZ方向平移",
+        "有明显的旋转",
+        "评估影响因素",
+        "重新评估影响因素",
+    }
+
+    def suggested_check_items(self) -> list[str]:
+        """读取“建议检查”标题同一行及下方的 QLabel 结果文案。"""
+        label = self.suggested_check_label()
+        label_rect = label.rectangle()
+        items: list[str] = []
+        for control in self.root().descendants(control_type="Text"):
+            try:
+                if control.element_info.class_name != "QLabel":
+                    continue
+                text = control.window_text().strip()
+                rect = control.rectangle()
+            except Exception:
+                continue
+            if not text or text in self._STATIC_INTRO_TEXTS:
+                continue
+            if re.fullmatch(r"点云质量是否正常[?？]", text):
+                continue
+            if rect.bottom <= label_rect.top:
+                continue
+            if text not in items:
+                items.append(text)
+        return items
+
 
 class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
     """封装点击“检查相机内参”后显示的检查步骤页面。"""
 
     ROOT_CLASS = "mmind::IntriCheckPage"
+
+    def is_open(self) -> bool:
+        """判断内参引导页或其嵌套页面是否可见。"""
+        try:
+            self.page.wait_for_visible_class(self.ROOT_CLASS)
+            return True
+        except (RuntimeError, TimeoutError):
+            return False
 
     def text_labels(self) -> list:
         """返回新页面内所有非空、可见的文本控件。"""
@@ -272,6 +568,24 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
     def open_viewer_button(self):
         """定位“打开”按钮。"""
         return self._find_visible("Button", title="打开")
+
+    def viewer_icon(self):
+        """定位“连接相机”卡片中 Viewer 对应的图标控件。"""
+        card = self.card_button("连接相机")
+        for control in card.descendants():
+            try:
+                if (
+                    control.is_visible()
+                    and control.element_info.control_type == "Image"
+                ):
+                    return control
+            except Exception:
+                continue
+        raise RuntimeError("连接相机卡片中未找到 Viewer 图标")
+
+    def is_open_viewer_enabled(self) -> bool:
+        """返回 Viewer“打开”按钮是否可用。"""
+        return bool(self.open_viewer_button().is_enabled())
 
     def previous_button(self):
         """定位底部“上一步”按钮。"""
@@ -363,6 +677,15 @@ class _RobotDetailPanel(_AnalysisSubPanel):
     def detailed_document_label(self):
         """定位“详细文档”文本控件。"""
         return self._find_visible("Text", title="详细文档")
+
+    def click_detailed_document(self) -> None:
+        """点击“详细文档”。"""
+        self.page.focus()
+        label = self.detailed_document_label()
+        try:
+            label.click_input()
+        except Exception:
+            label.invoke()
 
     def previous_button(self):
         """定位“上一步”按钮。"""
@@ -591,6 +914,38 @@ class RobotRepeatabilityCheckPanel(_RobotDetailPanel):
             title="固定抓取点检测",
         )
 
+    def option_button(self, title: str):
+        """定位重复精度检测方式选项按钮。"""
+        label = self._find_visible("Text", title=title)
+        current = label
+        while current is not None:
+            try:
+                current = current.parent()
+            except Exception:
+                break
+            if current is None:
+                break
+            info = current.element_info
+            if info.class_name in (
+                "mmind::TipButton",
+                "mmind::CustomizedButton",
+            ) or info.control_type in (
+                "TabItem",
+                "RadioButton",
+                "CheckBox",
+                "Button",
+            ):
+                return current
+        raise RuntimeError(f"未找到选项按钮：{title!r}")
+
+    def eih_option_button(self):
+        """定位“EIH拍照点位置检测”选项按钮。"""
+        return self.option_button("EIH拍照点位置检测")
+
+    def fixed_grasp_option_button(self):
+        """定位“固定抓取点检测”选项按钮。"""
+        return self.option_button("固定抓取点检测")
+
     def page_elements(self) -> dict:
         """汇总重复精度检查页面中的文本、步骤及控件。"""
         elements = super().page_elements()
@@ -631,6 +986,16 @@ class RobotRepeatabilityOperationStepsPanel(_RobotDetailPanel):
     def operation_method_label(self):
         """定位“操作方法”文本。"""
         return self._find_visible("Text", title="操作方法")
+
+    def illustration(self):
+        """定位操作说明页示意图。"""
+        try:
+            return self._find_visible(
+                "Group",
+                class_name="mmind::TextImageWidget",
+            )
+        except TimeoutError:
+            return self._find_visible("Image")
 
     def operation_steps(self) -> str:
         """返回移动、拍照及记录标定板位姿的操作步骤。"""
@@ -687,6 +1052,53 @@ class RobotRepeatabilityEvaluationPanel(_RobotDetailPanel):
     def evaluate_error_button(self):
         """定位“评估误差”按钮。"""
         return self._find_visible("Button", title="评估误差")
+
+    def is_evaluate_enabled(self) -> bool:
+        """评估误差按钮当前是否可用。"""
+        return bool(self.evaluate_error_button().is_enabled())
+
+    def pose_data_texts(self) -> list[str]:
+        """返回位姿表格中的非空数据单元格。"""
+        texts: list[str] = []
+        table = self.pose_table()
+        headers = set(self.table_header_names())
+        for control_type in ("DataItem", "Text"):
+            for control in table.descendants(control_type=control_type):
+                try:
+                    if not control.is_visible():
+                        continue
+                    text = control.window_text().strip()
+                except Exception:
+                    continue
+                if text and text not in headers and text not in texts:
+                    texts.append(text)
+        return texts
+
+    def evaluation_result(self) -> str:
+        """读取“评估结果：”右侧的结果文案。"""
+        label = self.result_label()
+        label_rect = label.rectangle()
+        extras: list[str] = []
+        excluded = {
+            self.PAGE_TITLE,
+            "详细文档",
+            "位姿数据",
+            "评估结果：",
+            "评估误差",
+        }
+        for control in self.root().descendants(control_type="Text"):
+            try:
+                if not control.is_visible():
+                    continue
+                text = control.window_text().strip()
+                rect = control.rectangle()
+            except Exception:
+                continue
+            if not text or text in excluded:
+                continue
+            if rect.top >= label_rect.top - 8 and rect.left >= label_rect.left:
+                extras.append(text)
+        return " ".join(extras).strip()
 
     def table_header_names(self) -> list[str]:
         """返回位姿数据表格的列标题。"""
@@ -794,7 +1206,12 @@ class _ExtrinsicDetailPanel(_AnalysisSubPanel):
         ]
 
     def title_label(self):
-        """定位 EIH 或 ETH 外参误差分析标题。"""
+        """定位 EIH 或 ETH 外参误差分析/评估标题。"""
+        if self.PAGE_TITLE.endswith("分析"):
+            return self._find_visible(
+                "Text",
+                title_re=re.escape(self.PAGE_TITLE[:-2]) + r"(分析|评估)",
+            )
         return self._find_visible("Text", title=self.PAGE_TITLE)
 
     def detailed_document_label(self):
@@ -819,7 +1236,11 @@ class _ExtrinsicDetailPanel(_AnalysisSubPanel):
 
     def description_texts(self) -> list[str]:
         """返回页面标题与“详细文档”之外的内容文本。"""
-        excluded = {self.PAGE_TITLE, "详细文档"}
+        excluded = {
+            self.PAGE_TITLE,
+            self.PAGE_TITLE.replace("分析", "评估"),
+            "详细文档",
+        }
         return [
             text
             for text in self.text_contents()
@@ -853,6 +1274,7 @@ class _ExtrinsicDetailPanel(_AnalysisSubPanel):
         """汇总当前页面的文本和导航按钮。"""
         elements = {
             "title": self.title_label(),
+            "detailed_document": self.detailed_document_label(),
             "texts": self.text_contents(),
             "descriptions": self.description_texts(),
             "previous_button": self.previous_button(),
@@ -867,6 +1289,19 @@ class EihProjectPanel(_ExtrinsicDetailPanel):
 
     ROOT_CLASS = "mmind::EihProjectPage"
     PAGE_TITLE = "EIH外参误差分析"
+
+    def project_setup_label(self):
+        """定位“搭建工程获取标定板位姿”标题。"""
+        return self._find_visible("Text", title="搭建工程获取标定板位姿")
+
+    def step_indexes(self) -> list[str]:
+        """返回工程搭建页可见的步骤序号，期望为 01–05。"""
+        contents = self.text_contents()
+        return [
+            index
+            for index in ("01", "02", "03", "04", "05")
+            if index in contents
+        ]
 
     def step_descriptions(self) -> dict[str, str]:
         """返回 EIH 工程搭建步骤及说明。"""
@@ -900,7 +1335,10 @@ class EihOperationPanel(_ExtrinsicDetailPanel):
         descriptions = self.description_texts()
         if not descriptions:
             raise RuntimeError("EIH操作页面未找到说明文字")
-        return descriptions[0]
+        for text in descriptions:
+            if "工作区域内不同位置" in text.replace(" ", ""):
+                return text
+        return descriptions[-1]
 
     def click_previous(self) -> EihProjectPanel:
         """返回 EIH 工程搭建页面。"""
@@ -948,6 +1386,20 @@ class EihEvaluationPanel(_ExtrinsicDetailPanel):
             for control in self.root().descendants(control_type="Header")
             if control.is_visible() and control.window_text().strip()
         ]
+
+    def page_elements(self) -> dict:
+        """汇总误差计算页的标题、表格和评估控件。"""
+        elements = super().page_elements()
+        elements.update(
+            {
+                "pose_data": self.pose_data_label(),
+                "pose_table": self.pose_table(),
+                "result_label": self.result_label(),
+                "evaluate_error_button": self.evaluate_error_button(),
+                "table_headers": self.table_header_names(),
+            }
+        )
+        return elements
 
     def click_previous(self) -> EihOperationPanel:
         """返回 EIH 位姿采集操作页面。"""
@@ -1104,13 +1556,29 @@ class ExtrinsicParametersPanel(_AnalysisSubPanel):
 
     ROOT_CLASS = "mmind::ExtriPage"
 
+    def _card_button_named(self, *titles: str):
+        """按候选标题定位入口卡片，兼容“分析/评估”两种文案。"""
+        last_error: RuntimeError | None = None
+        for title in titles:
+            try:
+                return self.card_button(title)
+            except RuntimeError as exc:
+                last_error = exc
+        raise last_error or RuntimeError(f"未找到卡片：{titles!r}")
+
     def eih_extrinsic_analysis_button(self):
-        """定位“EIH外参误差分析”卡片按钮。"""
-        return self.card_button("EIH外参误差分析")
+        """定位“EIH外参误差评估/分析”卡片按钮。"""
+        return self._card_button_named(
+            "EIH外参误差评估",
+            "EIH外参误差分析",
+        )
 
     def eth_extrinsic_analysis_button(self):
-        """定位“ETH外参误差分析”卡片按钮。"""
-        return self.card_button("ETH外参误差分析")
+        """定位“ETH外参误差评估/分析”卡片按钮。"""
+        return self._card_button_named(
+            "ETH外参误差评估",
+            "ETH外参误差分析",
+        )
 
     def click_eih_extrinsic_analysis(self) -> EihProjectPanel:
         """点击“EIH外参误差分析”并返回工程搭建页面。"""
@@ -1140,6 +1608,7 @@ class AccuracyErrorAnalysisPage:
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
         self.timeout = timeout
+        self._handle = window.handle
         self._validate_window()
         self.tool_introduction = ToolIntroductionPanel(self)
         self.camera = CameraAnalysisPanel(self)
@@ -1198,7 +1667,7 @@ class AccuracyErrorAnalysisPage:
     @property
     def handle(self) -> int:
         """返回误差分析窗口原生句柄。"""
-        return self.window.handle
+        return self._handle
 
     @property
     def element_info(self):
@@ -1206,18 +1675,45 @@ class AccuracyErrorAnalysisPage:
         return self.window.element_info
 
     def exists(self, timeout: float = 1) -> bool:
-        """误差分析窗口是否存在。"""
-        return self.window.exists(timeout=timeout)
+        """误差分析窗口是否存在。关窗后不走 UIA，避免 ElementFromHandle COMError。"""
+        return is_window_alive(self._handle)
 
     def is_visible(self) -> bool:
-        """误差分析窗口当前是否可见。"""
-        return self.exists() and self.window.is_visible()
+        """误差分析窗口当前是否可见。关窗后按 Win32 句柄判断。"""
+        return is_window_visible(self._handle)
+
+    def title_bar(self):
+        """定位误差分析窗口标题栏。"""
+        bar = self.window.child_window(
+            auto_id="mmind__Dialog.dialogFrame.titleBarWidget",
+            control_type="Group",
+        )
+        bar.wait("exists visible", timeout=self.timeout)
+        return bar
+
+    def title_label(self):
+        """定位标题栏上的“误差分析”标题文本。"""
+        label = self.title_bar().child_window(
+            title=self.TITLE,
+            control_type="Text",
+        )
+        label.wait("exists visible", timeout=self.timeout)
+        return label
 
     def focus(self) -> None:
-        """通过 Win32 句柄将误差分析窗口置于前台，避免被其他窗口遮挡。"""
-        Application(backend="win32").connect(
-            handle=self.handle,
-        ).window(handle=self.handle).set_focus()
+        """先 Win32 置顶，再点击标题栏，把误差分析窗口拉到最前。"""
+        bring_window_to_front(self._handle)
+        self.window.set_focus()
+        self.title_label().click_input()
+
+    def save_screenshot(self, path: str | Path) -> Path:
+        """保存误差分析窗口截图。"""
+        dest = Path(path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        self.window.capture_as_image().save(dest)
+        if not dest.is_file() or dest.stat().st_size <= 0:
+            raise RuntimeError(f"截图未保存：{dest}")
+        return dest
 
     def print_control_identifiers(self) -> None:
         """打印误差分析窗口完整控件树。"""
@@ -1277,6 +1773,23 @@ class AccuracyErrorAnalysisPage:
     def current_page_class(self) -> str:
         """返回右侧当前可见子页面的 Qt 类名。"""
         return self.current_content_page().element_info.class_name or ""
+
+    def is_navigation_open(self, title: str) -> bool:
+        """判断左侧导航对应的右侧首页是否为当前页。"""
+        panels = {
+            "工具介绍": self.tool_introduction,
+            "相机": self.camera,
+            "机器人": self.robot,
+            "外参": self.extrinsic_parameters,
+        }
+        panel = panels.get(title)
+        if panel is None:
+            raise ValueError(f"未知导航项：{title!r}")
+        return panel.is_open()
+
+    def is_tool_introduction_open(self) -> bool:
+        """判断当前是否在工具介绍页（打开误差分析后的默认页）。"""
+        return self.is_navigation_open("工具介绍")
 
     def wait_for_page_class(self, expected_class: str):
         """等待右侧切换为指定类名的子页面。"""

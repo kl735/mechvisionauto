@@ -1,7 +1,9 @@
 # coding: utf-8
 """欢迎首页中不依赖网络和外部测试数据的稳定 UI 用例。"""
 
+import json
 import os
+import shutil
 import time
 from pathlib import Path
 from turtle import title
@@ -16,11 +18,13 @@ from pywinauto.timings import wait_until
 
 from pages.welcome_page import (
     WelcomePage,
-    InvalidSolutionDialog,
     SolutionLibraryPanel,
+)
+from pages.message_dialog import (
     DownloadConfirmDialog,
-    LatestLibraryResourceDialog,
     DuplicateNameDialog,
+    InvalidSolutionDialog,
+    LatestLibraryResourceDialog,
 )
 from pages.main_window_page import MainWindowPage
 from services import VisionSdkClient
@@ -1422,6 +1426,116 @@ def test_VIS_018854(
     assert "确定" in dialog.named_buttons()
     dialog.confirm()
     assert library.is_open(), "确定后案例库页面未保持显示"
+
+
+def test_VIS_018841(
+    library: SolutionLibraryPanel,
+) -> None:
+    """输入合法方案名称和不同保存路径后创建案例库方案。"""
+    restricted_chars = r'\/:*?"<>|'
+    valid_name = "自动化 Auto_018841-测试（Valid Name）"
+    save_dir = Path(r"E:\test_path")
+
+    assert library.is_open(), "案例库页面未打开"
+    wait_until(
+        timeout=10,
+        retry_interval=0.2,
+        func=lambda: len(library.card_items()) > 0,
+        value=True,
+    )
+    assert library.select_card(0), "未选中案例卡片"
+
+    # 限制字符应被输入框过滤，随后输入合法方案名称。
+    library.set_solution_name(restricted_chars)
+    filtered_name = library.selected_solution_name()
+    assert not any(char in filtered_name for char in restricted_chars), (
+        f"方案名称未过滤限制字符：{filtered_name}"
+    )
+    library.set_solution_name(valid_name)
+    assert library.selected_solution_name() == valid_name, (
+        "方案名称未写入非限制字符"
+    )
+
+    # 点击文件夹图标并等待“保存至”窗口出现。
+    folder_dialog = library.open_save_dir_dialog()
+    assert folder_dialog.is_open(), "未出现“保存至”窗口"
+    home_path = Path(os.environ["HOMEDRIVE"] + os.environ["HOMEPATH"])
+    actual_path = Path(folder_dialog.current_path())
+    assert actual_path.name.startswith("mech-mind"), (
+        f"“保存至”窗口默认路径不正确：实际={actual_path}，期望以 mech-mind 开头"
+    )
+    folder_dialog.cancel()
+    assert not folder_dialog.is_open(), "“保存至”窗口未关闭"
+
+    target_solution_dir = home_path / valid_name
+    if target_solution_dir.exists():
+        shutil.rmtree(target_solution_dir)
+
+    try:
+        library.create_button().invoke()
+        dialog = DownloadConfirmDialog.wait_for_open(
+            library.page.main_window.handle,
+        )
+        assert dialog.yes_button_control() is not None, (
+            "创建确认窗口中未找到“确定”按钮"
+        )
+        dialog.confirm()
+
+        library.wait_until_download_complete(timeout=300)
+        wait_until(
+            timeout=60,
+            retry_interval=0.5,
+            func=target_solution_dir.exists,
+            value=True,
+        )
+        assert target_solution_dir.is_dir(), (
+            f"保存路径下未生成同名方案文件夹：{target_solution_dir}"
+        )
+
+        msoln_files = list(target_solution_dir.glob("*.msoln"))
+        assert len(msoln_files) == 1, (
+            f"方案目录下的 .msoln 文件数量不正确：{msoln_files}"
+        )
+        msoln_file = msoln_files[0]
+
+        msoln_data = json.loads(msoln_file.read_text(encoding="utf-8-sig"))
+        assert msoln_data.get("timestamp"), (
+            f"{msoln_file.name} 中没有有效的 timestamp 字段"
+        )
+        assert "vis_projects" in msoln_data, (
+            f"{msoln_file.name} 中缺少 vis_projects 字段"
+        )
+        vis_projects = msoln_data["vis_projects"]
+        assert isinstance(vis_projects, (list, dict)) and vis_projects, (
+            f"{msoln_file.name} 中的 vis_projects 为空或格式错误："
+            f"{vis_projects}"
+        )
+
+        project_names = (
+            list(vis_projects)
+            if isinstance(vis_projects, dict)
+            else [
+                project.get("name")
+                if isinstance(project, dict)
+                else str(project)
+                for project in vis_projects
+            ]
+        )
+        project_names = [name for name in project_names if name]
+        assert project_names, "vis_projects 中未读取到 Vision 工程名称"
+
+        missing_project_dirs = [
+            name
+            for name in project_names
+            if not (target_solution_dir / name).is_dir()
+        ]
+        assert not missing_project_dirs, (
+            "方案目录下缺少 vis_projects 对应的 Vision 工程文件夹："
+            f"{missing_project_dirs}"
+        )
+    finally:
+        if target_solution_dir.exists():
+            shutil.rmtree(target_solution_dir, ignore_errors=True)
 
 
 
