@@ -1,0 +1,235 @@
+# coding: utf-8
+"""标定板位姿输入弹窗 Page Object。"""
+
+from __future__ import annotations
+
+import time
+
+import win32clipboard  # pyright: ignore[reportMissingModuleSource]
+import win32con  # pyright: ignore[reportMissingModuleSource]
+from pywinauto import Application
+from pywinauto.keyboard import send_keys
+
+from utils.window_helper import (
+    is_window_visible,
+    process_id_from_window,
+    visible_process_windows,
+    wait_window_hidden,
+)
+
+
+def set_clipboard_text(text: str) -> None:
+    """写入 Unicode 文本到系统剪贴板。"""
+    win32clipboard.OpenClipboard()
+    try:
+        win32clipboard.EmptyClipboard()
+        win32clipboard.SetClipboardData(win32con.CF_UNICODETEXT, text)
+    finally:
+        win32clipboard.CloseClipboard()
+
+
+def clipboard_text() -> str:
+    """读取系统剪贴板中的 Unicode 文本。"""
+    win32clipboard.OpenClipboard()
+    try:
+        return str(win32clipboard.GetClipboardData(win32con.CF_UNICODETEXT))
+    finally:
+        win32clipboard.CloseClipboard()
+
+
+class PoseInputDialog:
+    """封装“位姿输入”对话框及嵌套校验提示。"""
+
+    TITLE = "位姿输入"
+    CLASS_NAME = "mmind::Dialog"
+    LINE_EDIT_CLASS = "mmind::LineEdit"
+    CONFIRM_BUTTON_CLASS = "mmind::PushButton"
+    MESSAGE_BOX_CLASS = "mmind::StyledMessageBox"
+
+    def __init__(self, window, timeout: float = 10) -> None:
+        self.window = window
+        self.timeout = timeout
+        self._handle = window.handle
+
+    @classmethod
+    def wait_for_open(
+        cls,
+        reference_hwnd: int,
+        timeout: float = 10,
+    ) -> "PoseInputDialog":
+        """等待同一进程中的“位姿输入”窗口出现。"""
+        process_id = process_id_from_window(reference_hwnd)
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for hwnd in visible_process_windows(process_id):
+                if hwnd == reference_hwnd:
+                    continue
+                try:
+                    app = Application(backend="uia").connect(handle=hwnd)
+                    window = app.window(handle=hwnd)
+                    info = window.element_info
+                    if (
+                        info.name == cls.TITLE
+                        and info.class_name == cls.CLASS_NAME
+                    ):
+                        return cls(window, timeout)
+                except Exception:
+                    continue
+            time.sleep(0.1)
+        raise TimeoutError(f"未出现窗口：{cls.TITLE}")
+
+    def is_open(self) -> bool:
+        """位姿输入窗口当前是否可见。"""
+        return is_window_visible(self._handle)
+
+    def line_edit(self):
+        """定位位姿四元数输入框。"""
+        deadline = time.monotonic() + self.timeout
+        while time.monotonic() < deadline:
+            try:
+                for control in self.window.descendants():
+                    if (
+                        control.is_visible()
+                        and control.element_info.class_name
+                        == self.LINE_EDIT_CLASS
+                    ):
+                        return control
+            except Exception:
+                pass
+            time.sleep(0.1)
+        raise TimeoutError("位姿输入窗口中未找到输入框")
+
+    def confirm_button(self):
+        """定位对话框自身的“确定”按钮。"""
+        return self._named_button("确定", self.CONFIRM_BUTTON_CLASS)
+
+    def cancel_button(self):
+        """定位“取消”按钮。"""
+        return self._named_button("取消")
+
+    def is_confirm_enabled(self) -> bool:
+        """确定按钮当前是否可用。"""
+        return bool(self.confirm_button().is_enabled())
+
+    def value(self) -> str:
+        """读取输入框当前文本。"""
+        edit = self.line_edit()
+        try:
+            return str(edit.get_value())
+        except Exception:
+            return edit.window_text()
+
+    def set_text(self, text: str) -> None:
+        """清空输入框并写入文本。"""
+        self.line_edit().click_input()
+        send_keys("^a{BACKSPACE}")
+        time.sleep(0.05)
+        if not text:
+            return
+        set_clipboard_text(text)
+        send_keys("^v")
+        time.sleep(0.1)
+
+    def paste(self) -> None:
+        """将剪贴板内容粘贴到输入框。"""
+        self.line_edit().click_input()
+        send_keys("^a^v")
+        time.sleep(0.1)
+
+    def confirm(self) -> str | None:
+        """点击确定。校验失败返回提示文案，成功则窗口关闭并返回 None。"""
+        self.confirm_button().click_input()
+        deadline = time.monotonic() + self.timeout
+        while time.monotonic() < deadline:
+            if not self.is_open():
+                return None
+            message = self.nested_message_text()
+            if message:
+                return message
+            time.sleep(0.1)
+        raise TimeoutError("点击确定后位姿输入未关闭也未提示")
+
+    def nested_message_text(self) -> str:
+        """读取嵌套 StyledMessageBox 的提示文案，没有则返回空串。"""
+        box = self._nested_message_box()
+        if box is None:
+            return ""
+        try:
+            texts = [
+                control.window_text().strip()
+                for control in box.descendants(control_type="Text")
+                if control.is_visible() and control.window_text().strip()
+            ]
+        except Exception:
+            return ""
+        return "\n".join(dict.fromkeys(texts))
+
+    def dismiss_nested_message(self) -> str:
+        """关闭嵌套校验提示并返回其文案。"""
+        deadline = time.monotonic() + self.timeout
+        message = ""
+        while time.monotonic() < deadline:
+            box = self._nested_message_box()
+            if box is None:
+                if message:
+                    return message
+                time.sleep(0.1)
+                continue
+            message = self.nested_message_text()
+            try:
+                for button in box.descendants(control_type="Button"):
+                    if (
+                        button.is_visible()
+                        and button.window_text().strip() == "确定"
+                    ):
+                        button.click_input()
+                        break
+            except Exception:
+                time.sleep(0.1)
+                continue
+            gone_deadline = time.monotonic() + self.timeout
+            while time.monotonic() < gone_deadline:
+                if self._nested_message_box() is None:
+                    return message
+                time.sleep(0.1)
+            return message
+        raise TimeoutError("未出现位姿输入校验提示")
+
+    def cancel(self) -> None:
+        """取消输入并等待窗口关闭。"""
+        self.cancel_button().click_input()
+        wait_window_hidden(self._handle, timeout=self.timeout)
+
+    def _named_button(self, title: str, class_name: str | None = None):
+        deadline = time.monotonic() + self.timeout
+        while time.monotonic() < deadline:
+            try:
+                for control in self.window.descendants(control_type="Button"):
+                    if not control.is_visible():
+                        continue
+                    if control.window_text().strip() != title:
+                        continue
+                    if (
+                        class_name is not None
+                        and control.element_info.class_name != class_name
+                    ):
+                        continue
+                    return control
+            except Exception:
+                pass
+            time.sleep(0.1)
+        raise TimeoutError(f"位姿输入窗口中未找到按钮：{title}")
+
+    def _nested_message_box(self):
+        if not self.is_open():
+            return None
+        try:
+            for control in self.window.descendants():
+                if (
+                    control.element_info.class_name == self.MESSAGE_BOX_CLASS
+                    and control.is_visible()
+                ):
+                    return control
+        except Exception:
+            return None
+        return None

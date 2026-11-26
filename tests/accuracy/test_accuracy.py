@@ -7,6 +7,7 @@ import pytest
 
 from pages.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
 from pages.main_window_page import MainWindowPage
+from pages.pose_input_dialog import PoseInputDialog, set_clipboard_text
 from utils.browser_helper import (
     DOCS_HOST,
     close_browser_window,
@@ -1368,3 +1369,177 @@ def test_VIS_013740(analysis_page: AccuracyErrorAnalysisPage) -> None:
     home = project.click_previous()
     _assert_extrinsic_home(home)
  
+
+_POSE_COUNT_ERROR = "元素个数之和为7"
+_POSE_ZERO_ERROR = "接近于空值"
+_POSE_A = "10,20,30,1,0,0,0"
+_POSE_B = "100,200,300,1,0,0,0"
+_POSE_UNEVEN = "1.1,2.22,3.333,1,0,0,0"
+_POSE_UNEVEN_STORED = (
+    "1.100000, 2.220000, 3.333000, 1.000000, 0.000000, 0.000000, 0.000000"
+)
+_POSE_NORM = "100,200,300,0.99,0.1,0,0"
+_VIZ_POSE = "[50.0, 60.0, 70.0, 1, 0, 0, 0]"
+
+
+def _goto_repeatability_evaluation(analysis_page: AccuracyErrorAnalysisPage):
+    """进入机器人重复精度检查的位姿数据页。"""
+    return (
+        analysis_page.click_robot()
+        .click_repeatability_check()
+        .click_next()
+        .click_next()
+    )
+
+
+def _assert_eval_zero(result: str) -> None:
+    assert "X: 0.0 mm" in result, f"单位姿评估应为 0：{result!r}"
+    assert "Y: 0.0 mm" in result, f"单位姿评估应为 0：{result!r}"
+    assert "Z: 0.0 mm" in result, f"单位姿评估应为 0：{result!r}"
+    assert "改进提示" in result, f"评估结果缺少改进提示：{result!r}"
+
+
+def _assert_eval_error(result: str) -> None:
+    assert "X:" in result and "mm" in result, f"评估结果缺少误差：{result!r}"
+    assert "改进提示" in result, f"评估结果缺少改进提示：{result!r}"
+    all_zero = (
+        "X: 0.0 mm" in result
+        and "Y: 0.0 mm" in result
+        and "Z: 0.0 mm" in result
+    )
+    assert not all_zero, f"多条位姿评估结果应为误差：{result!r}"
+
+
+def _assert_pose_rejected(
+    dialog: PoseInputDialog,
+    text: str,
+    *needles: str,
+) -> None:
+    dialog.set_text(text)
+    assert dialog.is_confirm_enabled(), f"输入后确定应可用：{text}"
+    message = dialog.confirm()
+    assert message, f"输入应失败：{text}"
+    assert any(needle in message for needle in needles), (
+        f"提示不符：input={text!r} message={message!r} expected={needles!r}"
+    )
+    dialog.dismiss_nested_message()
+
+
+def _quat_norm(pose_text: str) -> float:
+    values = [float(part.strip()) for part in pose_text.split(",")]
+    qw, qx, qy, qz = values[3:]
+    return (qw * qw + qx * qx + qy * qy + qz * qz) ** 0.5
+
+
+def test_VIS_013741(analysis_page: AccuracyErrorAnalysisPage) -> None:
+    """精度检查中评估误差功能测试"""
+    evaluation = _goto_repeatability_evaluation(analysis_page)
+    assert evaluation.is_open(), "未进入位姿数据页"
+
+    # 1. 默认页面检查
+    assert evaluation.pose_values() == [], (
+        f"默认标定板位姿应为空：{evaluation.pose_values()}"
+    )
+    assert not evaluation.is_evaluate_enabled(), "默认评估误差应禁用"
+    assert evaluation.evaluation_result() == "", (
+        f"默认评估结果应为空：{evaluation.evaluation_result()!r}"
+    )
+    assert not evaluation.is_minus_enabled(), "未选中位姿时“-”应禁用"
+    assert evaluation.plus_button().is_enabled(), "默认“+”应可用"
+
+    # 2. 位姿为空时点击评估误差
+    evaluation.evaluate_error_button().click_input()
+    assert not evaluation.is_evaluate_enabled(), "空表时评估误差应禁用"
+    assert evaluation.evaluation_result() == "", (
+        f"空表评估后结果应仍为空：{evaluation.evaluation_result()!r}"
+    )
+
+    # 3. 点击“+”添加位姿
+    dialog = evaluation.click_plus()
+    assert dialog.is_open(), "未弹出位姿四元数输入弹窗"
+    assert not dialog.is_confirm_enabled(), "空输入时确定应禁用"
+    dialog.set_text(_POSE_UNEVEN)
+    assert dialog.is_confirm_enabled(), "输入后确定应可用"
+    message = dialog.confirm()
+    assert message is None, f"合法位姿添加失败：{message}"
+    assert evaluation.pose_values() == [_POSE_UNEVEN_STORED], (
+        f"小数位未对齐：{evaluation.pose_values()}"
+    )
+    assert not evaluation.is_minus_enabled(), "未选中位姿时“-”应禁用"
+
+    # 4. 四元数输入检查
+    dialog = evaluation.click_plus()
+    _assert_pose_rejected(dialog, "1,2,3,4,5,6", _POSE_COUNT_ERROR)
+    _assert_pose_rejected(dialog, "1,2,3,4,5,6,7,8", _POSE_COUNT_ERROR)
+    _assert_pose_rejected(dialog, "1,2,3,4,5,6,a", _POSE_COUNT_ERROR)
+    _assert_pose_rejected(dialog, "1,2,3,4,5,6,@", _POSE_COUNT_ERROR)
+    _assert_pose_rejected(dialog, "1,2,3,4,5,6,中", _POSE_COUNT_ERROR)
+    _assert_pose_rejected(
+        dialog,
+        "1,2,3,4,5,6,7mm",
+        _POSE_COUNT_ERROR,
+        "范数不接近1",
+    )
+    _assert_pose_rejected(
+        dialog,
+        "0,0,0,0,0,0,0",
+        _POSE_ZERO_ERROR,
+    )
+    set_clipboard_text(_VIZ_POSE)
+    dialog.paste()
+    assert "50.0" in dialog.value() and "1, 0, 0, 0" in dialog.value(), (
+        f"无法粘贴 Viz 四元数：{dialog.value()!r}"
+    )
+    dialog.cancel()
+    assert not dialog.is_open(), "取消后位姿输入应关闭"
+
+    copied = evaluation.copy_pose_value(0)
+    copied_parts = [part.strip() for part in copied.split(",") if part.strip()]
+    assert len(copied_parts) == 7, f"复制内容不是 7 元位姿：{copied!r}"
+    assert abs(_quat_norm(copied) - 1.0) < 1e-3, f"复制四元数未归一化：{copied}"
+
+    # 5. 单个位姿点击评估误差
+    result = evaluation.click_evaluate()
+    _assert_eval_zero(result)
+
+    # 6. 再次“+”后评估
+    stored = evaluation.add_pose(_POSE_NORM)
+    assert abs(_quat_norm(stored) - 1.0) < 1e-3, f"四元数未归一化：{stored}"
+    assert evaluation.pose_count() == 2
+    result = evaluation.click_evaluate()
+    _assert_eval_error(result)
+
+    # 7. 选中一个位姿，点击“-”删除
+    evaluation.select_pose_row(0)
+    assert evaluation.is_minus_enabled(), "选中位姿后“-”应可用"
+    evaluation.delete_selected_pose()
+    assert evaluation.pose_count() == 1, (
+        f"删除后应剩 1 条：{evaluation.pose_values()}"
+    )
+
+    # 8. 再次评估
+    result = evaluation.click_evaluate()
+    _assert_eval_zero(result)
+
+    # 9. 删除全部位姿后评估
+    evaluation.delete_all_poses()
+    assert evaluation.pose_values() == []
+    evaluation.evaluate_error_button().click_input()
+    assert not evaluation.is_evaluate_enabled(), "清空后评估误差应禁用"
+
+    # 10. 正常添加位姿并评估
+    evaluation.add_pose(_POSE_A)
+    evaluation.add_pose(_POSE_B)
+    assert evaluation.pose_count() == 2
+    result = evaluation.click_evaluate()
+    _assert_eval_error(result)
+
+    # 11. 重复清空后再添加并评估
+    evaluation.delete_all_poses()
+    evaluation.add_pose(_POSE_A)
+    evaluation.add_pose(_POSE_B)
+    result = evaluation.click_evaluate()
+    _assert_eval_error(result)
+ 
+
+    

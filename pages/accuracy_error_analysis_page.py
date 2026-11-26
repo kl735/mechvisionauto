@@ -8,7 +8,9 @@ import time
 from pathlib import Path
 
 from pywinauto import Application
+from pywinauto.keyboard import send_keys
 
+from pages.pose_input_dialog import PoseInputDialog, clipboard_text
 from utils.window_helper import (
     bring_window_to_front,
     is_window_alive,
@@ -1057,6 +1059,44 @@ class RobotRepeatabilityEvaluationPanel(_RobotDetailPanel):
         """评估误差按钮当前是否可用。"""
         return bool(self.evaluate_error_button().is_enabled())
 
+    def plus_minus_buttons(self) -> tuple:
+        """返回位姿表上方无名的“+”“-”按钮，按从左到右排序。"""
+        buttons = [
+            control
+            for control in self.root().descendants(control_type="Button")
+            if control.is_visible() and not control.window_text().strip()
+        ]
+        buttons.sort(key=lambda control: control.rectangle().left)
+        if len(buttons) < 2:
+            raise RuntimeError("未找到位姿表的“+”“-”按钮")
+        return buttons[0], buttons[1]
+
+    def plus_button(self):
+        """定位添加位姿的“+”按钮。"""
+        return self.plus_minus_buttons()[0]
+
+    def minus_button(self):
+        """定位删除位姿的“-”按钮。"""
+        return self.plus_minus_buttons()[1]
+
+    def is_minus_enabled(self) -> bool:
+        """未选中行时“-”按钮应不可用。"""
+        return bool(self.minus_button().is_enabled())
+
+    def click_plus(self) -> PoseInputDialog:
+        """点击“+”并等待位姿输入弹窗。"""
+        self.page.focus()
+        self.plus_button().click_input()
+        return PoseInputDialog.wait_for_open(
+            self.page.handle,
+            timeout=self.page.timeout,
+        )
+
+    def click_minus(self) -> None:
+        """点击“-”删除当前选中的位姿。"""
+        self.page.focus()
+        self.minus_button().click_input()
+
     def pose_data_texts(self) -> list[str]:
         """返回位姿表格中的非空数据单元格。"""
         texts: list[str] = []
@@ -1073,6 +1113,87 @@ class RobotRepeatabilityEvaluationPanel(_RobotDetailPanel):
                 if text and text not in headers and text not in texts:
                     texts.append(text)
         return texts
+
+    def pose_values(self) -> list[str]:
+        """返回表格中的标定板位姿字符串。"""
+        return [text for text in self.pose_data_texts() if "," in text]
+
+    def pose_count(self) -> int:
+        """当前表格中的位姿条数。"""
+        return len(self.pose_values())
+
+    def select_pose_row(self, index: int = 0) -> None:
+        """选中指定序号的位姿行，使“-”按钮可用。"""
+        table = self.pose_table()
+        items = [
+            control
+            for control in table.descendants(control_type="DataItem")
+            if control.is_visible() and "," in control.window_text()
+        ]
+        if index >= len(items):
+            raise RuntimeError(f"位姿行不存在：index={index}")
+        self.page.focus()
+        items[index].click_input()
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            if self.is_minus_enabled():
+                return
+            time.sleep(0.1)
+        raise TimeoutError("选中位姿后“-”按钮仍不可用")
+
+    def add_pose(self, text: str) -> str:
+        """通过“+”弹窗添加一条位姿，返回表格中规范化后的字符串。"""
+        before = self.pose_count()
+        dialog = self.click_plus()
+        dialog.set_text(text)
+        message = dialog.confirm()
+        if message:
+            raise RuntimeError(f"添加位姿失败：{message}")
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            values = self.pose_values()
+            if len(values) == before + 1:
+                return values[-1]
+            time.sleep(0.1)
+        raise TimeoutError(f"添加位姿后表格未更新：{text}")
+
+    def delete_selected_pose(self) -> None:
+        """删除当前选中的位姿并等待表格更新。"""
+        before = self.pose_count()
+        self.click_minus()
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            if self.pose_count() == before - 1:
+                return
+            time.sleep(0.1)
+        raise TimeoutError("删除位姿后表格未更新")
+
+    def delete_all_poses(self) -> None:
+        """逐行选中并删除全部位姿。"""
+        while self.pose_count():
+            self.select_pose_row(0)
+            self.delete_selected_pose()
+
+    def click_evaluate(self) -> str:
+        """点击“评估误差”并返回评估结果文案。"""
+        before = self.evaluation_result()
+        self.page.focus()
+        self.evaluate_error_button().click_input()
+        deadline = time.monotonic() + min(self.page.timeout, 3)
+        latest = before
+        while time.monotonic() < deadline:
+            latest = self.evaluation_result()
+            if "X:" in latest and latest != before:
+                return latest
+            time.sleep(0.1)
+        return latest
+
+    def copy_pose_value(self, index: int = 0) -> str:
+        """将表格中指定位姿复制到剪贴板并返回。"""
+        self.select_pose_row(index)
+        send_keys("^c")
+        time.sleep(0.2)
+        return clipboard_text()
 
     def evaluation_result(self) -> str:
         """读取“评估结果：”右侧的结果文案。"""
