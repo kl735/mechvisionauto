@@ -3,6 +3,7 @@
 
 from pages.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
 from pages.deep_learning_model_package_manager_page import DeepLearningModelPackageManagerPage
+from pages.global_variables_page import GlobalVariablesPage
 from pages.python_package_manager_page import PythonPackageManagerPage
 
 
@@ -70,7 +71,7 @@ class TitleBar:
         top_menu_title: str,
         item_title: str,
     ) -> None:
-        """通过非阻塞点击方式选择会打开阻塞式窗口的菜单项。"""
+        """通过非阻塞点击方式选择会打开阻塞式（模态）窗口的菜单项。"""
         self.window.set_focus()
         self.top_menu_item(top_menu_title).click_input()
         menu_item = self.window.child_window(
@@ -115,6 +116,17 @@ class TitleBar:
             "深度学习模型包管理工具",
         )
         return DeepLearningModelPackageManagerPage.wait_for_open(
+            reference_hwnd=self.window.handle,
+            timeout=min(self.timeout, 10),
+        )
+
+    def open_global_variables(self) -> GlobalVariablesPage:
+        """从设置菜单打开并返回全局变量管理器。"""
+        self.click_popup_menu_item(
+            "工具箱(T)",
+            "全局变量管理器",
+        )
+        return GlobalVariablesPage.wait_for_open(
             reference_hwnd=self.window.handle,
             timeout=min(self.timeout, 10),
         )

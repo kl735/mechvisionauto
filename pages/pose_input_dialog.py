@@ -18,14 +18,22 @@ from utils.window_helper import (
 )
 
 
-def set_clipboard_text(text: str) -> None:
-    """写入 Unicode 文本到系统剪贴板。"""
-    win32clipboard.OpenClipboard()
-    try:
-        win32clipboard.EmptyClipboard()
-        win32clipboard.SetClipboardData(win32con.CF_UNICODETEXT, text)
-    finally:
-        win32clipboard.CloseClipboard()
+def set_clipboard_text(text: str, attempts: int = 10) -> None:
+    """写入 Unicode 文本到系统剪贴板，被其它进程占用时重试。"""
+    last_error: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            win32clipboard.OpenClipboard()
+            try:
+                win32clipboard.EmptyClipboard()
+                win32clipboard.SetClipboardData(win32con.CF_UNICODETEXT, text)
+            finally:
+                win32clipboard.CloseClipboard()
+            return
+        except Exception as error:
+            last_error = error
+            time.sleep(0.1 + 0.1 * attempt)
+    raise RuntimeError(f"写入剪贴板失败：{text!r}") from last_error
 
 
 def clipboard_text() -> str:
