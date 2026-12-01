@@ -6,6 +6,7 @@ from pages.deep_learning_model_package_manager_page import (
     DeepLearningModelPackageManagerPage,
 )
 from pages.folder_dialog import FolderDialog
+from pages.global_variables_page import GlobalVariablesPage
 from pages.main_window_page import MainWindowPage
 from pages.message_dialog import (
     DownloadConfirmDialog,
@@ -32,6 +33,7 @@ __all__ = [
     "DownloadConfirmDialog",
     "DuplicateNameDialog",
     "FolderDialog",
+    "GlobalVariablesPage",
     "InvalidSolutionDialog",
     "LatestLibraryResourceDialog",
     "MainWindowPage",

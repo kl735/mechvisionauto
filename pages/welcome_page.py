@@ -98,7 +98,7 @@ class RecentUsePanel:
             for item in header.descendants(control_type="DataItem")
             if item.window_text().strip()
         ]
-        
+
     def show_projects(self) -> None:
         """切换到最近使用的工程列表。"""
         self._select_switch(self.project_switch())
@@ -296,6 +296,60 @@ class SolutionLibraryPanel:
         )
         self.page.main_window.set_focus()
         button.invoke()
+
+    def visible_status_texts(self) -> list[str]:
+        """返回案例库窗口中当前可见的非空文本。"""
+        texts: list[str] = []
+        try:
+            controls = self.page.main_window.descendants(control_type="Text")
+        except Exception:
+            return texts
+        for control in controls:
+            try:
+                if not control.is_visible():
+                    continue
+                text = control.window_text().strip()
+            except Exception:
+                continue
+            if text:
+                texts.append(text)
+        return texts
+
+    def download_overlay_visible(self) -> bool:
+        """下载蒙层“正在下载资源”是否可见。"""
+        return any("正在下载资源" in text for text in self.visible_status_texts())
+
+    def download_progress_bars(self) -> list:
+        """返回当前可见的下载进度条。"""
+        bars: list = []
+        try:
+            controls = self.page.main_window.descendants(
+                control_type="ProgressBar",
+            )
+        except Exception:
+            return bars
+        for control in controls:
+            try:
+                if control.is_visible():
+                    bars.append(control)
+            except Exception:
+                continue
+        return bars
+
+    def download_percent_texts(self) -> list[str]:
+        """返回带百分比的下载进度文案。"""
+        found: list[str] = []
+        for text in self.visible_status_texts():
+            if "%" in text and any(ch.isdigit() for ch in text):
+                found.append(text)
+        return found
+
+    def resource_updated_toast(self) -> str:
+        """读取“已更新xx个案例资源” toast，没有则返回空串。"""
+        for text in self.visible_status_texts():
+            if text.startswith("已更新") and "案例资源" in text:
+                return text
+        return ""
 
     def wait_until_download_complete(self, timeout: float = 180) -> None:
         """等待 online 资源落地且界面出现卡片。"""
