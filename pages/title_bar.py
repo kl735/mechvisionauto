@@ -2,8 +2,10 @@
 """Mech-Vision 主窗口标题栏 Page Object。"""
 
 from pages.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
+from pages.camera_output_signal_config_page import CameraOutputSignalConfigPage
 from pages.deep_learning_model_package_manager_page import DeepLearningModelPackageManagerPage
 from pages.global_variables_page import GlobalVariablesPage
+from pages.light_source_manager_page import LightSourceManagerPage
 from pages.python_package_manager_page import PythonPackageManagerPage
 
 
@@ -78,10 +80,24 @@ class TitleBar:
             title=item_title,
             control_type="MenuItem",
         )
-        menu_item.wait(
-            "exists visible enabled ready",
-            timeout=min(self.timeout, 10),
-        )
+        try:
+            menu_item.wait(
+                "exists visible enabled ready",
+                timeout=min(self.timeout, 10),
+            )
+        except Exception as error:
+            names = []
+            try:
+                names = [
+                    item.window_text().strip()
+                    for item in self.window.descendants(control_type="MenuItem")
+                    if item.window_text().strip()
+                ]
+            except Exception:
+                pass
+            raise TimeoutError(
+                f"未找到菜单项：{item_title!r}，当前 MenuItem：{names}"
+            ) from error
         menu_item.wrapper_object().click_input()
 
     def open_accuracy_error_analysis(
@@ -127,6 +143,28 @@ class TitleBar:
             "全局变量管理器",
         )
         return GlobalVariablesPage.wait_for_open(
+            reference_hwnd=self.window.handle,
+            timeout=min(self.timeout, 10),
+        )
+
+    def open_light_source_manager(self) -> LightSourceManagerPage:
+        """从相机助手菜单打开并返回光源管理窗口。"""
+        self.click_popup_menu_item(
+            "相机助手(C)",
+            "光源管理",
+        )
+        return LightSourceManagerPage.wait_for_open(
+            reference_hwnd=self.window.handle,
+            timeout=min(self.timeout, 10),
+        )
+
+    def open_camera_output_signal_config(self) -> CameraOutputSignalConfigPage:
+        """从相机助手菜单打开并返回 2D 相机输出信号配置窗口。"""
+        self.click_popup_menu_item(
+            "相机助手(C)",
+            "2D相机输出信号配置",
+        )
+        return CameraOutputSignalConfigPage.wait_for_open(
             reference_hwnd=self.window.handle,
             timeout=min(self.timeout, 10),
         )
