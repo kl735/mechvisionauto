@@ -1,12 +1,17 @@
 # coding: utf-8
 """Mech-Vision 主窗口标题栏 Page Object。"""
 
+from collections.abc import Callable
+from typing import TypeVar
+
 from pages.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
 from pages.camera_output_signal_config_page import CameraOutputSignalConfigPage
 from pages.deep_learning_model_package_manager_page import DeepLearningModelPackageManagerPage
 from pages.global_variables_page import GlobalVariablesPage
 from pages.light_source_manager_page import LightSourceManagerPage
 from pages.python_package_manager_page import PythonPackageManagerPage
+
+TWindow = TypeVar("TWindow")
 
 
 class TitleBar:
@@ -100,71 +105,77 @@ class TitleBar:
             ) from error
         menu_item.wrapper_object().click_input()
 
+    def _open_tool(
+        self,
+        open_menu_item: Callable[[], None],
+        page_type: type[TWindow],
+    ) -> TWindow:
+        """打开菜单项并等待其对应页面，统一工具页的等待策略。"""
+        open_menu_item()
+        return page_type.wait_for_open(
+            reference_hwnd=self.window.handle,
+            timeout=min(self.timeout, 10),
+        )
+
     def open_accuracy_error_analysis(
         self,
     ) -> AccuracyErrorAnalysisPage:
         """从工具箱菜单打开并返回误差分析页面对象。"""
-        self.menu_select("工具箱(T)->精度误差分析工具")
-        return AccuracyErrorAnalysisPage.wait_for_open(
-            reference_hwnd=self.window.handle,
-            timeout=min(self.timeout, 10),
+        return self._open_tool(
+            lambda: self.menu_select("工具箱(T)->精度误差分析工具"),
+            AccuracyErrorAnalysisPage,
         )
 
     def open_python_package_manager(
         self,
     ) -> PythonPackageManagerPage:
         """从工具箱菜单打开并返回 Python 包管理工具页面对象。"""
-        self.click_popup_menu_item(
-            "工具箱(T)",
-            "Python包管理工具",
-        )
-        return PythonPackageManagerPage.wait_for_open(
-            reference_hwnd=self.window.handle,
-            timeout=min(self.timeout, 10),
+        return self._open_tool(
+            lambda: self.click_popup_menu_item(
+                "工具箱(T)",
+                "Python包管理工具",
+            ),
+            PythonPackageManagerPage,
         )
 
     def open_deep_learning_model_package_manager(
         self,
     ) -> DeepLearningModelPackageManagerPage:
         """从深度学习菜单打开并返回模型包管理页面对象。"""
-        self.click_popup_menu_item(
-            "深度学习(D)",
-            "深度学习模型包管理工具",
-        )
-        return DeepLearningModelPackageManagerPage.wait_for_open(
-            reference_hwnd=self.window.handle,
-            timeout=min(self.timeout, 10),
+        return self._open_tool(
+            lambda: self.click_popup_menu_item(
+                "深度学习(D)",
+                "深度学习模型包管理工具",
+            ),
+            DeepLearningModelPackageManagerPage,
         )
 
     def open_global_variables(self) -> GlobalVariablesPage:
         """从设置菜单打开并返回全局变量管理器。"""
-        self.click_popup_menu_item(
-            "工具箱(T)",
-            "全局变量管理器",
-        )
-        return GlobalVariablesPage.wait_for_open(
-            reference_hwnd=self.window.handle,
-            timeout=min(self.timeout, 10),
+        return self._open_tool(
+            lambda: self.click_popup_menu_item(
+                "工具箱(T)",
+                "全局变量管理器",
+            ),
+            GlobalVariablesPage,
         )
 
     def open_light_source_manager(self) -> LightSourceManagerPage:
         """从相机助手菜单打开并返回光源管理窗口。"""
-        self.click_popup_menu_item(
-            "相机助手(C)",
-            "光源管理",
-        )
-        return LightSourceManagerPage.wait_for_open(
-            reference_hwnd=self.window.handle,
-            timeout=min(self.timeout, 10),
+        return self._open_tool(
+            lambda: self.click_popup_menu_item(
+                "相机助手(C)",
+                "光源管理",
+            ),
+            LightSourceManagerPage,
         )
 
     def open_camera_output_signal_config(self) -> CameraOutputSignalConfigPage:
         """从相机助手菜单打开并返回 2D 相机输出信号配置窗口。"""
-        self.click_popup_menu_item(
-            "相机助手(C)",
-            "2D相机输出信号配置",
-        )
-        return CameraOutputSignalConfigPage.wait_for_open(
-            reference_hwnd=self.window.handle,
-            timeout=min(self.timeout, 10),
+        return self._open_tool(
+            lambda: self.click_popup_menu_item(
+                "相机助手(C)",
+                "2D相机输出信号配置",
+            ),
+            CameraOutputSignalConfigPage,
         )

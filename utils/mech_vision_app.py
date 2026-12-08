@@ -54,10 +54,10 @@ class MechVisionApp:
 
     def __init__(self) -> None:
         self.app: Application | None = None
-        # self.main_window = None
+        self._started_process_id: int | None = None
 
     def start(self) -> "MechVisionApp":
-        """启动 Mech-Vision，并获取主窗口。"""
+        """启动 Mech-Vision，或连接到已运行的实例。"""
         if not EXE_PATH.is_file():
             raise FileNotFoundError(f"未找到 Mech-Vision：{EXE_PATH}")
 
@@ -72,13 +72,22 @@ class MechVisionApp:
                 timeout=5,
                 wait_for_idle=False,
             )
-            
+            self._started_process_id = int(self.app.process)
+
         return self
 
     def close(self) -> None:
-        """关闭 Mech-Vision。"""
-        if self.app is not None and self.app.is_process_running():
-            self.app.kill()
+        """仅关闭由当前测试夹具启动的 Mech-Vision 进程。"""
+        if self._started_process_id is not None:
+            try:
+                app = Application(backend="win32").connect(
+                    process=self._started_process_id,
+                    timeout=2,
+                )
+                if app.is_process_running():
+                    app.kill()
+            except ProcessNotFoundError:
+                pass
 
         self.app = None
-        # self.main_window = None
+        self._started_process_id = None

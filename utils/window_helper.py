@@ -21,6 +21,99 @@ import win32process  # pyright: ignore[reportMissingModuleSource]
 #         ctypes.windll.user32.SetProcessDPIAware()
 
 
+def get_foreground_window_info() -> dict | None:
+    """获取当前 Windows 前台窗口的详细信息。
+
+    Returns:
+        dict: 包含 HWND、窗口标题、窗口类名、进程 ID。
+        None: 当前没有有效的前台窗口。
+    """
+    hwnd = win32gui.GetForegroundWindow()
+
+    if not hwnd or not win32gui.IsWindow(hwnd):
+        return None
+
+    _, process_id = win32process.GetWindowThreadProcessId(hwnd)
+
+    return {
+        "hwnd": hwnd,
+        "title": win32gui.GetWindowText(hwnd),
+        "class_name": win32gui.GetClassName(hwnd),
+        "process_id": process_id,
+    }
+
+
+def is_foreground_window(hwnd: int) -> bool:
+    """判断指定窗口是否为当前 Windows 前台窗口。
+
+    Args:
+        hwnd: 目标窗口句柄。
+
+    Returns:
+        bool: 目标窗口是否处于前台。
+    """
+    if not is_window_alive(hwnd):
+        return False
+
+    return win32gui.GetForegroundWindow() == hwnd
+
+
+def activate_window(hwnd: int, timeout: float = 3) -> None:
+    """请求激活指定窗口，并等待其真正获得前台焦点。
+
+    Args:
+        hwnd: 目标窗口句柄。
+        timeout: 等待激活成功的最大时间，单位秒。
+
+    Raises:
+        RuntimeError: 窗口不存在、窗口被禁用。
+        TimeoutError: 超时后仍未获得前台焦点。
+    """
+    if not is_window_alive(hwnd):
+        raise RuntimeError(
+            f"窗口已销毁，无法激活：HWND={hwnd}"
+        )
+
+    if not win32gui.IsWindowEnabled(hwnd):
+        raise RuntimeError(
+            f"窗口已禁用，无法激活：HWND={hwnd}"
+        )
+
+    if timeout <= 0:
+        raise ValueError("timeout 必须大于 0")
+
+    # 已经处于前台，无须重复激活
+    if is_foreground_window(hwnd):
+        return
+
+    # 恢复最小化窗口
+    if win32gui.IsIconic(hwnd):
+        win32gui.ShowWindow(
+            hwnd,
+            win32con.SW_RESTORE,
+        )
+
+    # 请求 Windows 激活目标窗口
+    win32gui.SetForegroundWindow(hwnd)
+
+    # 等待实际前台状态变化
+    deadline = time.monotonic() + timeout
+
+    while time.monotonic() < deadline:
+
+        if is_foreground_window(hwnd):
+            return
+
+        time.sleep(0.1)
+
+    foreground_info = get_foreground_window_info()
+
+    raise TimeoutError(
+        f"窗口激活失败，超时 {timeout} 秒："
+        f"目标 HWND={hwnd}，"
+        f"当前前台窗口={foreground_info}"
+    )
+
 def process_id_from_window(hwnd: int) -> int:
     """返回窗口所属进程 ID。"""
     _, process_id = win32process.GetWindowThreadProcessId(hwnd)

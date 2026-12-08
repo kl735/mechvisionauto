@@ -5,16 +5,15 @@ import pytest
 
 from pages.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
 from pages.main_window_page import MainWindowPage
-from pages.welcome_page import WelcomePage
-from utils.mech_vision_app import MechVisionApp, wait_for_main_window
+from test_support.application import open_main_page, start_mech_vision
 
 
 @pytest.fixture
 def mech_app():
     """为每条精度误差分析用例独立启动并清理 Mech-Vision。"""
-    app = MechVisionApp()
+    app = start_mech_vision()
     try:
-        yield app.start()
+        yield app
     finally:
         app.close()
 
@@ -22,17 +21,10 @@ def mech_app():
 @pytest.fixture
 def main_page(mech_app) -> MainWindowPage:
     """提供本次用例的主窗口；必要时先新建空白方案。"""
-    if mech_app.app is None:
-        raise RuntimeError("Mech-Vision 尚未启动")
-
-    try:
-        main_handle = wait_for_main_window(timeout=3)
-    except TimeoutError:
-        welcome = WelcomePage.attach(mech_app.app)
-        welcome.create_empty_solution()
-        main_handle = wait_for_main_window(timeout=60)
-
-    return MainWindowPage.attach(main_handle, timeout=60)
+    return open_main_page(
+        mech_app,
+        reuse_existing_main_window=True,
+    )
 
 
 @pytest.fixture
