@@ -20,16 +20,18 @@ from pages.welcome_page import (
     WelcomePage,
     SolutionLibraryPanel,
 )
+from pages.folder_dialog import InvalidFolderNameDialog
 from pages.message_dialog import (
     DownloadConfirmDialog,
     DuplicateNameDialog,
     InvalidSolutionDialog,
     LatestLibraryResourceDialog,
+    StyledMessageDialog,
 )
 from pages.main_window_page import MainWindowPage
 from services import VisionSdkClient
 from utils.browser_helper import urls_match, wait_for_docs_url
-from utils.explorer_helper import ExplorerWindow
+from utils.explorer_helper import ExplorerWindow, visible_explorer_windows
 from utils.mech_vision_app import EXE_PATH, wait_for_main_window
 from utils.solution_library_resources import (
     LIBRARY_GROUP_PATH,
@@ -60,6 +62,12 @@ TEST_SOLUTION_DIR = r"C:\Users\mech-mind\AppData\Local\Temp\pytest-of-mech-mind\
 TEST_SOLUTION_PATH = r"C:\Users\mech-mind\Desktop\MechvisionAuto"
 
 TEST_NOT_SOLUTION_DIR_PATH = r"E:\工具"
+
+OPEN_PROJECT_FOLDER = Path(
+    r"C:\Users\mech-mind\2D工件识别（防错检查）"
+    r"\2D Target Object Recognition (Error-Proofing Check)"
+)
+_WELCOME_SCREENSHOT_DIR = Path(__file__).parent / "screenshots"
 
 def _assert_visible_enabled(control, name: str, timeout: float) -> None:
     """验证指定欢迎页控件存在、可见且可用。"""
@@ -1378,6 +1386,91 @@ def test_VIS_018827(
         if library.is_open():
             library.back_to_welcome()
 
+def test_VIS_018785(
+    welcome_page: WelcomePage,
+) -> None:
+    """该路径下能搜到 .vis，但用打开方案仍提示无效方案文件夹。"""
+    assert OPEN_PROJECT_FOLDER.is_dir(), (
+        f"工程目录不存在：{OPEN_PROJECT_FOLDER}"
+    )
+    vis_files = sorted(OPEN_PROJECT_FOLDER.glob("*.vis"))
+    assert vis_files, (
+        f"在给定路径下未搜索到 .vis 工程：{OPEN_PROJECT_FOLDER}"
+    )
+
+    open_dialog = welcome_page.open_solution_dialog()
+    try:
+        assert open_dialog.is_open(), "未弹出文件夹选择窗口"
+        assert open_dialog.folder_label().is_visible(), (
+            "未看到按文件夹选择的说明"
+        )
+        assert "文件夹" in open_dialog.folder_label().window_text(), (
+            f"选择内容类型不是文件夹：{open_dialog.folder_label().window_text()!r}"
+        )
+        assert open_dialog.select_folder_button().window_text() == "选择文件夹", (
+            "确认按钮不是“选择文件夹”"
+        )
+
+        open_dialog.folder_edit().set_edit_text(str(OPEN_PROJECT_FOLDER))
+        open_dialog.select_folder_button().click()
+
+        prompt = InvalidSolutionDialog.wait_for_open(
+            welcome_page.main_window.handle,
+            timeout=30,
+        )
+        assert InvalidSolutionDialog.EXPECTED_TEXT in prompt.message_text(), (
+            f"提示文案不符：{prompt.message_text()!r}"
+        )
+        # _WELCOME_SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+        # screenshot_path = (
+        #     _WELCOME_SCREENSHOT_DIR / "vis_018785_invalid_solution.png"
+        # )
+        # prompt.window.capture_as_image().save(screenshot_path)
+        prompt.confirm()
+        assert welcome_page.exists(timeout=10), "提示关闭后未回到欢迎页"
+    finally:
+        if open_dialog.is_open():
+            open_dialog.cancel()
+
+
+def test_VIS_018787(
+    welcome_page: WelcomePage,
+) -> None:
+    """打开工程选择框中输入 .vis 路径后，提示文件夹名无效。"""
+    assert OPEN_PROJECT_FOLDER.is_dir(), (
+        f"工程目录不存在：{OPEN_PROJECT_FOLDER}"
+    )
+    vis_files = sorted(OPEN_PROJECT_FOLDER.glob("*.vis"))
+    assert vis_files, (
+        f"在给定路径下未搜索到 .vis 工程：{OPEN_PROJECT_FOLDER}"
+    )
+    vis_file = vis_files[0]
+    assert vis_file.is_file(), f".vis 工程不存在：{vis_file}"
+
+    open_dialog = welcome_page.open_project_dialog()
+    try:
+        assert open_dialog.is_open(), "未弹出打开工程窗口"
+        assert open_dialog.select_folder_button().window_text() == "选择文件夹", (
+            "打开工程确认按钮不是“选择文件夹”"
+        )
+
+        open_dialog.folder_edit().set_edit_text(str(vis_file))
+        open_dialog.select_folder_button().click()
+
+        prompt = InvalidFolderNameDialog.wait_for_open(
+            open_dialog.window.handle,
+            timeout=10,
+        )
+        assert InvalidFolderNameDialog.EXPECTED_TEXT in prompt.message_text(), (
+            f"提示文案不符：{prompt.message_text()!r}"
+        )
+        prompt.confirm()
+        assert open_dialog.is_open(), "提示关闭后打开工程窗口消失"
+        assert welcome_page.exists(timeout=10), "提示关闭后未停留在欢迎页"
+    finally:
+        if open_dialog.is_open():
+            open_dialog.cancel()
+
 
 
 def test_VIS_018854(
@@ -1539,3 +1632,6 @@ def test_VIS_018841(
 
 
 
+# def test_VIS_018793(
+    
+# )

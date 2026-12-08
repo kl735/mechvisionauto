@@ -117,5 +117,84 @@ class FolderDialog:
         self.select_folder_button().invoke()
         wait_window_hidden(hwnd, timeout=self.timeout)
 
+    def file_name_edit(self):
+        """定位文件选择框中的文件名输入框。"""
+        combo = self.window.child_window(
+            auto_id="1148",
+            control_type="ComboBox",
+        )
+        if combo.exists(timeout=1):
+            edit = combo.child_window(control_type="Edit")
+            if edit.exists(timeout=1):
+                return edit
+        return self.folder_edit()
+
+    def open_file(self, path) -> None:
+        """输入 .vis 等文件完整路径并确认打开。"""
+        edit = self.file_name_edit().wrapper_object()
+        edit.set_edit_text(str(path))
+        hwnd = self.window.handle
+        self.select_folder_button().invoke()
+        wait_window_hidden(hwnd, timeout=self.timeout)
+
+
+class InvalidFolderNameDialog:
+    """输入文件路径后，Windows 文件夹选择框弹出的“文件夹名无效”提示。"""
+
+    CLASS_NAME = "#32770"
+    EXPECTED_TEXT = "文件夹名无效"
+
+    def __init__(self, window, timeout: float = 10) -> None:
+        self.window = window
+        self.timeout = timeout
+        self._handle = window.handle
+
+    @classmethod
+    def wait_for_open(
+        cls,
+        parent_hwnd: int,
+        timeout: float = 10,
+    ) -> "InvalidFolderNameDialog":
+        """等待文件夹选择框弹出的“文件夹名无效”提示。"""
+        process_id = process_id_from_window(parent_hwnd)
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for hwnd in visible_process_windows(process_id):
+                if hwnd == parent_hwnd:
+                    continue
+                try:
+                    app = Application(backend="uia").connect(handle=hwnd)
+                    window = app.window(handle=hwnd)
+                    info = window.element_info
+                    if info.class_name != cls.CLASS_NAME:
+                        continue
+                    dialog = cls(window, timeout)
+                    if cls.EXPECTED_TEXT in dialog.message_text():
+                        return dialog
+                except Exception:
+                    continue
+            time.sleep(0.1)
+        raise TimeoutError("未出现“文件夹名无效”提示")
+
+    def message_text(self) -> str:
+        """读取提示框中的可见文本。"""
+        texts = [
+            control.window_text().strip()
+            for control in self.window.descendants(control_type="Text")
+            if control.is_visible() and control.window_text().strip()
+        ]
+        return "\n".join(dict.fromkeys(texts))
+
+    def confirm(self) -> None:
+        """点击“确定”并等待提示关闭。"""
+        button = self.window.child_window(
+            auto_id="CommandButton_1",
+            control_type="Button",
+        )
+        button.wait("exists visible enabled", timeout=self.timeout)
+        hwnd = self._handle
+        button.click_input()
+        wait_window_hidden(hwnd, timeout=self.timeout)
+
 
 

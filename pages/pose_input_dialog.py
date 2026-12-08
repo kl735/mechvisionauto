@@ -16,16 +16,25 @@ from utils.window_helper import (
     visible_process_windows,
     wait_window_hidden,
 )
+from utils.ui_wait import focus_and_verify, wait_until
 
 
-def set_clipboard_text(text: str) -> None:
-    """写入 Unicode 文本到系统剪贴板。"""
-    win32clipboard.OpenClipboard()
-    try:
-        win32clipboard.EmptyClipboard()
-        win32clipboard.SetClipboardData(win32con.CF_UNICODETEXT, text)
-    finally:
-        win32clipboard.CloseClipboard()
+def set_clipboard_text(text: str, attempts: int = 10) -> None:
+    """写入 Unicode 文本到系统剪贴板，被其它进程占用时重试。"""
+    last_error: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            win32clipboard.OpenClipboard()
+            try:
+                win32clipboard.EmptyClipboard()
+                win32clipboard.SetClipboardData(win32con.CF_UNICODETEXT, text)
+            finally:
+                win32clipboard.CloseClipboard()
+            return
+        except Exception as error:
+            last_error = error
+            time.sleep(0.1 + 0.1 * attempt)
+    raise RuntimeError(f"写入剪贴板失败：{text!r}") from last_error
 
 
 def clipboard_text() -> str:
@@ -120,21 +129,28 @@ class PoseInputDialog:
             return edit.window_text()
 
     def set_text(self, text: str) -> None:
-        """清空输入框并写入文本。"""
-        self.line_edit().click_input()
-        send_keys("^a{BACKSPACE}")
-        time.sleep(0.05)
-        if not text:
-            return
-        set_clipboard_text(text)
-        send_keys("^v")
-        time.sleep(0.1)
+        """优先通过 UIA 设置文本，避免修改系统剪贴板。"""
+        edit = self.line_edit()
+        try:
+            edit.set_edit_text(text)
+        except (AttributeError, RuntimeError):
+            focus_and_verify(self._handle)
+            edit.click_input()
+            send_keys("^a{BACKSPACE}")
+            if text:
+                set_clipboard_text(text)
+                send_keys("^v")
+        wait_until(
+            lambda: self.value() == text,
+            timeout=self.timeout,
+            description=f"位姿输入框值更新为 {text!r}",
+        )
 
     def paste(self) -> None:
         """将剪贴板内容粘贴到输入框。"""
+        focus_and_verify(self._handle)
         self.line_edit().click_input()
         send_keys("^a^v")
-        time.sleep(0.1)
 
     def confirm(self) -> str | None:
         """点击确定。校验失败返回提示文案，成功则窗口关闭并返回 None。"""

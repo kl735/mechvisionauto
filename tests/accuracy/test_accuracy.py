@@ -7,6 +7,10 @@ import pytest
 
 from pages.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
 from pages.main_window_page import MainWindowPage
+from pages.message_dialog import (
+    InvalidDriftSolutionDialog,
+    UnsavedSolutionDialog,
+)
 from pages.pose_input_dialog import PoseInputDialog, set_clipboard_text
 from utils.browser_helper import (
     DOCS_HOST,
@@ -87,11 +91,10 @@ def test_open_window(main_page: MainWindowPage) -> None:
             analysis_page.close()
     assert not analysis_page.is_visible(), "关闭后误差分析窗口仍可见"
 
-
 def test_navigation_panels_visible(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
-    """切换四个导航入口，校验卡片标题与关键按钮可见。"""
+    """切换五个导航入口，校验卡片标题与关键按钮可见。"""
     assert analysis_page.is_tool_introduction_open()
     intro_panel = analysis_page.click_tool_introduction()
     assert intro_panel.is_open()
@@ -124,6 +127,290 @@ def test_navigation_panels_visible(
     )
     assert extrinsic_panel.eih_extrinsic_analysis_button().is_visible()
     assert extrinsic_panel.eth_extrinsic_analysis_button().is_visible()
+
+    drift_panel = analysis_page.click_drift_correction()
+    assert drift_panel.is_open()
+    assert drift_panel.card_titles() == [
+        "EIH视觉系统漂移自校正",
+        "ETH视觉系统漂移自校正",
+    ]
+    assert drift_panel.eih_drift_correction_button().is_visible()
+    assert drift_panel.eth_drift_correction_button().is_visible()
+
+
+_DRIFT_HOME_CARDS = [
+    (
+        "EIH视觉系统漂移自校正",
+        "该功能可保障Eye in Hand场景中视觉系统长时间连续运行时的稳定性，减少后期维护成本。",
+    ),
+    (
+        "ETH视觉系统漂移自校正",
+        "该功能可保障Eye to Hand场景中视觉系统长时间连续运行时的稳定性，减少后期维护成本。",
+    ),
+]
+
+
+def test_drift_correction_home_from_tool_intro(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """从工具介绍点击左侧视觉系统漂移自校正，进入首页并校验两张卡片。"""
+    assert analysis_page.is_tool_introduction_open(), (
+        "未停留在默认工具介绍页"
+    )
+
+    drift_panel = analysis_page.click_drift_correction()
+    assert drift_panel.is_open(), "未进入视觉系统漂移自校正首页"
+    assert analysis_page.is_navigation_open("视觉系统漂移自校正"), (
+        "左侧导航未选中视觉系统漂移自校正"
+    )
+
+    expected_titles = [title for title, _ in _DRIFT_HOME_CARDS]
+    titles = drift_panel.card_titles()
+    assert titles == expected_titles, f"首页卡片不符：{titles}"
+    for title, description in _DRIFT_HOME_CARDS:
+        button = drift_panel.card_button(title)
+        assert button.is_visible(), f"{title} 卡片不可见"
+        assert button.is_enabled(), f"{title} 卡片不可点"
+        texts = drift_panel.card_texts(title)
+        assert texts == [title, description], (
+            f"{title} 卡片文案不符：{texts}"
+        )
+
+
+_EIH_INTRO_STEPS = [
+    (
+        "采集工位信息",
+        "采集不同工件层的标定板位姿，用于计算所需的标定球拍照点。",
+    ),
+    (
+        "固定标定球",
+        "根据标定板位置信息和推荐的机器人法兰位姿，获取推荐的标定球固定位置。",
+    ),
+    (
+        "验证拍照点",
+        "在各拍照点统计标定球位姿的重复精度，以确保获得准确可靠的漂移校正数据。",
+    ),
+    (
+        "启用自校正功能",
+        "获取机器人程序后，还需启用自校正功能，用于在实际生产过程中校正视觉系统漂移。",
+    ),
+]
+
+
+def test_eih_drift_introduction_from_home(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """进入 EIH 介绍页，校验标题、详细文档、开始制作和步骤卡片后返回。"""
+    drift_panel = analysis_page.click_drift_correction()
+    intro = drift_panel.click_eih_drift_correction()
+    assert intro.is_open(), "未进入 EIH 视觉系统漂移自校正介绍页"
+    assert intro.title_label().window_text().strip() == intro.PAGE_TITLE
+    assert intro.detailed_document_label().is_visible(), "详细文档不可见"
+    assert intro.wizard_label().is_visible(), "部署向导不可见"
+    assert intro.compensation_label().is_visible(), "系统漂移自动补偿不可见"
+    assert intro.intro_description() == _DRIFT_HOME_CARDS[0][1], (
+        f"介绍页说明不符：{intro.intro_description()!r}"
+    )
+
+    start = intro.start_making_button()
+    assert start.is_visible(), "开始制作按钮不可见"
+    assert start.is_enabled(), "开始制作按钮不可点"
+    back = intro.back_button()
+    assert back.is_visible(), "返回按钮不可见"
+    assert back.is_enabled(), "返回按钮不可点"
+
+    expected_titles = [title for title, _ in _EIH_INTRO_STEPS]
+    titles = intro.card_titles()
+    assert titles == expected_titles, f"介绍页步骤不符：{titles}"
+    icons = intro.step_index_icons()
+    assert len(icons) == len(_EIH_INTRO_STEPS), (
+        f"步骤序号图数量不符：{len(icons)}"
+    )
+    for title, description in _EIH_INTRO_STEPS:
+        button = intro.card_button(title)
+        assert button.is_visible(), f"{title} 步骤卡片不可见"
+        texts = intro.card_texts(title)
+        assert texts == [title, description], (
+            f"{title} 步骤文案不符：{texts}"
+        )
+
+    home = intro.click_previous()
+    home_titles = [title for title, _ in _DRIFT_HOME_CARDS]
+    assert home.card_titles() == home_titles, (
+        f"返回后未回到漂移首页：{home.card_titles()}"
+    )
+
+
+def test_eih_start_making_unsaved_solution(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """未保存临时方案时点击开始制作，提示先保存方案。"""
+    intro = (
+        analysis_page.click_drift_correction().click_eih_drift_correction()
+    )
+    assert intro.is_open(), "未进入 EIH 介绍页"
+    intro.click_start_making()
+
+    dialog = UnsavedSolutionDialog.wait_for_open(analysis_page.handle)
+    message = dialog.message_text()
+    assert UnsavedSolutionDialog.EXPECTED_TEXT in message, (
+        f"未提示方案未保存：{message!r}"
+    )
+    assert UnsavedSolutionDialog.BODY_TEXT in message, (
+        f"提示正文不符：{message!r}"
+    )
+    assert "确定" in dialog.named_buttons(), f"确定按钮缺失：{dialog.named_buttons()}"
+    dialog.confirm()
+
+    assert intro.is_open(), "关闭提示后离开了 EIH 介绍页"
+    assert intro.start_making_button().is_enabled(), "关闭提示后开始制作不可点"
+
+
+_ETH_INTRO_STEPS = [
+    (
+        "采集工位信息",
+        "设置相机、标定球等工位信息，用于自动计算标定球拍照点数量和分布。",
+    ),
+    (
+        "规划标定球拍照点",
+        "根据工位信息，生成标定球拍照点的数量和分布。",
+    ),
+    (
+        "手动验证拍照点",
+        "手动将机器人移动至各拍照点，验证标定球重复定位精度。",
+    ),
+    (
+        "生成样例程序",
+        "导出机器人程序，供后续在生产过程中采集标定球位姿并生成漂移校正数据。",
+    ),
+    (
+        "启用自校正功能",
+        "在视觉工程中的“输出”或“路径规划”步骤中勾选“自动校正视觉系统漂移”参数，用于在实际生产过程中校正视觉系统的漂移。",
+    ),
+]
+
+
+def test_eth_drift_introduction_from_home(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """进入 ETH 介绍页，校验标题、详细文档、开始制作和步骤卡片后返回。"""
+    drift_panel = analysis_page.click_drift_correction()
+    intro = drift_panel.click_eth_drift_correction()
+    assert intro.is_open(), "未进入 ETH 视觉系统漂移自校正介绍页"
+    assert intro.title_label().window_text().strip() == intro.PAGE_TITLE
+    assert intro.detailed_document_label().is_visible(), "详细文档不可见"
+    assert intro.wizard_label().is_visible(), "部署向导不可见"
+    assert intro.compensation_label().is_visible(), "系统漂移自动补偿不可见"
+    assert intro.robot_model_label().is_visible(), "机器人型号不可见"
+    assert intro.deploy_method_label().is_visible(), (
+        "部署方法和机器人控制方式不可见"
+    )
+    assert intro.intro_description() == _DRIFT_HOME_CARDS[1][1], (
+        f"介绍页说明不符：{intro.intro_description()!r}"
+    )
+
+    start = intro.start_making_button()
+    assert start.is_visible(), "开始制作按钮不可见"
+    assert start.is_enabled(), "开始制作按钮不可点"
+    back = intro.back_button()
+    assert back.is_visible(), "返回按钮不可见"
+    assert back.is_enabled(), "返回按钮不可点"
+
+    expected_titles = [title for title, _ in _ETH_INTRO_STEPS]
+    titles = intro.card_titles()
+    assert titles == expected_titles, f"介绍页步骤不符：{titles}"
+    icons = intro.step_index_icons()
+    assert len(icons) == len(_ETH_INTRO_STEPS), (
+        f"步骤序号图数量不符：{len(icons)}"
+    )
+    for title, description in _ETH_INTRO_STEPS:
+        button = intro.card_button(title)
+        assert button.is_visible(), f"{title} 步骤卡片不可见"
+        texts = intro.card_texts(title)
+        assert texts == [title, description], (
+            f"{title} 步骤文案不符：{texts}"
+        )
+
+    home = intro.click_previous()
+    home_titles = [title for title, _ in _DRIFT_HOME_CARDS]
+    assert home.card_titles() == home_titles, (
+        f"返回后未回到漂移首页：{home.card_titles()}"
+    )
+
+
+def test_eth_start_making_invalid_solution(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """方案无效时点击开始制作，提示打开已保存且含相机采集步骤的方案。"""
+    intro = (
+        analysis_page.click_drift_correction().click_eth_drift_correction()
+    )
+    assert intro.is_open(), "未进入 ETH 介绍页"
+    intro.click_start_making()
+
+    dialog = InvalidDriftSolutionDialog.wait_for_open(analysis_page.handle)
+    message = dialog.message_text()
+    assert InvalidDriftSolutionDialog.EXPECTED_TEXT in message, (
+        f"未提示方案无效：{message!r}"
+    )
+    assert InvalidDriftSolutionDialog.BODY_TEXT in message, (
+        f"提示正文不符：{message!r}"
+    )
+    assert "确定" in dialog.named_buttons(), f"确定按钮缺失：{dialog.named_buttons()}"
+    dialog.confirm()
+
+    assert intro.is_open(), "关闭提示后离开了 ETH 介绍页"
+    assert intro.start_making_button().is_enabled(), "关闭提示后开始制作不可点"
+
+
+def test_eih_and_eth_start_making_blocked(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """先走 EIH 开始制作拦截，再返回首页走 ETH 开始制作拦截。"""
+    eih = (
+        analysis_page.click_drift_correction().click_eih_drift_correction()
+    )
+    assert eih.is_open(), "未进入 EIH 介绍页"
+    eih.click_start_making()
+    eih_dialog = UnsavedSolutionDialog.wait_for_open(analysis_page.handle)
+    eih_message = eih_dialog.message_text()
+    assert UnsavedSolutionDialog.EXPECTED_TEXT in eih_message, (
+        f"EIH 未提示方案未保存：{eih_message!r}"
+    )
+    assert UnsavedSolutionDialog.BODY_TEXT in eih_message, (
+        f"EIH 提示正文不符：{eih_message!r}"
+    )
+    assert "确定" in eih_dialog.named_buttons(), (
+        f"EIH 确定按钮缺失：{eih_dialog.named_buttons()}"
+    )
+    eih_dialog.confirm()
+    assert eih.is_open(), "关闭提示后离开了 EIH 介绍页"
+    assert eih.start_making_button().is_enabled(), "关闭提示后 EIH 开始制作不可点"
+
+    home = eih.click_previous()
+    home_titles = [title for title, _ in _DRIFT_HOME_CARDS]
+    assert home.card_titles() == home_titles, (
+        f"返回后未回到漂移首页：{home.card_titles()}"
+    )
+
+    eth = home.click_eth_drift_correction()
+    assert eth.is_open(), "未进入 ETH 介绍页"
+    eth.click_start_making()
+    # 同一条用例里方案仍是未保存临时方案，ETH 与 EIH 一样先拦截「未保存」。
+    eth_dialog = UnsavedSolutionDialog.wait_for_open(analysis_page.handle)
+    eth_message = eth_dialog.message_text()
+    assert UnsavedSolutionDialog.EXPECTED_TEXT in eth_message, (
+        f"ETH 未提示方案未保存：{eth_message!r}"
+    )
+    assert UnsavedSolutionDialog.BODY_TEXT in eth_message, (
+        f"ETH 提示正文不符：{eth_message!r}"
+    )
+    assert "确定" in eth_dialog.named_buttons(), (
+        f"ETH 确定按钮缺失：{eth_dialog.named_buttons()}"
+    )
+    eth_dialog.confirm()
+    assert eth.is_open(), "关闭提示后离开了 ETH 介绍页"
+    assert eth.start_making_button().is_enabled(), "关闭提示后 ETH 开始制作不可点"
 
 
 @pytest.mark.parametrize(
@@ -1540,6 +1827,5 @@ def test_VIS_013741(analysis_page: AccuracyErrorAnalysisPage) -> None:
     evaluation.add_pose(_POSE_B)
     result = evaluation.click_evaluate()
     _assert_eval_error(result)
- 
 
-    
+
