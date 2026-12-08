@@ -111,6 +111,45 @@ class DuplicateNameDialog(StyledMessageDialog):
     EXPECTED_TEXT = "此位置已存在同名方案"
 
 
+class UnsavedSolutionDialog(StyledMessageDialog):
+    """封装未保存临时方案时点击“开始制作”弹出的提示框。"""
+
+    EXPECTED_TEXT = "当前方案未保存"
+    BODY_TEXT = "当前方案为临时方案，请先对该方案进行保存。"
+
+
+class InvalidDriftSolutionDialog(StyledMessageDialog):
+    """封装方案缺少相机采集步骤时点击“开始制作”弹出的提示框。"""
+
+    EXPECTED_TEXT = "当前方案无效"
+    BODY_TEXT = "请打开已保存且包含受支持的相机采集步骤的方案。"
+
+
+class DeleteGlobalVariableDialog(StyledMessageDialog):
+    """封装删除全局变量时的确认提示框。"""
+
+    EXPECTED_TEXT = "确定要删除全局变量"
+    YES_TITLES = ("是(Y)", "是(&Y)", "是（Y）", "是")
+
+    def confirm(self) -> None:
+        """点击“是”并等待提示框关闭。"""
+        hwnd = self.window.handle
+        button = None
+        for title in self.YES_TITLES:
+            candidate = self.window.child_window(
+                title=title,
+                control_type="Button",
+            )
+            if candidate.exists(timeout=0.2):
+                button = candidate
+                break
+        if button is None:
+            raise LookupError("删除确认框中未找到“是”按钮")
+        button.wait("exists visible enabled", timeout=self.timeout)
+        button.invoke()
+        wait_window_hidden(hwnd, timeout=self.timeout)
+
+
 class DownloadConfirmDialog:
     """封装案例库下载资源时的确认提示框。"""
 
@@ -118,7 +157,26 @@ class DownloadConfirmDialog:
         "mmind::StyledMessageBox",
         "#32770",
     }
-    YES_TITLES = ("确定", "是(Y)", "是(&Y)", "是", "Yes", "Yes(Y)")
+    YES_TITLES = (
+        "确定",
+        "是(Y)",
+        "是(&Y)",
+        "是（Y）",
+        "是",
+        "Yes",
+        "Yes(Y)",
+    )
+    NO_TITLES = (
+        "取消",
+        "取消(N)",
+        "取消(&N)",
+        "否",
+        "否(N)",
+        "否(&N)",
+        "否（N）",
+        "No",
+    )
+    EXPECTED_TEXT = "即将从网络服务器更新资源信息，请确保网络连接通畅"
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -155,6 +213,15 @@ class DownloadConfirmDialog:
             time.sleep(0.1)
         raise TimeoutError("未出现案例库下载确认框")
 
+    def message_text(self) -> str:
+        """读取下载确认框中的可见提示文案。"""
+        texts = [
+            control.window_text().strip()
+            for control in self.window.descendants(control_type="Text")
+            if control.is_visible() and control.window_text().strip()
+        ]
+        return "\n".join(dict.fromkeys(texts))
+
     def yes_button_control(self):
         """定位“是”或“确定”按钮，找不到时返回 None。"""
         try:
@@ -188,8 +255,9 @@ class DownloadConfirmDialog:
         for button in buttons:
             title = button.window_text().strip()
             if (
-                title in ("取消", "取消(N)", "取消(&N)", "Cancel")
+                title in self.NO_TITLES
                 or title.startswith("取消")
+                or title.startswith("否")
             ):
                 return button
         return None
@@ -203,3 +271,4 @@ class DownloadConfirmDialog:
         self.window.set_focus()
         button.invoke()
         wait_window_hidden(hwnd, timeout=self.timeout)
+
