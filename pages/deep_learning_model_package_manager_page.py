@@ -14,6 +14,8 @@ from utils.window_helper import (
     wait_window_hidden,
 )
 
+TOOLTIP_CLASS = "QTipLabel"
+
 
 class ModelPackageFileDialog:
     """封装导入模型包时打开的 Windows 文件选择窗口。"""
@@ -420,6 +422,139 @@ class DeepLearningModelPackageManagerPage:
         if not labels:
             raise RuntimeError("未找到显存占用率文本")
         return labels[0]
+
+    def hover_tooltip(self, control, x_ratio: float = 0.5, timeout: float = 4) -> str:
+        """把鼠标悬停到控件上并返回出现的 tooltip 文本。
+
+        Qt tooltip 是独立的 QTipLabel 顶层窗口；鼠标需先移到别处再移到目标上才会触发。
+        """
+        from pywinauto import mouse
+        from utils.window_helper import visible_process_windows
+
+        process_id = process_id_from_window(self.handle)
+        rect = control.rectangle()
+        x = rect.left + round(rect.width() * x_ratio)
+        y = rect.top + round(rect.height() // 2)
+        mouse.move(coords=(x - 80, y + 80))
+        time.sleep(0.8)
+        mouse.move(coords=(x, y))
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for hwnd in visible_process_windows(process_id):
+                if hwnd == self.handle:
+                    continue
+                try:
+                    info = Application(backend="uia").connect(
+                        handle=hwnd
+                    ).window(handle=hwnd).element_info
+                    if info.class_name == TOOLTIP_CLASS and info.name.strip():
+                        return info.name
+                except Exception:
+                    continue
+            time.sleep(0.2)
+        raise TimeoutError(f"悬停后未出现 tooltip：{control.window_text()!r}")
+
+    def header_tip(self, header_name: str, x_ratio: float = 0.7) -> str:
+        """悬停表格表头（问号图标位于表头右侧约 70% 处）并返回提示文案。"""
+        table = self.model_package_table().wrapper_object()
+        for header in table.descendants(control_type="Header"):
+            if header.is_visible() and header.window_text().strip() == header_name:
+                return self.hover_tooltip(header, x_ratio)
+        raise RuntimeError(f"表格中不存在表头：{header_name}")
+
+    DOWNLOAD_CENTER_URL = "https://downloads.mech-mind.com.cn/?tab=tab-dlmodels"
+
+    def click_download_center(self, timeout: float = 20) -> str:
+        """点击提示文字中的“下载中心”链接，返回浏览器实际打开的地址。"""
+        from urllib.parse import urlparse
+
+        from pywinauto import mouse
+        from utils.browser_helper import browser_url, visible_browser_windows
+
+        label = self.download_tip_label()
+        rect = label.rectangle()
+        # 链接为手形光标区域，位于整段文字约 42% 处
+        mouse.click(
+            button="left",
+            coords=(
+                rect.left + round(rect.width() * 0.42),
+                rect.top + rect.height() // 2,
+            ),
+        )
+        host = urlparse(self.DOWNLOAD_CENTER_URL).netloc
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for hwnd in visible_browser_windows():
+                url = browser_url(hwnd, host=host)
+                if url:
+                    return url
+            time.sleep(0.3)
+        raise TimeoutError(f"浏览器未打开下载中心：{self.DOWNLOAD_CENTER_URL}")
+
+    EXPECTED_CACHE_FOLDER = r"C:\TEMP\dl_model_lib"
+
+    def open_cache_folder(self, timeout: float = 10) -> str:
+        """点击“打开缓存文件夹”，返回资源管理器打开的路径，并关闭新开的窗口。
+
+        若该文件夹已在某个资源管理器窗口中打开，Windows 会直接激活该窗口
+        而不是新开一个，因此以“目标文件夹窗口被激活”为判断依据。
+        """
+        import win32com.client  # pyright: ignore[reportMissingModuleSource]
+        import win32gui  # pyright: ignore[reportMissingModuleSource]
+
+        shell = win32com.client.Dispatch("Shell.Application")
+
+        def explorer_windows() -> dict[int, str]:
+            windows: dict[int, str] = {}
+            for window in shell.Windows():
+                try:
+                    if str(window.FullName).lower().endswith("explorer.exe"):
+                        windows[int(window.hwnd)] = str(
+                            window.Document.Folder.Self.Path
+                        )
+                except Exception:
+                    continue
+            return windows
+
+        before = explorer_windows()
+        self.open_cache_folder_button().click_input()
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            current = explorer_windows()
+            # 优先取新打开的窗口；否则取被激活（前台）的已有窗口
+            opened = {
+                hwnd: path for hwnd, path in current.items()
+                if hwnd not in before
+            }
+            if opened:
+                hwnd, path = next(iter(opened.items()))
+                new_window = True
+            else:
+                foreground = win32gui.GetForegroundWindow()
+                if foreground not in current:
+                    time.sleep(0.3)
+                    continue
+                hwnd, path = foreground, current[foreground]
+                new_window = False
+            if new_window:
+                # 只关闭本次新打开的窗口，不影响用户已打开的资源管理器
+                for window in shell.Windows():
+                    try:
+                        if int(window.hwnd) == hwnd:
+                            window.Quit()
+                            break
+                    except Exception:
+                        continue
+            return path
+        raise TimeoutError("未打开缓存文件夹窗口")
+
+    def remove_model_if_exists(self, model_name: str, timeout: float = 30) -> bool:
+        """删除指定缓存模型包；不存在时不做任何操作。返回是否执行了删除。"""
+        if not self.has_model(model_name):
+            return False
+        self.open_delete_model_dialog(model_name).confirm()
+        self.wait_for_model(model_name, present=False, timeout=timeout)
+        return True
 
     def print_control_identifiers(self) -> None:
         """打印窗口完整控件树。"""

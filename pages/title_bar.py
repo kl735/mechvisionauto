@@ -5,6 +5,7 @@ from collections.abc import Callable
 from typing import TypeVar
 
 from pages.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
+from pages.camera_manager_page import CameraManagerPage
 from pages.camera_output_signal_config_page import CameraOutputSignalConfigPage
 from pages.deep_learning_model_package_manager_page import DeepLearningModelPackageManagerPage
 from pages.global_variables_page import GlobalVariablesPage
@@ -178,4 +179,13 @@ class TitleBar:
                 "2D相机输出信号配置",
             ),
             CameraOutputSignalConfigPage,
+        )
+    def open_camera_manager(self) -> CameraManagerPage:
+        """从相机助手菜单打开并返回 2D 相机管理页面对象。"""
+        return self._open_tool(
+            lambda: self.click_popup_menu_item(
+                "相机助手(C)",
+                "2D相机管理",
+            ),
+            CameraManagerPage,
         )

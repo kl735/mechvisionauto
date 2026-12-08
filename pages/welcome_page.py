@@ -19,6 +19,9 @@ from utils.window_helper import (
 )
 
 WELCOME_DIALOG_ID = "mmind__TypicalProjectDlg"
+# 欢迎窗口标题随界面语言变化：中文版为“欢迎使用Mech-Vision”，
+# 英文版为“Welcome to Mech-Vision”，两处查找都要兼容
+WELCOME_TITLES = ("欢迎使用Mech-Vision", "Welcome to Mech-Vision")
 TITLE_BAR_PREFIX = f"{WELCOME_DIALOG_ID}.frame.titleBarWidget.normalTitleBar"
 STACKED_PREFIX = f"{WELCOME_DIALOG_ID}.frame.tabWidget.qt_tabwidget_stackedwidget"
 WELCOME_PREFIX = f"{STACKED_PREFIX}.mmind__WelcomeWidget"
@@ -199,7 +202,7 @@ class SolutionLibraryPanel:
                     if (
                         info.class_name != "mmind::TypicalProjectDlg"
                         or info.automation_id != "mmind__TypicalProjectDlg"
-                        or info.name != "欢迎使用Mech-Vision"
+                        or info.name not in WELCOME_TITLES
                     ):
                         continue
                     library = cls(WelcomePage(window, timeout))
@@ -701,9 +704,21 @@ class WelcomePage:
         if app is None:
             raise RuntimeError("Mech-Vision 尚未启动")
 
-        native_window = app.window(
-            title="欢迎使用Mech-Vision",
-        )
+        native_window = None
+        deadline = time.monotonic() + timeout
+        while native_window is None and time.monotonic() < deadline:
+            for title in WELCOME_TITLES:
+                candidate = app.window(title=title)
+                # 逐个标题短超时探测，避免某个标题不存在时等满整个 timeout
+                if candidate.exists(timeout=0.5):
+                    native_window = candidate
+                    break
+            if native_window is None:
+                time.sleep(0.2)
+        if native_window is None:
+            raise TimeoutError(
+                f"未出现欢迎窗口（标题应为 {WELCOME_TITLES} 之一）"
+            )
         native_window.wait(
             "exists visible",
             timeout=timeout,
