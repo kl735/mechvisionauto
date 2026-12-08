@@ -4,7 +4,6 @@
 import os
 import time
 from pathlib import Path
-from turtle import title
 
 import pytest
 import win32gui
@@ -16,6 +15,7 @@ from pywinauto.timings import wait_until
 
 from pages.welcome_page import (
     WelcomePage,
+    WELCOME_TITLES,
     InvalidSolutionDialog,
     SolutionLibraryPanel,
     DownloadConfirmDialog,
@@ -54,7 +54,6 @@ TEST_SOLUTION_DIR = r"C:\Users\mech-mind\AppData\Local\Temp\pytest-of-mech-mind\
 TEST_SOLUTION_PATH = r"C:\Users\mech-mind\Desktop\MechvisionAuto"
 
 TEST_NOT_SOLUTION_DIR_PATH = r"E:\工具"
-
 def _assert_visible_enabled(control, name: str, timeout: float) -> None:
     """验证指定欢迎页控件存在、可见且可用。"""
     control.wait("exists visible enabled", timeout=timeout)
@@ -500,10 +499,14 @@ def test_VIS_018781() -> None:
             handle=main_handle,
         )
 
-        welcome_windows = native_app.windows(
-            title="欢迎使用Mech-Vision",
-            top_level_only=True,
-        )
+        welcome_windows = []
+        for welcome_title in WELCOME_TITLES:
+            welcome_windows.extend(
+                native_app.windows(
+                    title=welcome_title,
+                    top_level_only=True,
+                )
+            )
         assert not any(
             window.is_visible() for window in welcome_windows
         ), "打开工程后仍显示欢迎窗口"

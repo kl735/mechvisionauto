@@ -1,0 +1,122 @@
+# coding: utf-8
+"""深度学习模型管理工具用例的公共夹具。"""
+
+import os
+import time
+from pathlib import Path
+
+import pytest
+
+from pages.deep_learning_model_package_manager_page import (
+    DeepLearningModelPackageManagerPage,
+)
+from pages.main_window_page import MainWindowPage
+from services import VisionSdkClient
+
+SOLUTION_DIR = Path(
+    os.environ.get(
+        "DL_SOLUTION_DIR",
+        r"D:\深度学习模型管理工具自动化",
+    )
+)
+SOLUTION_PATH = SOLUTION_DIR / ".msoln"
+PROJECT_NAME = "工程1"
+MODEL_PACKAGE_PATH = (
+    SOLUTION_DIR / "box_vision_1.72-1.82_20240724_01.dlkpack"
+)
+MODEL_NAME = MODEL_PACKAGE_PATH.stem
+
+EXPECTED_HEADERS = [
+    "缓存模型包名称",
+    "使用工程",
+    "模型包类型",
+    "运行模式",
+    "硬件类型",
+    "模型效率",
+    "模型包状态",
+    "操作",
+]
+
+
+def close_opened_manager(main_page: MainWindowPage) -> None:
+    """关闭上一次测试可能遗留的模型包管理窗口。"""
+    try:
+        page = DeepLearningModelPackageManagerPage.wait_for_open(
+            main_page.handle,
+            timeout=0.5,
+        )
+        page.close()
+    except TimeoutError:
+        pass
+
+
+def open_dl_solution(main_page: MainWindowPage) -> None:
+    """打开包含深度学习 Step 的方案并选中工程1。"""
+    assert SOLUTION_PATH.is_file(), f"方案不存在：{SOLUTION_PATH}"
+
+    with VisionSdkClient() as sdk:
+        sdk.open_solution(SOLUTION_DIR)
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        if main_page.project_list.item(PROJECT_NAME).exists(timeout=0.2):
+            break
+        time.sleep(0.3)
+    else:
+        raise TimeoutError(f"工程列表中未出现方案：{SOLUTION_PATH.name}")
+
+    main_page.move_to_primary_display()
+    main_page.project_list.select(PROJECT_NAME)
+
+
+def is_dl_solution_open(main_page: MainWindowPage) -> bool:
+    """当前打开的方案是否就是包含深度学习 Step 的方案。"""
+    try:
+        return main_page.project_list.solution_name() == SOLUTION_DIR.name
+    except RuntimeError:
+        return False
+
+
+@pytest.fixture
+def dl_main_page(main_page: MainWindowPage) -> MainWindowPage:
+    """提供已打开深度学习方案的主窗口；只有前置条件需要方案的用例才依赖它。
+
+    若当前已是该方案（例如前面的用例加载过），不会重复加载。
+    """
+    if not is_dl_solution_open(main_page):
+        open_dl_solution(main_page)
+    return main_page
+
+
+def ensure_solution_open(main_page: MainWindowPage) -> None:
+    """确保主窗口处于已打开方案的状态；没有方案时新建一个空白方案。"""
+    try:
+        main_page.project_list.solution_name()
+        return
+    except RuntimeError:
+        pass
+    main_page.move_to_primary_display()
+    main_page.create_empty_solution_in_editor()
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        try:
+            main_page.project_list.solution_name()
+            return
+        except RuntimeError:
+            time.sleep(0.3)
+    raise TimeoutError("新建空白方案后工程列表中仍未出现方案")
+
+
+@pytest.fixture
+def manager_page(main_page: MainWindowPage) -> DeepLearningModelPackageManagerPage:
+    """打开模型包管理窗口，结束后关闭。
+
+    用例前置条件只要求“打开深度学习模型包管理”，因此不主动加载方案，
+    在当前方案下打开；没有方案时该菜单项置灰，需先新建空白方案。
+    """
+    ensure_solution_open(main_page)
+    close_opened_manager(main_page)
+    main_page.focus()
+    page = main_page.title_bar.open_deep_learning_model_package_manager()
+    yield page
+    if page.is_visible():
+        page.close()

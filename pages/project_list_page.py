@@ -466,6 +466,31 @@ class ProjectListPage:
             timeout=timeout,
         )
 
+    def autoload_enabled(self) -> bool:
+        """读取“自动加载当前方案”菜单项是否已勾选。"""
+        menu = self.open_solution_menu(self.solution_name())
+        try:
+            return menu.autoload_solution_item().iface_toggle.CurrentToggleState == 1
+        finally:
+            menu.close()
+
+    def set_autoload(self, enabled: bool) -> None:
+        """把“自动加载当前方案”勾选（enabled=True）或取消勾选。"""
+        if self.autoload_enabled() == enabled:
+            return
+        menu = self.open_solution_menu(self.solution_name())
+        menu.click_item("自动加载当前方案")
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            if self.autoload_enabled() == enabled:
+                return
+            time.sleep(0.3)
+        raise RuntimeError(f"切换“自动加载当前方案”为 {enabled} 失败")
+
+    def close_solution(self) -> None:
+        """右键方案节点选择“关闭方案”。"""
+        self.open_solution_menu(self.solution_name()).click_item("关闭方案")
+
     def open_project_menu(
         self,
         project_name: str,
