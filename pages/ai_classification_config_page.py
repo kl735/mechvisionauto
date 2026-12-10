@@ -8,6 +8,7 @@ import time
 import win32gui
 from pywinauto import Application, keyboard
 
+from core.locator_config import LocatorConfig
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -23,6 +24,7 @@ class DeleteModelDialog:
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
         self.timeout = timeout
+        self._locators = LocatorConfig()
 
     @classmethod
     def wait_for_open(
@@ -76,13 +78,21 @@ class DeleteModelDialog:
     def confirm(self) -> None:
         """点击确认/是/删除按钮并等待弹窗关闭。"""
         hwnd = self.handle
-        self.button("确定", "是", "是(Y)", "删除").click_input()
+        self._locators.resolve(
+            self.window,
+            "delete_model_dialog",
+            "confirm_button",
+        ).click_input()
         wait_window_closed(hwnd, self.timeout)
 
     def cancel(self) -> None:
         """点击取消/否按钮并等待弹窗关闭。"""
         hwnd = self.handle
-        self.button("取消", "否", "否(N)").click_input()
+        self._locators.resolve(
+            self.window,
+            "delete_model_dialog",
+            "cancel_button",
+        ).click_input()
         wait_window_closed(hwnd, self.timeout)
 
 
@@ -94,6 +104,14 @@ class AiClassificationTargetRegionEditorPanel:
     def __init__(self, stack_panel, timeout: float = 10) -> None:
         self.stack_panel = stack_panel
         self.timeout = timeout
+        self._locators = LocatorConfig()
+
+    def _visible_control(self, locator_id: str):
+        criteria = self._locators.criteria("ai_target_region", locator_id)[0]
+        return self.control(
+            str(criteria["control_type"]),
+            str(criteria["title"]),
+        )
 
     def root(self):
         """定位当前显示的目标区域编辑页。"""
@@ -126,23 +144,23 @@ class AiClassificationTargetRegionEditorPanel:
 
     def rectangle_button(self):
         """定位矩形目标区域工具。"""
-        return self.control("CheckBox", "矩形")
+        return self._visible_control("rectangle_tool")
 
     def circle_button(self):
         """定位圆形目标区域工具。"""
-        return self.control("CheckBox", "圆形")
+        return self._visible_control("circle_tool")
 
     def mask_region_button(self):
         """定位设置屏蔽区域工具。"""
-        return self.control("CheckBox", "设置屏蔽区域")
+        return self._visible_control("mask_region_tool")
 
     def save_button(self):
         """定位保存并使用按钮。"""
-        return self.control("Button", "保存并使用")
+        return self._visible_control("save_button")
 
     def cancel_button(self):
         """定位取消按钮。"""
-        return self.control("Button", "取消")
+        return self._visible_control("cancel_button")
 
     def select_rectangle_tool(self) -> None:
         """选择矩形目标区域工具。"""
@@ -179,7 +197,28 @@ class AiClassificationConfigPage:
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
         self.timeout = timeout
+        self._locators = LocatorConfig()
         self._validate_window()
+
+    def _locator(self, locator_id: str, root=None, **values):
+        return self._locators.resolve(
+            self.window if root is None else root,
+            "ai_classification",
+            locator_id,
+            **values,
+        )
+
+    def _configured_control(self, locator_id: str):
+        criteria = self._locators.criteria(
+            "ai_classification",
+            locator_id,
+        )[0]
+        return self.config_control(
+            str(criteria["control_type"]),
+            title=criteria.get("title"),
+            class_name=criteria.get("class_name"),
+            found_index=int(criteria.get("found_index", 0)),
+        )
 
     @classmethod
     def wait_for_open(
@@ -227,19 +266,13 @@ class AiClassificationConfigPage:
 
     def new_model_button(self):
         """定位模型列表右上角的“新建”按钮。"""
-        button = self.window.child_window(
-            title="新建",
-            control_type="Button",
-        )
+        button = self._locator("new_model_button")
         button.wait("exists enabled visible", timeout=self.timeout)
         return button
 
     def model_list(self):
         """定位左侧模型列表。"""
-        model_list = self.window.child_window(
-            control_type="List",
-            found_index=0,
-        )
+        model_list = self._locator("model_list")
         model_list.wait("exists visible", timeout=self.timeout)
         return model_list
 
@@ -320,14 +353,19 @@ class AiClassificationConfigPage:
             raise ValueError("模型副本名称不能为空")
 
         dialog = self._open_create_copy_dialog(model_index)
-        name_edit = dialog.child_window(control_type="Edit")
+        name_edit = self._locators.resolve(
+            dialog,
+            "ai_model_dialog",
+            "name_edit",
+        )
         name_edit.wait("exists enabled visible", timeout=self.timeout)
         name_edit.set_edit_text(copy_name)
 
         dialog_handle = dialog.handle
-        confirm_button = dialog.child_window(
-            title="确定",
-            control_type="Button",
+        confirm_button = self._locators.resolve(
+            dialog,
+            "ai_model_dialog",
+            "confirm_button",
         )
         confirm_button.wait(
             "exists enabled visible",
@@ -342,13 +380,18 @@ class AiClassificationConfigPage:
             raise ValueError("模型名称不能为空")
 
         dialog = self._open_rename_dialog(model_index)
-        name_edit = dialog.child_window(control_type="Edit")
+        name_edit = self._locators.resolve(
+            dialog,
+            "ai_model_dialog",
+            "name_edit",
+        )
         name_edit.wait("exists enabled visible", timeout=self.timeout)
         name_edit.set_edit_text(new_name)
         dialog_handle = dialog.handle
-        dialog.child_window(
-            title="确定",
-            control_type="Button",
+        self._locators.resolve(
+            dialog,
+            "ai_model_dialog",
+            "confirm_button",
         ).click_input()
         self._wait_window_closed(dialog_handle)
 
@@ -362,13 +405,18 @@ class AiClassificationConfigPage:
             raise ValueError("模型名称不能为空")
 
         dialog = self._open_rename_dialog(model_index)
-        name_edit = dialog.child_window(control_type="Edit")
+        name_edit = self._locators.resolve(
+            dialog,
+            "ai_model_dialog",
+            "name_edit",
+        )
         name_edit.wait("exists enabled visible", timeout=self.timeout)
         name_edit.set_edit_text(new_name)
         dialog_handle = dialog.handle
-        dialog.child_window(
-            title="取消",
-            control_type="Button",
+        self._locators.resolve(
+            dialog,
+            "ai_model_dialog",
+            "cancel_button",
         ).click_input()
         self._wait_window_closed(dialog_handle)
 
@@ -439,11 +487,11 @@ class AiClassificationConfigPage:
 
     def target_region_edit_button(self):
         """定位“设置目标区域”下的编辑按钮。"""
-        return self.config_control("Button", title="编辑")
+        return self._configured_control("edit_target_region")
 
     def target_region_text(self):
         """通过“设置目标区域”的父节点，定位状态文本控件（如“未设置”/“已设置”）。"""
-        groupbox = self.config_control("Text", title="设置目标区域").parent()
+        groupbox = self._configured_control("target_region_label").parent()
         for child in groupbox.children(control_type="Text"):
             text = child.window_text().strip()
             if child.is_visible() and text and text != "设置目标区域":
@@ -452,15 +500,15 @@ class AiClassificationConfigPage:
 
     def confidence_spinner(self):
         """定位置信度阈值输入框。"""
-        return self.config_control("Spinner")
+        return self._configured_control("confidence_spinner")
 
     def single_capture_button(self):
         """定位“单次采集”按钮。"""
-        return self.config_control("Button", title="单次采集")
+        return self._configured_control("single_capture_button")
 
     def continuous_capture_checkbox(self):
         """定位“连续采集”复选框。"""
-        return self.config_control("CheckBox", title="连续采集")
+        return self._configured_control("continuous_capture_checkbox")
 
     def create_model(self) -> tuple[int, int]:
         """新建模型，并返回创建前后的模型数量。"""
@@ -500,9 +548,10 @@ class AiClassificationConfigPage:
                 if "Popup" not in win32gui.GetClassName(hwnd):
                     continue
                 popup_app = Application(backend="uia").connect(handle=hwnd)
-                menu_item = popup_app.window(handle=hwnd).child_window(
+                menu_item = self._locator(
+                    "model_menu_item",
+                    root=popup_app.window(handle=hwnd),
                     title=menu_title,
-                    control_type="MenuItem",
                 )
                 if menu_item.exists(timeout=0.2):
                     menu_item.click_input()
@@ -524,12 +573,15 @@ class AiClassificationConfigPage:
     
     def category_panel(self, category: str):
         """按 ``OK`` 或 ``NG`` 定位类别区域。"""
+        category_class = self._locators.criteria(
+            "ai_classification",
+            "category_panel",
+        )[0]["class_name"]
         deadline = time.monotonic() + self.timeout
         while time.monotonic() < deadline:
             for control in self.config_panel().descendants():
                 if (
-                    control.element_info.class_name
-                    == "mmind::CategoryWidget"
+                    control.element_info.class_name == category_class
                     and control.is_visible()
                 ):
                     texts = {
@@ -545,10 +597,17 @@ class AiClassificationConfigPage:
     def label_image_button(self, category: str):
         """定位指定类别区域中的“标注图像”按钮。"""
         panel = self.category_panel(category)
+        criteria = self._locators.criteria(
+            "ai_classification",
+            "label_image_button",
+        )[0]
         buttons = [
             control
-            for control in panel.descendants(control_type="Button")
-            if control.is_visible() and control.window_text() == "标注图像"
+            for control in panel.descendants(
+                control_type=criteria["control_type"],
+            )
+            if control.is_visible()
+            and control.window_text() == criteria["title"]
         ]
         if not buttons:
             raise RuntimeError(
@@ -566,21 +625,15 @@ class AiClassificationConfigPage:
 
     def advanced_settings_checkbox(self):
         """定位高级设置复选框。"""
-        return self.config_control(
-            "CheckBox",
-            class_name="QCheckBox",
-        )
+        return self._configured_control("advanced_settings_checkbox")
 
     def heatmap_checkbox(self):
         """定位热力图开关。"""
-        return self.config_control(
-            "CheckBox",
-            class_name="mmind::SwitchButton",
-        )
+        return self._configured_control("heatmap_checkbox")
 
     def judgment_combo(self):
         """定位图像判定设置下拉框。"""
-        return self.config_control("ComboBox")
+        return self._configured_control("judgment_combo")
 
     def set_judgment(self, value: str) -> None:
         """设置图像判定方式。"""

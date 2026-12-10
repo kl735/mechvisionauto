@@ -8,7 +8,7 @@ import re
 
 from pywinauto import keyboard
 
-from pages.deep_learning_model_package_manager_page import (
+from pages.deeplearning.deep_learning_model_package_manager_page import (
     DeepLearningModelPackageManagerPage,
 )
 from pages.main_window_page import MainWindowPage

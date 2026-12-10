@@ -6,8 +6,8 @@ from pywinauto.timings import TimeoutError as TimingsTimeoutError
 from pywinauto.timings import wait_until_passes
 from typing import NamedTuple
 
-from pages.camera_output_signal_config_page import (
-    AddCameraPage,
+from pages.camera.add_camera_page import AddCameraPage
+from pages.camera.output_signal_config_page import (
     CameraOutputSignalConfigPage,
 )
 from pages.main_window_page import MainWindowPage

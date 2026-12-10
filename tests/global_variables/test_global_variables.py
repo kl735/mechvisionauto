@@ -211,7 +211,7 @@ def test_add_one_hundred_variables(
 def test_cannot_add_more_than_one_hundred_variables(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
-    """添加超过 100 个全局变量，检查最多 100 个且添加按钮置灰。"""
+    """添加超过 100 个全局变量，检查最多 100 个且添加按钮置灰（通过enable判断）。"""
     page = global_variables_page
     limit = page.MAX_VARIABLES
     for _ in range(limit):
@@ -295,8 +295,10 @@ def test_follow_data_flow_blocks_initial_value_and_binding(
         f"数据类型应能选为 {page.DEFAULT_TYPE!r}，实际 {current_type!r}"
     )
 
-    assert page.initial_value(0) == page.INITIAL_NA, (
-        f"跟随数据流时初始值应显示 N/A，实际 {page.initial_value(0)!r}"
+    recognized_initial_value = page.initial_value_by_ocr(0)
+    assert recognized_initial_value == page.INITIAL_NA.replace(" ", ""), (
+        "跟随数据流时初始值应显示 N/A，"
+        f"实际 OCR 识别为 {recognized_initial_value!r}"
     )
     assert not page.can_edit_initial_value(0), (
         "跟随数据流时初始值应无法输入"

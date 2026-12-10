@@ -4,13 +4,16 @@
 from collections.abc import Callable
 from typing import TypeVar
 
-from pages.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
-from pages.camera_manager_page import CameraManagerPage
-from pages.camera_output_signal_config_page import CameraOutputSignalConfigPage
-from pages.deep_learning_model_package_manager_page import DeepLearningModelPackageManagerPage
+from pages.accuracy.accuracy_error_analysis_page import (
+    AccuracyErrorAnalysisPage,
+)
+from pages.camera.manager_page import CameraManagerPage
+from pages.camera.output_signal_config_page import CameraOutputSignalConfigPage
+from pages.deeplearning.deep_learning_model_package_manager_page import DeepLearningModelPackageManagerPage
 from pages.global_variables_page import GlobalVariablesPage
 from pages.light_source_manager_page import LightSourceManagerPage
 from pages.python_package_manager_page import PythonPackageManagerPage
+from core.locator_config import LocatorConfig
 
 TWindow = TypeVar("TWindow")
 
@@ -21,14 +24,19 @@ class TitleBar:
     def __init__(self, window, timeout: float = 60) -> None:
         self.window = window
         self.timeout = timeout
+        self._locators = LocatorConfig()
+
+    def _locator(self, locator_id: str, **values):
+        return self._locators.resolve(
+            self.window,
+            "title_bar",
+            locator_id,
+            **values,
+        )
 
     def root(self):
         """定位 Mech-Vision 原生标题栏。"""
-        title_bar = self.window.child_window(
-            title="Mech-Vision",
-            auto_id="TitleBar",
-            control_type="TitleBar",
-        )
+        title_bar = self._locator("root")
         title_bar.wait(
             "exists visible",
             timeout=self.timeout,
@@ -37,10 +45,7 @@ class TitleBar:
 
     def menu_bar(self):
         """通过 ClassName 和 ControlType 定位 Qt 主菜单栏。 Mech-Vision(蓝色字体)前的控件"""
-        menu_bar = self.window.child_window(
-            class_name="QMenuBar",
-            control_type="MenuBar",
-        )
+        menu_bar = self._locator("menu_bar")
         menu_bar.wait(
             "exists visible",
             timeout=self.timeout,
@@ -82,10 +87,7 @@ class TitleBar:
         """通过非阻塞点击方式选择会打开阻塞式（模态）窗口的菜单项。"""
         self.window.set_focus()
         self.top_menu_item(top_menu_title).click_input()
-        menu_item = self.window.child_window(
-            title=item_title,
-            control_type="MenuItem",
-        )
+        menu_item = self._locator("popup_menu_item", title=item_title)
         try:
             menu_item.wait(
                 "exists visible enabled ready",

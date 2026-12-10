@@ -1,0 +1,11 @@
+schema_version: 1
+
+# 相机序列号可用环境变量 CAMERA_SN 覆盖。
+
+solution_library:
+  version: "2.2.2"
+  application_template_group_id: "8abab4cb-94dc-4cef-883c-c1bd268ed0ca"
+camera:
+  serial_number: EG77404AAK00002
+deep_learning:
+  model_package_file: box_vision_1.72-1.82_20240724_01.dlkpack

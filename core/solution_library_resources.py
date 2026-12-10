@@ -10,15 +10,18 @@ import stat
 import uuid
 from pathlib import Path
 
+from core.path_config import load_paths
+from core.settings_config import load_settings
 
-SOLUTION_LIBRARY_DIR = Path(
-    r"C:\Users\Public\Documents\Mech-Mind\Mech-Vision-2.2.2"
-    r"\resource\solution_library"
-)
+
+SOLUTION_LIBRARY_DIR = load_paths().solution_library_dir
 ONLINE_DIR = SOLUTION_LIBRARY_DIR / "online"
 LIBRARY_GROUP_PATH = SOLUTION_LIBRARY_DIR / "library_group.json"
-APPLICATION_TEMPLATE_GROUP_ID = "8abab4cb-94dc-4cef-883c-c1bd268ed0ca"
-CURRENT_VERSION = (2, 2, 2)
+_LIBRARY_SETTINGS = load_settings().solution_library
+APPLICATION_TEMPLATE_GROUP_ID = (
+    _LIBRARY_SETTINGS.application_template_group_id
+)
+CURRENT_VERSION = _LIBRARY_SETTINGS.version
 # 教学示例卡片的难度排序权重
 DIFFICULTY_ORDER = {
     "beginner": 0,

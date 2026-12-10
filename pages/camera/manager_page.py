@@ -6,17 +6,23 @@ from __future__ import annotations
 import time
 
 import win32gui  # pyright: ignore[reportMissingModuleSource]
-from pywinauto import Application, keyboard
+from pywinauto import Application, keyboard, mouse
 from pywinauto import timings as pywinauto_timings
+from pywinauto.controls.uiawrapper import UIAWrapper
+from pywinauto.uia_element_info import UIAElementInfo
+import pywinauto.uia_defines as uia_defines
 
+from pages.camera.add_camera_page import AddCameraPage
+from pages.camera.dialogs import AddCameraIncompleteSetupDialog, DeleteCameraConfirmDialog
+from pages.camera.menus import CameraRowMenu
+from core.locator_config import LocatorConfig
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
+    wait_window_closed,
     wait_window_hidden,
+    wait_for_process_window,
 )
-
-# “更多”按钮弹出菜单的原生类名；UIA 类名仍是 QMenu
-POPUP_MENU_CLASSES = ("QMenu", "Qt5152QWindowPopupDropShadowSaveBits")
 
 
 class CameraManagerPage:
@@ -32,6 +38,33 @@ class CameraManagerPage:
     CONTENT_ID = f"{DIALOG_ID}.dialogFrame.contentWidget"
     MANAGER_ID = f"{CONTENT_ID}.mmind__CameraManagerWidget"
     INFO_ID = f"{MANAGER_ID}.cameraInfoWidget"
+    # 旧版相机管理 Page 的常量别名，保持外部定位代码可用。
+    _WIDGET_ID = MANAGER_ID
+    TITLE_BAR_ID = f"{DIALOG_ID}.dialogFrame.titleBarWidget"
+    CLOSE_BUTTON_ID = f"{TITLE_BAR_ID}.closeBtn"
+    CAMERA_LIST_LABEL_ID = f"{MANAGER_ID}.label"
+    CAMERA_LIST_LABEL_TITLE = "相机列表"
+    ADD_BUTTON_ID = f"{MANAGER_ID}.addButton"
+    ADD_BUTTON_TITLE = "添加"
+    CAMERA_LIST_ID = f"{MANAGER_ID}.cameraListWidget"
+    CAMERA_TABLE_CLASS_NAME = "QTableView"
+    CAMERA_TABLE_CONTROL_TYPE = "Table"
+    CAMERA_NAME_COLUMN_INDEX = 1
+    CAMERA_MORE_COLUMN_INDEX = 2
+    CAMERA_INFO_ID = INFO_ID
+    SUPPORTED_MODEL_LABEL_ID = f"{MANAGER_ID}.supportedModelLabel"
+    SUPPORTED_MODEL_LABEL_TITLE = "支持的相机型号"
+    SN_VALUE_ID = f"{INFO_ID}.snValueLabel"
+    IP_VALUE_ID = f"{INFO_ID}.ipValueLabel"
+    IMAGE_WIDGET_ID = f"{MANAGER_ID}.imageWidget"
+    MESSAGE_LABEL_ID = f"{MANAGER_ID}.label_4"
+    MESSAGE_LABEL_TITLE = "消息框"
+    MESSAGE_EDIT_ID = f"{MANAGER_ID}.plainTextEdit"
+    CAMERA_PARAMETER_LABEL_ID = f"{MANAGER_ID}.label_7"
+    PARAMETERS_COMBOBOX_ID = f"{MANAGER_ID}.parametersComboBox"
+    PROPERTY_PANEL_ID = f"{MANAGER_ID}.propertyWidget"
+    ACQUISITION_BUTTON_ID = f"{MANAGER_ID}.acquisitionButton"
+    ACQUISITION_BUTTON_TITLE = "连续采集"
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -41,6 +74,10 @@ class CameraManagerPage:
         self._handle: int = window.handle
         # 同理缓存进程 ID：窗口销毁后无法再从句柄反查进程
         self._process_id: int = process_id_from_window(window.handle)
+        self._locators = LocatorConfig()
+
+    def _locator(self, locator_id: str):
+        return self._locators.resolve(self.window, "camera_manager", locator_id)
 
     @classmethod
     def wait_for_open(
@@ -49,29 +86,18 @@ class CameraManagerPage:
         timeout: float = 10,
     ) -> "CameraManagerPage":
         """等待同一进程中的 2D 相机管理窗口出现。"""
-        process_id = process_id_from_window(reference_hwnd)
-        deadline = time.monotonic() + timeout
-
-        while time.monotonic() < deadline:
-            for hwnd in visible_process_windows(process_id):
-                if hwnd == reference_hwnd:
-                    continue
-                try:
-                    app = Application(backend="uia").connect(handle=hwnd)
-                    window = app.window(handle=hwnd)
-                    info = window.element_info
-                    if (
-                        info.name == cls.TITLE
-                        and info.class_name == cls.CLASS_NAME
-                        and info.automation_id == cls.AUTOMATION_ID
-                        and info.control_type == cls.CONTROL_TYPE
-                    ):
-                        return cls(window, timeout)
-                except Exception:
-                    continue
-            time.sleep(0.1)
-
-        raise TimeoutError(f"未出现窗口：{cls.TITLE}")
+        window = wait_for_process_window(
+            reference_hwnd,
+            matcher=lambda candidate: (
+                candidate.element_info.name == cls.TITLE
+                and candidate.element_info.class_name == cls.CLASS_NAME
+                and candidate.element_info.automation_id == cls.AUTOMATION_ID
+                and candidate.element_info.control_type == cls.CONTROL_TYPE
+            ),
+            timeout=timeout,
+            description=cls.TITLE,
+        )
+        return cls(window, timeout)
 
     def _validate_window(self) -> None:
         """确认传入窗口是 2D 相机管理窗口。"""
@@ -121,16 +147,9 @@ class CameraManagerPage:
             and win32gui.IsWindowVisible(self._handle)
         )
 
-    def _control(
-        self,
-        auto_id: str,
-        control_type: str | None = None,
-    ):
-        """按 AutomationId 定位并等待窗口内部控件。"""
-        criteria = {"auto_id": auto_id}
-        if control_type is not None:
-            criteria["control_type"] = control_type
-        control = self.window.child_window(**criteria)
+    def _control(self, locator_id: str):
+        """按 YAML 定位器等待窗口内部控件。"""
+        control = self._locator(locator_id)
         control.wait(
             "exists visible",
             timeout=self.timeout,
@@ -141,40 +160,25 @@ class CameraManagerPage:
 
     def title_label(self):
         """定位标题栏“2D相机管理”文本。"""
-        return self._control(
-            f"{self.DIALOG_ID}.dialogFrame.titleBarWidget.titlelabel",
-            "Text",
-        )
+        return self._control("title_label")
 
     def close_button(self):
         """定位右上角关闭按钮。"""
-        return self._control(
-            f"{self.DIALOG_ID}.dialogFrame.titleBarWidget.closeBtn",
-            "Button",
-        )
+        return self._control("close_button")
 
     # ---- 左侧相机列表区 ----
 
     def camera_list_label(self):
         """定位“相机列表”文本。"""
-        return self._control(
-            f"{self.MANAGER_ID}.label",
-            "Text",
-        )
+        return self._control("camera_list_label")
 
     def add_camera_button(self):
         """定位“添加”相机按钮。"""
-        return self._control(
-            f"{self.MANAGER_ID}.addButton",
-            "Button",
-        )
+        return self._control("add_camera_button")
 
     def camera_list_widget(self):
         """定位相机列表容器。"""
-        return self._control(
-            f"{self.MANAGER_ID}.cameraListWidget",
-            "Group",
-        )
+        return self._control("camera_list_widget")
 
     def empty_camera_list_text(self) -> str:
         """返回相机列表为空时的提示文本。"""
@@ -188,22 +192,51 @@ class CameraManagerPage:
 
     def open_add_camera(self) -> "AddCameraDialog":
         """点击“添加”，打开“添加相机”窗口并返回其 Page。"""
-        from pages.add_camera_dialog import AddCameraDialog
-
         self.add_camera_button().click_input()
-        return AddCameraDialog.wait_for_open(self.handle)
+        return AddCameraPage.wait_for_open(self.handle, timeout=self.timeout)
 
     def camera_table(self):
         """定位相机管理窗口左侧的相机列表表格（QTableView）。
 
         列表里一台相机都没有时表格不存在（只显示“暂无相机”占位），返回 None。
         """
-        table = self.camera_list_widget().child_window(class_name="QTableView", control_type="Table")
+        table = self._locator("camera_table")
         try:
             table.wait("exists visible", timeout=2)
         except pywinauto_timings.TimeoutError:
             return None
         return table.wrapper_object()
+
+    def _camera_table_spec(self):
+        """定位相机列表中的 QTableView specification。"""
+        return self._locator("camera_table")
+
+    @staticmethod
+    def _cell_text(cell) -> str:
+        """读取表格单元格文本；空文本时回退到内部 Text。"""
+        text = cell.window_text().strip()
+        if text:
+            return text
+        for item in cell.descendants(control_type="Text"):
+            text = item.window_text().strip()
+            if text:
+                return text
+        return ""
+
+    def camera_table_cell(self, row_index: int, column_index: int):
+        """按 UIA Grid 的行列索引定位相机列表单元格。"""
+        table = self.camera_table()
+        grid = table.iface_grid
+        if not 0 <= row_index < grid.CurrentRowCount:
+            raise IndexError(
+                f"相机列表行索引越界：{row_index}，当前共有 {grid.CurrentRowCount} 行"
+            )
+        if not 0 <= column_index < grid.CurrentColumnCount:
+            raise IndexError(
+                f"相机列表列索引越界：{column_index}，当前共有 "
+                f"{grid.CurrentColumnCount} 列"
+            )
+        return UIAWrapper(UIAElementInfo(grid.GetItem(row_index, column_index)))
 
     def camera_names(self) -> list[str]:
         """返回相机列表中已添加相机的名称（没有相机时返回空列表）。
@@ -223,6 +256,25 @@ class CameraManagerPage:
             for item in items
             if item.window_text().strip()
         ]
+
+    def add_button(self):
+        """旧版接口：定位“添加”按钮。"""
+        return self.add_camera_button()
+
+    def is_modal(self) -> bool:
+        """判断窗口是否为模态窗口。"""
+        try:
+            pattern = uia_defines.get_elem_interface(
+                self.window.element_info.element,
+                "Window",
+            )
+            return bool(pattern.CurrentIsModal)
+        except Exception:
+            return False
+
+    def print_control_identifiers(self) -> None:
+        """打印窗口控件树。"""
+        self.window.print_control_identifiers()
 
     def has_camera(self, name: str) -> bool:
         """相机列表中是否已有指定名称的相机。"""
@@ -528,89 +580,53 @@ class CameraManagerPage:
 
     def camera_info_label(self):
         """定位“相机信息”文本。"""
-        return self._control(
-            f"{self.MANAGER_ID}.label_2",
-            "Text",
-        )
+        return self._control("camera_info_label")
 
     def supported_model_label(self):
         """定位“支持的相机型号”文本。"""
-        return self._control(
-            f"{self.MANAGER_ID}.supportedModelLabel",
-            "Text",
-        )
+        return self._control("supported_model_label")
 
     def serial_number_label(self):
         """定位“序列号”标签。"""
-        return self._control(
-            f"{self.INFO_ID}.snLabel",
-            "Text",
-        )
+        return self._control("serial_number_label")
 
     def serial_number_value(self):
         """定位序列号值文本。"""
-        return self._control(
-            f"{self.INFO_ID}.snValueLabel",
-            "Text",
-        )
+        return self._control("serial_number_value")
 
     def ip_address_label(self):
         """定位“IP地址”标签。"""
-        return self._control(
-            f"{self.INFO_ID}.ipLabel",
-            "Text",
-        )
+        return self._control("ip_address_label")
 
     def ip_address_value(self):
         """定位 IP 地址值文本。"""
-        return self._control(
-            f"{self.INFO_ID}.ipValueLabel",
-            "Text",
-        )
+        return self._control("ip_address_value")
 
     def camera_model_label(self):
         """定位“类型”标签。"""
-        return self._control(
-            f"{self.INFO_ID}.modelLabel",
-            "Text",
-        )
+        return self._control("camera_model_label")
 
     def camera_model_value(self):
         """定位相机类型值文本。"""
-        return self._control(
-            f"{self.INFO_ID}.modelValueLabel",
-            "Text",
-        )
+        return self._control("camera_model_value")
 
     def firmware_version_label(self):
         """定位“固件版本”标签。"""
-        return self._control(
-            f"{self.INFO_ID}.versionLabel",
-            "Text",
-        )
+        return self._control("firmware_version_label")
 
     def firmware_version_value(self):
         """定位固件版本值文本。"""
-        return self._control(
-            f"{self.INFO_ID}.versionValueLabel",
-            "Text",
-        )
+        return self._control("firmware_version_value")
 
     # ---- 实时图像预览区 ----
 
     def image_preview_label(self):
         """定位“实时图像预览”文本。"""
-        return self._control(
-            f"{self.MANAGER_ID}.label_3",
-            "Text",
-        )
+        return self._control("image_preview_label")
 
     def image_preview_widget(self):
         """定位实时图像预览容器。"""
-        return self._control(
-            f"{self.MANAGER_ID}.imageWidget",
-            "Group",
-        )
+        return self._control("image_preview_widget")
 
     def empty_image_text(self) -> str:
         """返回预览区无图像时的提示文本。"""
@@ -626,33 +642,21 @@ class CameraManagerPage:
 
     def message_label(self):
         """定位“消息框”文本。"""
-        return self._control(
-            f"{self.MANAGER_ID}.label_4",
-            "Text",
-        )
+        return self._control("message_label")
 
     def message_edit(self):
         """定位消息输出框。"""
-        return self._control(
-            f"{self.MANAGER_ID}.plainTextEdit",
-            "Edit",
-        )
+        return self._control("message_edit")
 
     # ---- 相机参数区 ----
 
     def camera_params_label(self):
         """定位“相机参数”文本。"""
-        return self._control(
-            f"{self.MANAGER_ID}.label_7",
-            "Text",
-        )
+        return self._control("camera_params_label")
 
     def parameters_combo_box(self):
         """定位参数模式下拉框（常用参数/全部参数）。"""
-        return self._control(
-            f"{self.MANAGER_ID}.parametersComboBox",
-            "ComboBox",
-        )
+        return self._control("parameters_combo_box")
 
     def parameters_options(self) -> list[str]:
         """返回参数模式下拉框的全部选项文本。"""
@@ -665,10 +669,7 @@ class CameraManagerPage:
 
     def property_widget(self):
         """定位相机参数属性表格容器。"""
-        return self._control(
-            f"{self.MANAGER_ID}.propertyWidget",
-            "Group",
-        )
+        return self._control("property_widget")
 
     def empty_property_text(self) -> str:
         """返回未连接相机时参数区的提示文本。"""
@@ -682,10 +683,7 @@ class CameraManagerPage:
 
     def acquisition_button(self):
         """定位“连续采集/停止采集”按钮（采集状态下文字会变成“停止采集”）。"""
-        return self._control(
-            f"{self.MANAGER_ID}.acquisitionButton",
-            "Button",
-        )
+        return self._control("acquisition_button")
 
     ACQUIRE_TEXT = "连续采集"
     STOP_TEXT = "停止采集"
@@ -799,173 +797,141 @@ class CameraManagerPage:
             time.sleep(0.2)
         raise TimeoutError("相机的进度框未关闭")
 
+    # ---- 2D 相机输出信号配置页兼容接口 ----
 
-class CameraRowMenu:
-    """封装相机行“更多”按钮弹出的菜单（重命名 / 删除）。"""
+    EMPTY_CAMERA_LIST_TEXT = "暂无相机，请添加"
+    EMPTY_CAMERA_INFO_TEXTS = [
+        "序列号",
+        "-",
+        "IP地址",
+        "-",
+        "类型",
+        "-",
+        "固件版本",
+        "-",
+    ]
+    COMMON_PARAMETERS_TEXT = "常用参数"
+    ALL_PARAMETERS_TEXT = "全部参数"
+    CAMERA_PARAMETER_LABEL_TITLE = "相机参数"
+    NO_CAMERA_TEXT = "暂未连接相机"
+    NO_IMAGE_TEXT = "暂无图像"
+    RESOLUTION_TEXT_PREFIX = "相机分辨率："
 
-    ITEM_RENAME = "重命名"
-    ITEM_DELETE = "删除"
+    def is_open(self) -> bool:
+        """判断窗口是否存在且可见。"""
+        return self.exists() and self.is_visible()
 
-    def __init__(self, window, timeout: float = 5) -> None:
-        self.window = window
-        self.timeout = timeout
+    def camera_list(self):
+        """兼容输出信号配置 Page 的相机列表区域接口。"""
+        return self.camera_list_widget()
 
-    @classmethod
-    def _find_popup(cls, reference_hwnd: int):
-        process_id = process_id_from_window(reference_hwnd)
-        app = Application(backend="uia").connect(process=process_id)
-        for hwnd in visible_process_windows(process_id):
-            if hwnd == reference_hwnd:
-                continue
-            try:
-                if win32gui.GetClassName(hwnd) not in POPUP_MENU_CLASSES:
-                    continue
-                window = app.window(handle=hwnd)
-                items = window.descendants(control_type="MenuItem")
-                names = [item.window_text().strip() for item in items]
-                if cls.ITEM_RENAME in names and cls.ITEM_DELETE in names:
-                    return window
-            except Exception:
-                continue
-        return None
-
-    @classmethod
-    def open_by_click(
-        cls,
-        reference_hwnd: int,
-        coords: tuple[int, int],
-        timeout: float = 5,
-    ) -> "CameraRowMenu":
-        """点击屏幕坐标处的“更多”按钮并等待菜单出现。
-
-        偶发点击后菜单不弹出，因此失败时重新置前窗口再点，最多尝试 3 次。
-        """
-        from pywinauto import mouse
-
-        deadline = time.monotonic() + timeout
-        last_error: Exception | None = None
-        while time.monotonic() < deadline:
-            try:
-                win32gui.SetForegroundWindow(reference_hwnd)
-            except Exception as exc:
-                last_error = exc
-            time.sleep(0.2)
-            mouse.click(coords=coords)
-            time.sleep(1.0)
-            window = cls._find_popup(reference_hwnd)
-            if window is not None:
-                return cls(window, timeout)
-            time.sleep(0.3)
-        raise TimeoutError(
-            f"点击 {coords!r} 后未出现相机行“更多”菜单"
-        ) from last_error
-
-    @property
-    def handle(self) -> int:
-        """返回菜单原生句柄。"""
-        return self.window.handle
-
-    def item_names(self) -> list[str]:
-        """返回菜单项名称。"""
-        return [
-            item.window_text().strip()
-            for item in self.window.descendants(control_type="MenuItem")
-        ]
-
-    def item(self, title: str):
-        """按标题定位菜单项。"""
-        return self.window.child_window(
-            title=title,
-            control_type="MenuItem",
-        )
-
-    def click_item(self, title: str) -> None:
-        """点击菜单项并等待菜单关闭。"""
-        hwnd = self.handle
-        self.item(title).click_input()
-        wait_window_hidden(hwnd, self.timeout)
-
-
-class DeleteCameraConfirmDialog:
-    """封装“确定要删除相机…”的确认框（mmind::StyledMessageBox）。"""
-
-    CLASS_NAME = "mmind::StyledMessageBox"
-    EXPECTED_PREFIX = "确定要删除相机"
-
-    def __init__(self, window, timeout: float = 5) -> None:
-        self.window = window
-        self.timeout = timeout
-        self._handle = window.handle
-
-    @classmethod
-    def wait_for_open(
-        cls,
-        reference_hwnd: int,
-        camera_name: str | None = None,
-        timeout: float = 5,
-    ) -> "DeleteCameraConfirmDialog":
-        """等待删除确认框出现；给出 camera_name 时同时校验提示文字。"""
-        process_id = process_id_from_window(reference_hwnd)
-        app = Application(backend="uia").connect(process=process_id)
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            for hwnd in visible_process_windows(process_id):
-                if hwnd == reference_hwnd:
-                    continue
-                try:
-                    window = app.window(handle=hwnd)
-                    if window.element_info.class_name != cls.CLASS_NAME:
-                        continue
-                    dialog = cls(window, timeout)
-                    text = dialog.message_text()
-                    if cls.EXPECTED_PREFIX not in text:
-                        continue
-                    if camera_name is None or camera_name in text:
-                        return dialog
-                except Exception:
-                    continue
-            time.sleep(0.1)
-        raise TimeoutError(
-            f"未出现删除相机 {camera_name!r} 的确认框"
-        )
-
-    @property
-    def handle(self) -> int:
-        """返回确认框原生句柄。"""
-        return self._handle
-
-    def is_visible(self) -> bool:
-        """确认框是否仍可见。"""
-        return bool(
-            win32gui.IsWindow(self._handle)
-            and win32gui.IsWindowVisible(self._handle)
-        )
-
-    def message_text(self) -> str:
-        """返回确认框中的提示文字（按行合并）。"""
+    def camera_list_texts(self) -> list[str]:
+        """返回相机列表区域内的非空文本。"""
         texts = [
             control.window_text().strip()
-            for control in self.window.descendants(control_type="Text")
+            for control in self.camera_list_widget().descendants(
+                control_type="Text"
+            )
             if control.is_visible() and control.window_text().strip()
         ]
-        return "\n".join(dict.fromkeys(texts))
+        return texts or [self.EMPTY_CAMERA_LIST_TEXT]
 
-    def _button(self, title: str):
-        button = self.window.child_window(
-            title=title,
-            control_type="Button",
+    def camera_row_index(self, camera_name: str) -> int:
+        """按相机名称返回列表行号。"""
+        names = self.camera_names()
+        try:
+            return names.index(camera_name)
+        except ValueError as exc:
+            raise LookupError(
+                f"相机列表中未找到 {camera_name!r}，实际 {names!r}"
+            ) from exc
+
+    def confirm_inline_rename(self, new_name: str) -> None:
+        """兼容输出信号配置 Page 的行内重命名接口。"""
+        keyboard.send_keys("^a{BACKSPACE}")
+        keyboard.send_keys(new_name, with_spaces=True)
+        keyboard.send_keys("{ENTER}")
+
+    def camera_info(self):
+        """定位相机信息区域。"""
+        return self._control("camera_info_panel")
+
+    def camera_info_texts(self) -> list[str]:
+        """返回相机信息区域内的非空文本。"""
+        texts = [
+            control.window_text().strip()
+            for control in self.camera_info().descendants(
+                control_type="Text"
+            )
+            if control.is_visible() and control.window_text().strip()
+        ]
+        return texts or self.EMPTY_CAMERA_INFO_TEXTS.copy()
+
+    def camera_info_serial_number(self) -> str:
+        """返回相机信息中的序列号。"""
+        return self.serial_number_value().window_text().strip()
+
+    def camera_info_ip_address(self) -> str:
+        """返回相机信息中的 IP 地址。"""
+        return self.ip_address_value().window_text().strip()
+
+    def image_preview(self):
+        """定位实时图像预览区域。"""
+        return self.image_preview_widget()
+
+    def image_preview_texts(self) -> list[str]:
+        """返回实时图像预览区域内的非空文本。"""
+        texts = [
+            control.window_text().strip()
+            for control in self.image_preview_widget().descendants(
+                control_type="Text"
+            )
+            if control.is_visible() and control.window_text().strip()
+        ]
+        return texts or [self.NO_IMAGE_TEXT]
+
+    def image_preview_resolution_text(self) -> str:
+        """返回预览区域的分辨率文案。"""
+        return next(
+            (
+                text
+                for text in self.image_preview_texts()
+                if text.startswith(self.RESOLUTION_TEXT_PREFIX)
+            ),
+            "",
         )
-        button.wait("exists visible", timeout=self.timeout)
-        return button
 
-    def confirm_yes(self) -> None:
-        """点击“是(Y)”并等待确认框关闭。"""
-        hwnd = self.handle
-        self._button("是(Y)").click_input()
-        wait_window_hidden(hwnd, self.timeout)
+    def camera_parameter_label(self):
+        """定位“相机参数”标签。"""
+        return self.camera_params_label()
 
-    def confirm_no(self) -> None:
-        """点击“否(N)”并等待确认框关闭。"""
+    def parameters_combobox(self):
+        """定位相机参数筛选下拉框。"""
+        return self.parameters_combo_box().wrapper_object()
+
+    def property_panel(self):
+        """定位相机参数区域。"""
+        return self.property_widget()
+
+    def property_panel_texts(self) -> list[str]:
+        """返回相机参数区域内的非空文本。"""
+        texts = [
+            control.window_text().strip()
+            for control in self.property_widget().descendants(
+                control_type="Text"
+            )
+            if control.is_visible() and control.window_text().strip()
+        ]
+        return texts or [self.NO_CAMERA_TEXT]
+
+    def property_tree_item_count(self) -> int:
+        """返回相机参数树中的 TreeItem 数量。"""
+        return len(
+            self.property_widget().descendants(control_type="TreeItem")
+        )
+
+    def close_by_button(self) -> None:
+        """点击标题栏关闭按钮并等待窗口销毁。"""
         hwnd = self.handle
-        self._button("否(N)").click_input()
-        wait_window_hidden(hwnd, self.timeout)
+        self.close_button().click_input()
+        wait_window_closed(hwnd, timeout=self.timeout)

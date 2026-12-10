@@ -18,7 +18,6 @@ BROWSER_WINDOW_CLASSES = {
     "Chrome_WidgetWin_1",  # Chrome、Edge
     "MozillaWindowClass",  # Firefox
 }
-DOCS_HOST = "docs.mech-mind.net"
 
 
 def visible_browser_windows() -> list[int]:
@@ -37,9 +36,9 @@ def visible_browser_windows() -> list[int]:
     return handles
 
 
-def browser_url(hwnd: int, host: str | None = None) -> str:
+def browser_url(hwnd: int, host: str) -> str:
     """通过 UIA 读取浏览器地址栏中匹配指定站点的 URL。"""
-    expected_host = (host or DOCS_HOST).lower()
+    expected_host = host.lower()
     try:
         browser = Application(backend="uia").connect(handle=hwnd)
         window = browser.window(handle=hwnd)
@@ -111,7 +110,8 @@ def wait_for_docs_url(
 def wait_for_docs_url_containing(
     path_part: str,
     timeout: float = 20,
-    host: str = DOCS_HOST,
+    *,
+    host: str,
 ) -> tuple[int, str, str]:
     """等待任一浏览器打开 host 匹配且路径包含指定片段的文档。"""
     deadline = time.monotonic() + timeout

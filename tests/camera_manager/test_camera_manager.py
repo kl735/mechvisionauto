@@ -8,13 +8,13 @@
 
 import win32gui  # pyright: ignore[reportMissingModuleSource]
 
-from pages.camera_manager_page import CameraManagerPage
+from pages.camera.manager_page import CameraManagerPage
 from pages.light_source_manager_page import LightSourceManagerPage
 from pages.main_window_page import MainWindowPage
 from utils.window_helper import wait_window_hidden
 
-from .conftest import (
-    EMPTY_CAMERA_LIST_TEXT,
+from .data import EMPTY_CAMERA_LIST_TEXT
+from .support import (
     create_blank_solution,
     discard_current_solution,
     ensure_no_camera,
@@ -87,8 +87,7 @@ def test_camera_manager_ui_displays_correctly(
     main_page: MainWindowPage,
 ) -> None:
     """打开 2D 相机管理窗口，验证各区域控件显示正常。"""
-    # 没有打开方案时“相机助手 → 2D相机管理”是禁用的；main_page 是会话级夹具，
-    # 之前的用例可能已把方案关掉，因此这里先保证有一个空白方案
+    # 没有打开方案时“相机助手 → 2D相机管理”是禁用的，因此这里先保证有一个空白方案。
     discard_current_solution(main_page)
     create_blank_solution(main_page)
     main_page.focus()

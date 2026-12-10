@@ -11,28 +11,16 @@ from pywinauto.timings import wait_until
 
 from pages.folder_dialog import FolderDialog
 from pages.message_dialog import DownloadConfirmDialog
+from core.locator_config import LocatorConfig
 from utils.window_helper import (
     is_window_alive,
     process_id_from_window,
     visible_process_windows,
-    wait_window_hidden,
 )
 
-WELCOME_DIALOG_ID = "mmind__TypicalProjectDlg"
 # 欢迎窗口标题随界面语言变化：中文版为“欢迎使用Mech-Vision”，
 # 英文版为“Welcome to Mech-Vision”，两处查找都要兼容
 WELCOME_TITLES = ("欢迎使用Mech-Vision", "Welcome to Mech-Vision")
-TITLE_BAR_PREFIX = f"{WELCOME_DIALOG_ID}.frame.titleBarWidget.normalTitleBar"
-STACKED_PREFIX = f"{WELCOME_DIALOG_ID}.frame.tabWidget.qt_tabwidget_stackedwidget"
-WELCOME_PREFIX = f"{STACKED_PREFIX}.mmind__WelcomeWidget"
-TEMPLATE_PREFIX = f"{STACKED_PREFIX}.mmind__TemplateProjectWidget"
-SIDE_PREFIX = f"{WELCOME_PREFIX}.sideWidget"
-MAIN_PREFIX = f"{WELCOME_PREFIX}.mainWidget"
-OPERATION_PREFIX = f"{MAIN_PREFIX}.oprationPlane"
-RECENT_PREFIX = f"{MAIN_PREFIX}.recentProjectsWidget"
-TEMPLATE_TITLE_PREFIX = f"{TEMPLATE_PREFIX}.titleBar"
-TEMPLATE_CARD_PREFIX = f"{TEMPLATE_PREFIX}.frame_cardInfo"
-TEMPLATE_DETAIL_PREFIX = f"{TEMPLATE_PREFIX}.widget_detail"
 
 class RecentUsePanel:
     """封装首页“最近使用”区域的切换、定位和打开操作。"""
@@ -42,11 +30,7 @@ class RecentUsePanel:
 
     def solution_switch(self):
         """定位“方案”切换按钮。"""
-        return self.page._control(
-            f"{MAIN_PREFIX}.solutionSwitch",
-            "RadioButton",
-            "方案",
-        )
+        return self.page._locator("recent_solution_switch")
 
     def _select_switch(self, control) -> None:
         """触发按钮点击并等待最近使用类型切换完成。"""
@@ -83,17 +67,11 @@ class RecentUsePanel:
 
     def project_switch(self):
         """定位“工程”切换按钮。"""
-        return self.page._control(
-            f"{MAIN_PREFIX}.projectSwitch",
-            "RadioButton",
-            "工程",
-        )
+        return self.page._locator("recent_project_switch")
+
     def column_headers(self) -> list[str]:
         """返回最近使用表头文字。"""
-        header = self.page._control(
-            f"{RECENT_PREFIX}.headerTableWidget",
-            "Table",
-        )
+        header = self.page._locator("recent_header_table")
         header.wait("exists", timeout=self.page.timeout)
         return [
             item.window_text().strip()
@@ -113,10 +91,7 @@ class RecentUsePanel:
 
     def table(self):
         """定位最近使用列表下的方案/工程列表。"""
-        return self.page._control(
-            f"{RECENT_PREFIX}.recentUseTableWidget",
-            "Table",
-        )
+        return self.page._locator("recent_table")
 
     def table_items(self) -> list[str]:
         """返回最近使用列表下的方案/工程列表中的所有条目。"""
@@ -215,10 +190,7 @@ class SolutionLibraryPanel:
 
     def root(self):
         """定位案例库页面根容器。"""
-        panel = self.page._control(
-            TEMPLATE_PREFIX,  # TEMPLATE_PREFIX = f"{STACKED_PREFIX}.mmind__TemplateProjectWidget"
-            "Group",
-        )
+        panel = self.page._locator("library_root")
         panel.wait("exists visible", timeout=self.page.timeout)
         return panel
 
@@ -235,18 +207,11 @@ class SolutionLibraryPanel:
 
     def title_label(self):
         """定位左上角“案例库”标题文本。"""
-        return self.page._control(
-            f"{TEMPLATE_TITLE_PREFIX}.solutionLibraryTitle",
-            "Text",
-            "案例库",
-        )
+        return self.page._locator("library_title")
 
     def back_button(self):
         """定位左上角返回欢迎首页按钮。"""
-        return self.page._control(
-            f"{TEMPLATE_TITLE_PREFIX}.frame.backToWelcomePage",
-            "Button",
-        )
+        return self.page._locator("library_back")
 
     def back_to_welcome(self) -> None:
         """点击返回按钮回到欢迎首页。"""
@@ -263,10 +228,7 @@ class SolutionLibraryPanel:
 
     def search_edit(self):
         """定位案例库顶部搜索输入框。"""
-        return self.page._control(
-            f"{TEMPLATE_PREFIX}.lineEdit_search",
-            "Edit",
-        )
+        return self.page._locator("library_search")
 
     def search(self, keyword: str) -> None:
         """在案例库搜索框中输入关键字。"""
@@ -278,16 +240,75 @@ class SolutionLibraryPanel:
         self.page.main_window.set_focus()
         edit.set_edit_text(keyword)
 
+    def search_named_card_in_categories(
+        self,
+        name: str,
+        categories: tuple[str, ...] = ("应用模板", "教学示例", "典型案例"),
+    ) -> str:
+        """依次切换一级分类并搜索，选中同名卡片后返回方案名。"""
+        missed: list[str] = []
+        for category in categories:
+            self.select_category(category)
+            self._wait_category_selected(category)
+            self.clear_search()
+            self._wait_cards_present(timeout=5)
+            before_count = len(self.card_items())
+            self.search(name)
+            self._wait_card_count_changed(before_count, timeout=5)
+            if not self.card_items():
+                missed.append(category)
+                continue
+            selected = self.select_card(0)
+            if selected == name:
+                return selected
+            try:
+                return self.select_card_by_name(name)
+            except LookupError:
+                missed.append(category)
+        raise LookupError(
+            f"在{'、'.join(categories)}中未搜到同名卡片“{name}”，"
+            f"已查：{'、'.join(missed)}"
+        )
+
+    def _wait_category_selected(self, title: str, timeout: float = 5) -> None:
+        """等待一级分类标签变为选中。控件不支持选中状态时直接返回。"""
+        parent = self.category_tab(title).wrapper_object().parent()
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                if parent.is_selected():
+                    return
+            except Exception:
+                return
+            time.sleep(0.1)
+
+    def _wait_cards_present(self, timeout: float = 5) -> None:
+        """等待当前分类出现卡片。超时后仍可能是空分类。"""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if self.card_items():
+                return
+            time.sleep(0.2)
+
+    def _wait_card_count_changed(
+        self,
+        previous_count: int,
+        timeout: float = 5,
+    ) -> None:
+        """等待搜索后卡片数量变化。数量不变时也结束等待。"""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if len(self.card_items()) != previous_count:
+                return
+            time.sleep(0.2)
+
     def clear_search(self) -> None:
         """清空案例库搜索框。"""
         self.search("")
 
     def download_button(self):
         """定位右上角下载案例按钮。"""
-        return self.page._control(
-            f"{TEMPLATE_PREFIX}.pushButton_download",
-            "Button",
-        )
+        return self.page._locator("library_download")
 
     def click_download(self) -> None:
         """点击右上角下载按钮，不处理随后弹出的确认框。"""
@@ -417,10 +438,7 @@ class SolutionLibraryPanel:
 
     def category_group(self):
         """定位分类标签区域（包含一级分类与动态出现的二级分类）。"""
-        group = self.page._control(
-            f"{TEMPLATE_CARD_PREFIX}.widget_group",
-            "Group",
-        )
+        group = self.page._locator("library_category_group")
         group.wait("exists visible", timeout=self.page.timeout)
         return group
 
@@ -492,10 +510,7 @@ class SolutionLibraryPanel:
 
     def card_list(self):
         """定位中间案例卡片 List 容器。"""
-        list_view = self.page._control(
-            f"{TEMPLATE_CARD_PREFIX}.listView_cards",
-            "List",
-        )
+        list_view = self.page._locator("library_card_list")
         list_view.wait("exists visible", timeout=self.page.timeout)
         return list_view
 
@@ -605,10 +620,7 @@ class SolutionLibraryPanel:
 
     def solution_name_edit(self):
         """定位底部详情区的“方案名称”输入框。"""
-        edit = self.page._control(
-            f"{TEMPLATE_DETAIL_PREFIX}.lineEdit_soluName",
-            "Edit",
-        )
+        edit = self.page._locator("library_solution_name")
         edit.wait("exists visible", timeout=self.page.timeout)
         return edit
 
@@ -629,10 +641,7 @@ class SolutionLibraryPanel:
 
     def path_edit(self):
         """定位底部详情区的“路径”输入框。"""
-        edit = self.page._control(
-            f"{TEMPLATE_DETAIL_PREFIX}.lineEdit_path",
-            "Edit",
-        )
+        edit = self.page._locator("library_path")
         edit.wait("exists visible", timeout=self.page.timeout)
         return edit
 
@@ -643,10 +652,7 @@ class SolutionLibraryPanel:
 
     def select_dir_button(self):
         """定位路径输入框右侧的选择目录按钮。"""
-        return self.page._control(
-            f"{TEMPLATE_DETAIL_PREFIX}.lineEdit_path.pushButton_selectDir",
-            "Group",
-        )
+        return self.page._locator("library_select_dir")
 
     def open_save_dir_dialog(self) -> FolderDialog:
         """点击“保存至”右侧文件夹图标并返回文件夹选择框。"""
@@ -665,25 +671,15 @@ class SolutionLibraryPanel:
 
     def docs_button(self):
         """定位右下角“教程”按钮。"""
-        return self.page._control(
-            f"{TEMPLATE_DETAIL_PREFIX}.pushButton_docs",
-            "Button",
-            "教程",
-        )
+        return self.page._locator("library_docs")
 
     def create_button(self):
         """定位右下角“创建”按钮。"""
-        return self.page._control(
-            f"{TEMPLATE_DETAIL_PREFIX}.pushButton_create",
-            "Button",
-            "创建",
-        )
+        return self.page._locator("library_create")
+
     def close(self):
         """点击 closeWidgetBtn 关闭当前窗口。"""
-        button = self.page._control(
-            f"{WELCOME_DIALOG_ID}.frame.titleBarWidget.closeWidgetBtn",
-            "Button",
-        )
+        button = self.page._locator("library_close")
         button.wait(
             "exists visible enabled ready",
         )
@@ -696,6 +692,7 @@ class WelcomePage:
         self.main_window = main_window
         self.timeout = timeout
         self._handle = main_window.handle
+        self._locators = LocatorConfig()
         self.recent = RecentUsePanel(self)
         self.solution_library = SolutionLibraryPanel(self)
     @classmethod
@@ -731,19 +728,13 @@ class WelcomePage:
         """欢迎首页是否存在。"""
         return self.create_empty_solution_button().exists(timeout=timeout)
 
-    def _control(
-        self,
-        auto_id: str,
-        control_type: str,
-        title: str | None = None,
-    ):
-        criteria = {
-            "auto_id": auto_id,
-            "control_type": control_type,
-        }
-        if title is not None:
-            criteria["title"] = title
-        return self.main_window.child_window(**criteria)
+    def _locator(self, locator_id: str):
+        """使用 YAML 中 welcome 页面定义定位稳定的首页控件。"""
+        return self._locators.resolve(
+            self.main_window,
+            "welcome",
+            locator_id,
+        )
 
     def _click(self, control) -> None:
         """等待控件存在后点击。"""
@@ -756,7 +747,7 @@ class WelcomePage:
 
     def user_manual_button(self):
         """定位“用户手册”入口。"""
-        return self._control(f"{SIDE_PREFIX}.helpWidget", "Group")
+        return self._locator("user_manual")
 
     def open_user_manual(self) -> None:
         """点击“用户手册”。"""
@@ -764,7 +755,7 @@ class WelcomePage:
 
     def community_button(self):
         """定位“在线社区”入口。"""
-        return self._control(f"{SIDE_PREFIX}.widget_community", "Group")
+        return self._locator("community")
 
     def open_community(self) -> None:
         """点击“在线社区”。"""
@@ -780,10 +771,7 @@ class WelcomePage:
 
     def close_button(self):
         """定位首页右上角关闭按钮。"""
-        return self._control(
-            f"{TITLE_BAR_PREFIX}.exitBtn",
-            "Button",
-        )
+        return self._locator("close")
 
     def close(self) -> None:
         """关闭欢迎首页。"""
@@ -796,23 +784,19 @@ class WelcomePage:
 
     def version_text(self) -> str:
         """读取 Mech-Vision 版本号。"""
-        control = self._control(f"{SIDE_PREFIX}.versionTip", "Text")
+        control = self._locator("version")
         control.wait("exists", timeout=self.timeout)
         return control.window_text()
 
     def version_date(self) -> str:
         """读取版本发布日期。"""
-        control = self._control(f"{SIDE_PREFIX}.versionDate", "Text")
+        control = self._locator("version_date")
         control.wait("exists", timeout=self.timeout)
         return control.window_text()
 
     def open_solution_button(self):
         """定位“打开方案”按钮。"""
-        return self._control(
-            f"{OPERATION_PREFIX}.openSolution",
-            "Button",
-            "打开方案",
-        )
+        return self._locator("open_solution")
 
     def open_solution(self) -> None:
         """点击“打开方案”，不处理后续文件选择框。"""
@@ -834,11 +818,7 @@ class WelcomePage:
 
     def open_project_button(self):
         """定位“打开工程”按钮。"""
-        return self._control(
-            f"{OPERATION_PREFIX}.openProject",
-            "Button",
-            "打开工程",
-        )
+        return self._locator("open_project")
 
     def open_project(self) -> None:
         """点击“打开工程”，不处理后续文件选择框。"""
@@ -860,11 +840,7 @@ class WelcomePage:
 
     def create_from_library_button(self):
         """定位“从案例库新建”按钮。"""
-        return self._control(
-            f"{OPERATION_PREFIX}.createFromSolutionLibrary",
-            "Button",
-            "从案例库新建",
-        )
+        return self._locator("create_from_library")
 
     def create_from_library(self) -> SolutionLibraryPanel:
         """点击“从案例库新建”并返回案例库页面对象。"""
@@ -880,11 +856,7 @@ class WelcomePage:
 
     def create_empty_solution_button(self):
         """定位“新建空白方案”按钮。"""
-        return self._control(
-            f"{OPERATION_PREFIX}.createEmptySolution",
-            "Button",
-            "新建空白方案",
-        )
+        return self._locator("create_empty_solution")
 
     def create_empty_solution(self) -> None:
         """点击“新建空白方案”。"""
@@ -895,16 +867,13 @@ class WelcomePage:
         )
         button.invoke()
 
-    def _side_button(self, auto_id: str, title: str):
-        return self._control(
-            f"{SIDE_PREFIX}.{auto_id}",
-            "Button",
-            title,
-        )
+    def _side_button(self, locator_id: str):
+        """按 YAML 中的逻辑定位 ID 返回左侧帮助按钮。"""
+        return self._locator(locator_id)
 
     def whats_new_button(self):
         """定位“有什么新功能？”入口。"""
-        return self._side_button("whatIsNew", "有什么新功能？")
+        return self._side_button("whats_new")
 
     def open_whats_new(self) -> None:
         """点击“有什么新功能？”。"""
@@ -912,7 +881,7 @@ class WelcomePage:
 
     def introduction_button(self):
         """定位“Mech-Vision简介”入口。"""
-        return self._side_button("knownVisionQuickly", "Mech-Vision简介")
+        return self._side_button("introduction")
 
     def open_introduction(self) -> None:
         """点击“Mech-Vision简介”。"""
@@ -920,7 +889,7 @@ class WelcomePage:
 
     def getting_started_button(self):
         """定位“快速入门”入口。"""
-        return self._side_button("gettingStart", "快速入门")
+        return self._side_button("getting_started")
 
     def open_getting_started(self) -> None:
         """点击“快速入门”。"""
@@ -928,7 +897,7 @@ class WelcomePage:
 
     def step_guide_button(self):
         """定位“步骤参考指南”入口。"""
-        return self._side_button("stepUserGuide", "步骤参考指南")
+        return self._side_button("step_guide")
 
     def open_step_guide(self) -> None:
         """点击“步骤参考指南”。"""
@@ -936,7 +905,7 @@ class WelcomePage:
 
     def video_tutorials_button(self):
         """定位“视频教程”入口。"""
-        return self._side_button("pushButton_video", "视频教程")
+        return self._side_button("video_tutorials")
 
     def open_video_tutorials(self) -> None:
         """点击“视频教程”。"""
@@ -944,7 +913,7 @@ class WelcomePage:
 
     def qa_feedback_button(self):
         """定位“问答反馈”入口。"""
-        return self._side_button("pushButton_QA", "问答反馈")
+        return self._side_button("qa_feedback")
 
     def open_qa_feedback(self) -> None:
         """点击“问答反馈”。"""

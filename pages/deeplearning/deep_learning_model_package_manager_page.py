@@ -8,6 +8,9 @@ from pathlib import Path
 
 from pywinauto import Application
 
+from core.locator_config import LocatorConfig
+from core.path_config import load_paths
+from core.settings_config import load_links
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -26,6 +29,14 @@ class ModelPackageFileDialog:
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
         self.timeout = timeout
+        self._locators = LocatorConfig()
+
+    def _locator(self, locator_id: str):
+        return self._locators.resolve(
+            self.window,
+            "model_package_file_dialog",
+            locator_id,
+        )
 
     @classmethod
     def wait_for_open(
@@ -54,10 +65,7 @@ class ModelPackageFileDialog:
 
     def file_name_edit(self):
         """定位“文件名”输入框。"""
-        edit = self.window.child_window(
-            auto_id="1148",
-            control_type="Edit",
-        )
+        edit = self._locator("file_name_edit")
         edit.wait("exists visible enabled", timeout=self.timeout)
         return edit
 
@@ -86,10 +94,7 @@ class ModelPackageFileDialog:
 
     def cancel_button(self):
         """定位“取消”按钮。"""
-        button = self.window.child_window(
-            auto_id="2",
-            control_type="Button",
-        )
+        button = self._locator("cancel_button")
         button.wait("exists visible enabled", timeout=self.timeout)
         return button
 
@@ -114,6 +119,15 @@ class ModelPackageMessageBox:
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
         self.timeout = timeout
+        self._locators = LocatorConfig()
+
+    def _locator(self, locator_id: str, **values):
+        return self._locators.resolve(
+            self.window,
+            "model_package_message",
+            locator_id,
+            **values,
+        )
 
     @classmethod
     def wait_for_open(
@@ -153,10 +167,7 @@ class ModelPackageMessageBox:
 
     def button(self, title: str):
         """按名称定位提示框按钮。"""
-        button = self.window.child_window(
-            title=title,
-            control_type="Button",
-        )
+        button = self._locator("button", title=title)
         button.wait("exists visible enabled", timeout=self.timeout)
         return button
 
@@ -184,7 +195,18 @@ class DeepLearningModelPackageManagerPage:
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
         self.timeout = timeout
+        self._locators = LocatorConfig()
         self._validate_window()
+
+    def _locator(self, locator_id: str):
+        """按 YAML 定位并等待窗口内部控件。"""
+        control = self._locators.resolve(
+            self.window,
+            "deep_learning_model_package",
+            locator_id,
+        )
+        control.wait("exists visible", timeout=self.timeout)
+        return control
 
     @classmethod
     def wait_for_open(
@@ -257,60 +279,29 @@ class DeepLearningModelPackageManagerPage:
         """判断窗口是否可见。"""
         return self.exists() and self.window.is_visible()
 
-    def _control(self, auto_id: str, control_type: str):
-        """按 AutomationId 和控件类型定位窗口内部控件。"""
-        control = self.window.child_window(
-            auto_id=auto_id,
-            control_type=control_type,
-        )
-        control.wait("exists visible", timeout=self.timeout)
-        return control
-
     def title_label(self):
         """定位“深度学习模型包管理”标题。"""
-        return self._control(
-            f"{self.AUTOMATION_ID}.titleBar.frame_titleBackground.title",
-            "Text",
-        )
+        return self._locator("title_label")
 
     def close_button(self):
         """定位右上角关闭按钮。"""
-        return self._control(
-            f"{self.AUTOMATION_ID}."
-            "titleBar.frame_titleBackground.btn_close",
-            "Button",
-        )
+        return self._locator("close_button")
 
     def download_tip_label(self):
         """定位通用模型包下载提示文本。"""
-        return self._control(
-            f"{self.AUTOMATION_ID}."
-            "frame_background.downloadTipWidget.tipMessage",
-            "Text",
-        )
+        return self._locator("download_tip")
 
     def open_cache_folder_button(self):
         """定位“打开缓存文件夹”按钮。"""
-        return self._control(
-            f"{self.AUTOMATION_ID}."
-            "frame_background.btn_openCachedModelFolder",
-            "Button",
-        )
+        return self._locator("open_cache_folder")
 
     def import_model_package_button(self):
         """定位“导入模型包”按钮。"""
-        return self._control(
-            f"{self.AUTOMATION_ID}.frame_background.btn_importModel",
-            "Button",
-        )
+        return self._locator("import_model")
 
     def model_package_table(self):
         """定位模型包信息表格。"""
-        return self._control(
-            f"{self.AUTOMATION_ID}."
-            "frame_background.tablewidget.tableView_modelPackInfo",
-            "Table",
-        )
+        return self._locator("model_table")
 
     def table_header_names(self) -> list[str]:
         """返回表格第一行的全部表头名称。"""
@@ -462,7 +453,7 @@ class DeepLearningModelPackageManagerPage:
                 return self.hover_tooltip(header, x_ratio)
         raise RuntimeError(f"表格中不存在表头：{header_name}")
 
-    DOWNLOAD_CENTER_URL = "https://downloads.mech-mind.com.cn/?tab=tab-dlmodels"
+    DOWNLOAD_CENTER_URL = load_links().download_center
 
     def click_download_center(self, timeout: float = 20) -> str:
         """点击提示文字中的“下载中心”链接，返回浏览器实际打开的地址。"""
@@ -491,7 +482,7 @@ class DeepLearningModelPackageManagerPage:
             time.sleep(0.3)
         raise TimeoutError(f"浏览器未打开下载中心：{self.DOWNLOAD_CENTER_URL}")
 
-    EXPECTED_CACHE_FOLDER = r"C:\TEMP\dl_model_lib"
+    EXPECTED_CACHE_FOLDER = str(load_paths().dl_model_cache)
 
     def open_cache_folder(self, timeout: float = 10) -> str:
         """点击“打开缓存文件夹”，返回资源管理器打开的路径，并关闭新开的窗口。

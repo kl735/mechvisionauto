@@ -8,6 +8,7 @@ import time
 from pywinauto import Application
 from pywinauto.mouse import keyboard
 
+from core.locator_config import LocatorConfig
 from utils.window_helper import (
     is_window_visible,
     process_id_from_window,
@@ -25,6 +26,14 @@ class FolderDialog:
         self.window = window
         self.timeout = timeout
         self._handle = window.handle
+        self._locators = LocatorConfig()
+
+    def _locator(self, locator_id: str, root=None):
+        return self._locators.resolve(
+            self.window if root is None else root,
+            "folder_dialog",
+            locator_id,
+        )
 
     @classmethod
     def wait_for_open(
@@ -60,19 +69,13 @@ class FolderDialog:
         """读取地址栏编辑框中的完整路径。"""
         self.window.set_focus()
         keyboard.send_keys("%d")
-        edit = self.window.child_window(
-            title="地址",
-            control_type="Edit",
-        )
+        edit = self._locator("address_edit")
         edit.wait("exists visible", timeout=self.timeout)
         return edit.wrapper_object().iface_value.CurrentValue.strip()
 
     def cancel_button(self):
         """定位“取消”按钮。"""
-        button = self.window.child_window(
-            auto_id="2",
-            control_type="Button",
-        )
+        button = self._locator("cancel_button")
         button.wait("exists visible enabled", timeout=self.timeout)
         return button
 
@@ -84,28 +87,19 @@ class FolderDialog:
 
     def folder_label(self):
         """定位说明当前选择类型的“文件夹:”文本。"""
-        label = self.window.child_window(
-            auto_id="1090",
-            control_type="Text",
-        )
+        label = self._locator("folder_label")
         label.wait("exists visible", timeout=self.timeout)
         return label
 
     def select_folder_button(self):
         """定位“选择文件夹”按钮。"""
-        button = self.window.child_window(
-            auto_id="1",
-            control_type="Button",
-        )
+        button = self._locator("select_folder_button")
         button.wait("exists visible enabled", timeout=self.timeout)
         return button
 
     def folder_edit(self):
         """定位底部文件夹路径输入框。"""
-        edit = self.window.child_window(
-            auto_id="1152",
-            control_type="Edit",
-        )
+        edit = self._locator("folder_edit")
         edit.wait("exists visible enabled", timeout=self.timeout)
         return edit
 
@@ -119,12 +113,9 @@ class FolderDialog:
 
     def file_name_edit(self):
         """定位文件选择框中的文件名输入框。"""
-        combo = self.window.child_window(
-            auto_id="1148",
-            control_type="ComboBox",
-        )
+        combo = self._locator("file_name_combo")
         if combo.exists(timeout=1):
-            edit = combo.child_window(control_type="Edit")
+            edit = self._locator("nested_edit", root=combo)
             if edit.exists(timeout=1):
                 return edit
         return self.folder_edit()
@@ -148,6 +139,10 @@ class InvalidFolderNameDialog:
         self.window = window
         self.timeout = timeout
         self._handle = window.handle
+        self._locators = LocatorConfig()
+
+    def _locator(self, locator_id: str):
+        return self._locators.resolve(self.window, "folder_dialog", locator_id)
 
     @classmethod
     def wait_for_open(
@@ -187,10 +182,7 @@ class InvalidFolderNameDialog:
 
     def confirm(self) -> None:
         """点击“确定”并等待提示关闭。"""
-        button = self.window.child_window(
-            auto_id="CommandButton_1",
-            control_type="Button",
-        )
+        button = self._locator("invalid_folder_confirm")
         button.wait("exists visible enabled", timeout=self.timeout)
         hwnd = self._handle
         button.click_input()

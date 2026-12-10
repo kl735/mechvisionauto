@@ -5,15 +5,17 @@ from pathlib import Path
 
 import pytest
 
-from pages.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
+from pages.accuracy.accuracy_error_analysis_page import (
+    AccuracyErrorAnalysisPage,
+)
 from pages.main_window_page import MainWindowPage
 from pages.message_dialog import (
     InvalidDriftSolutionDialog,
     UnsavedSolutionDialog,
 )
 from pages.pose_input_dialog import PoseInputDialog, set_clipboard_text
+from core.settings_config import load_links
 from utils.browser_helper import (
-    DOCS_HOST,
     close_browser_window,
     wait_for_docs_url_containing,
 )
@@ -766,7 +768,7 @@ def test_VIS_013728(
         assert panel.is_evaluate_enabled(), f"只选{choice!r}后评估按钮仍禁用"
         panel.click_evaluate()
         items = tuple(panel.suggested_check_items())
-        print(f"只选{choice!r} → 建议检查：{'；'.join(items)}")
+        # print(f"只选{choice!r} → 建议检查：{'；'.join(items)}")
         actuals.append((kind, choice, items))
 
     expecteds = [
@@ -1405,8 +1407,12 @@ def _assert_text_complete(text: str, name: str) -> None:
 
 def _open_absolute_docs_and_back(analysis_page, panel) -> str:
     panel.click_detailed_document()
-    hwnd, _title, url = wait_for_docs_url_containing(_ABSOLUTE_DOCS_PATH)
-    assert DOCS_HOST in url.lower(), f"文档域名不符：{url}"
+    docs_host = load_links().docs_host
+    hwnd, _title, url = wait_for_docs_url_containing(
+        _ABSOLUTE_DOCS_PATH,
+        host=docs_host,
+    )
+    assert docs_host in url.lower(), f"文档域名不符：{url}"
     assert _ABSOLUTE_DOCS_PATH in url, f"文档路径不符：{url}"
     close_browser_window(hwnd)
     analysis_page.focus()

@@ -3,7 +3,9 @@
 
 import pytest
 
-from pages.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
+from pages.accuracy.accuracy_error_analysis_page import (
+    AccuracyErrorAnalysisPage,
+)
 from pages.main_window_page import MainWindowPage
 from test_support.application import open_main_page, start_mech_vision
 

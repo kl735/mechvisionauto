@@ -10,6 +10,8 @@ from pywinauto.keyboard import send_keys
 
 from pages.message_dialog import DeleteGlobalVariableDialog
 from pages.pose_input_dialog import set_clipboard_text
+from utils import ocr_service
+from core.locator_config import LocatorConfig
 from utils.window_helper import (
     is_window_alive,
     process_id_from_window,
@@ -97,7 +99,16 @@ class DataTypeDropdown:
         self.window = window
         self.timeout = timeout
         self._handle = window.handle
+        self._locators = LocatorConfig()
         self._validate_window()
+
+    def _locator(self, locator_id: str, **values):
+        return self._locators.resolve(
+            self.window,
+            "global_variables",
+            locator_id,
+            **values,
+        )
 
     @classmethod
     def wait_for_open(
@@ -150,7 +161,7 @@ class DataTypeDropdown:
 
     def list_box(self):
         """定位下拉中的 List / QListView。"""
-        return self.window.child_window(control_type=self.LIST_CONTROL_TYPE)
+        return self._locator("dropdown_list")
 
     def items(self) -> list:
         """返回下拉中的 ListItem。"""
@@ -177,10 +188,7 @@ class DataTypeDropdown:
 
     def item(self, title: str):
         """按 title 定位 ListItem。"""
-        spec = self.window.child_window(
-            title=title,
-            control_type=self.ITEM_CONTROL_TYPE,
-        )
+        spec = self._locator("dropdown_item", title=title)
         if spec.exists(timeout=0.3):
             return spec
         raise TimeoutError(
@@ -253,7 +261,16 @@ class GlobalVariablesPage:
         self.window = window
         self.timeout = timeout
         self._handle = window.handle
+        self._locators = LocatorConfig()
         self._validate_window()
+
+    def _locator(self, locator_id: str, **values):
+        return self._locators.resolve(
+            self.window,
+            "global_variables",
+            locator_id,
+            **values,
+        )
 
     @classmethod
     def wait_for_open(
@@ -313,38 +330,25 @@ class GlobalVariablesPage:
 
     def title_label(self):
         """定位标题文本。"""
-        label = self.window.child_window(
-            title=self.TITLE,
-            class_name="QLabel",
-            control_type="Text",
-        )
+        label = self._locator("title_label")
         label.wait("exists visible", timeout=self.timeout)
         return label.wrapper_object()
 
     def reset_number_button(self):
         """定位“重置变量编号”按钮。"""
-        button = self.window.child_window(
-            title="重置变量编号",
-            control_type="Button",
-        )
+        button = self._locator("reset_number_button")
         button.wait("exists visible enabled", timeout=self.timeout)
         return button.wrapper_object()
 
     def add_variable_button(self):
         """定位“添加变量”按钮。满 100 个后 IsEnabled 为 False，不能等 enabled。"""
-        button = self.window.child_window(
-            title="添加变量",
-            control_type="Button",
-        )
+        button = self._locator("add_variable_button")
         button.wait("exists visible", timeout=self.timeout)
         return button.wrapper_object()
 
     def table(self):
         """定位全局变量表格。"""
-        table = self.window.child_window(
-            class_name=self.CLASS_NAME.replace("ViewDialog", "View"),
-            control_type="Table",
-        )
+        table = self._locator("table")
         table.wait("exists visible", timeout=self.timeout)
         return table.wrapper_object()
 
@@ -703,6 +707,15 @@ class GlobalVariablesPage:
     def initial_value(self, row_index: int) -> str:
         """返回指定行初始值单元格文本。"""
         return self.rows()[row_index][self.COL_INITIAL]
+
+    def initial_value_by_ocr(self, row_index: int) -> str:
+        """定位指定行初始值单元格，并通过 OCR 返回显示文本。"""
+        cell = self.cell_at(row_index, self.COL_INITIAL)
+        recognized = ocr_service.recognize(
+            cell.capture_as_image(),
+            upscale_factor=2.0,
+        )
+        return "".join(recognized.split())
 
     def can_edit_initial_value(self, row_index: int) -> bool:
         """双击初始值，判断是否能改掉当前显示。"""

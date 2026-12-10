@@ -7,6 +7,8 @@ import time
 
 from pywinauto import keyboard, mouse
 
+from core.locator_config import LocatorConfig
+
 
 DRAG_MOVE_STEPS = 40
 
@@ -17,27 +19,31 @@ class StepLibraryPage:
     def __init__(self, main_window, timeout: float = 60) -> None:
         self.main_window = main_window
         self.timeout = timeout
+        self._locators = LocatorConfig()
+
+    def _criteria(self, locator_id: str, **values) -> dict[str, object]:
+        return self._locators.criteria(
+            "step_library",
+            locator_id,
+            **values,
+        )[0]
 
     def dock(self):
         """定位步骤库停靠窗口。"""
-        library = self.main_window.child_window(
-            title="步骤库",
-            class_name="mmind::tailor_impl::TDockWidget",
-        )
+        library = self.main_window.child_window(**self._criteria("dock"))
         library.wait("exists", timeout=self.timeout)
         return library
 
     def search_box(self):
         """定位步骤库搜索框。"""
-        box = self.dock().child_window(control_type="Edit")
+        box = self.dock().child_window(**self._criteria("search_box"))
         box.wait("exists", timeout=10)
         return box
 
     def filter_checkbox(self, title: str):
         """定位全部 / 2D / 3D 过滤框。"""
         checkbox = self.dock().child_window(
-            title=title,
-            control_type="CheckBox",
+            **self._criteria("filter_checkbox", title=title),
         )
         checkbox.wait("exists", timeout=10)
         return checkbox
@@ -45,8 +51,7 @@ class StepLibraryPage:
     def item(self, title: str, found_index: int = 0):
         """只封装定位条件，不搜索、不等待。同名时用 found_index。"""
         return self.dock().child_window(
-            title=title,
-            control_type="TreeItem",
+            **self._criteria("tree_item", title=title),
             found_index=found_index,
         )
 

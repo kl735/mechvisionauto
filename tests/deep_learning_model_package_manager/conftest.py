@@ -1,28 +1,24 @@
 # coding: utf-8
 """深度学习模型管理工具用例的公共夹具。"""
 
-import os
 import time
-from pathlib import Path
 
 import pytest
 
-from pages.deep_learning_model_package_manager_page import (
+from pages.deeplearning.deep_learning_model_package_manager_page import (
     DeepLearningModelPackageManagerPage,
 )
 from pages.main_window_page import MainWindowPage
 from services import VisionSdkClient
+from test_support.application import open_main_page, start_mech_vision
+from core.path_config import load_paths
+from core.settings_config import load_settings
 
-SOLUTION_DIR = Path(
-    os.environ.get(
-        "DL_SOLUTION_DIR",
-        r"D:\深度学习模型管理工具自动化",
-    )
-)
+SOLUTION_DIR = load_paths().deep_learning.solution_dir
 SOLUTION_PATH = SOLUTION_DIR / ".msoln"
 PROJECT_NAME = "工程1"
 MODEL_PACKAGE_PATH = (
-    SOLUTION_DIR / "box_vision_1.72-1.82_20240724_01.dlkpack"
+    SOLUTION_DIR / load_settings().deep_learning.model_package_file
 )
 MODEL_NAME = MODEL_PACKAGE_PATH.stem
 
@@ -36,6 +32,22 @@ EXPECTED_HEADERS = [
     "模型包状态",
     "操作",
 ]
+
+
+@pytest.fixture
+def mech_app():
+    """为每条深度学习模型包用例独立启动并清理 Mech-Vision。"""
+    app = start_mech_vision()
+    try:
+        yield app
+    finally:
+        app.close()
+
+
+@pytest.fixture
+def main_page(mech_app) -> MainWindowPage:
+    """新建空白方案并返回本用例所属的主窗口。"""
+    return open_main_page(mech_app)
 
 
 def close_opened_manager(main_page: MainWindowPage) -> None:
@@ -64,7 +76,6 @@ def open_dl_solution(main_page: MainWindowPage) -> None:
     else:
         raise TimeoutError(f"工程列表中未出现方案：{SOLUTION_PATH.name}")
 
-    main_page.move_to_primary_display()
     main_page.project_list.select(PROJECT_NAME)
 
 
@@ -94,7 +105,6 @@ def ensure_solution_open(main_page: MainWindowPage) -> None:
         return
     except RuntimeError:
         pass
-    main_page.move_to_primary_display()
     main_page.create_empty_solution_in_editor()
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:

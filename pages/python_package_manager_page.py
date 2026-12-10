@@ -7,6 +7,7 @@ import time
 
 from pywinauto import Application
 
+from core.locator_config import LocatorConfig
 from utils.window_helper import (
     is_window_alive,
     is_window_visible,
@@ -23,21 +24,23 @@ class PythonPackageManagerPage:
     CLASS_NAME = "mmind::PyPackageManagementDialog"
     AUTOMATION_ID = "mmind__Dialog"
     CONTROL_TYPE = "Window"
-    EDITOR_ID = (
-        "mmind__Dialog.dialogFrame.contentWidget."
-        "mmind__PyPackageEditor"
-    )
-    MAIN_ID = f"{EDITOR_ID}.mainWidget"
-    TOP_ID = f"{MAIN_ID}.topWidget"
-    LEFT_ID = f"{MAIN_ID}.leftWidget"
-    RIGHT_ID = f"{MAIN_ID}.rightWidget"
-    TOOL_ID = f"{RIGHT_ID}.toolWidget"
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
         self.timeout = timeout
         self._handle = window.handle
+        self._locators = LocatorConfig()
         self._validate_window()
+
+    def _locator(self, locator_id: str):
+        """按 YAML 定位并等待窗口内部控件。"""
+        control = self._locators.resolve(
+            self.window,
+            "python_package_manager",
+            locator_id,
+        )
+        control.wait("exists visible", timeout=self.timeout)
+        return control
 
     @classmethod
     def wait_for_open(
@@ -119,63 +122,29 @@ class PythonPackageManagerPage:
         """打印 Python 包管理工具窗口控件树。"""
         self.window.print_control_identifiers()
 
-    def _control(
-        self,
-        auto_id: str,
-        control_type: str | None = None,
-    ):
-        """按 AutomationId 定位并等待页面内部控件。"""
-        criteria = {"auto_id": auto_id}
-        if control_type is not None:
-            criteria["control_type"] = control_type
-        control = self.window.child_window(**criteria)
-        control.wait(
-            "exists visible",
-            timeout=self.timeout,
-        )
-        return control
-
     def close_button(self):
         """定位右上角关闭按钮。"""
-        return self._control(
-            "mmind__Dialog.dialogFrame.titleBarWidget.closeBtn",
-            "Button",
-        )
+        return self._locator("close_button")
 
     def python_interpreter_label(self):
         """定位“Python解释器”文本。"""
-        return self._control(
-            f"{self.TOP_ID}.interpreterLabel",
-            "Text",
-        )
+        return self._locator("interpreter_label")
 
     def interpreter_combo_box(self):
         """定位 Python 解释器下拉框。"""
-        return self._control(
-            f"{self.TOP_ID}.interpreterComboBox",
-            "ComboBox",
-        )
+        return self._locator("interpreter_combo")
 
     def copy_path_button(self):
         """定位“复制”解释器路径按钮。"""
-        return self._control(
-            f"{self.TOP_ID}.copyPathPushButton",
-            "Button",
-        )
+        return self._locator("copy_path_button")
 
     def installed_packages_label(self):
         """定位“已安装的Python包”文本。"""
-        return self._control(
-            f"{self.LEFT_ID}.installedPackageLabel",
-            "Text",
-        )
+        return self._locator("installed_label")
 
     def installed_packages_table(self):
         """定位已安装 Python 包表格。"""
-        return self._control(
-            f"{self.LEFT_ID}.installedPackageTable",
-            "Table",
-        )
+        return self._locator("installed_table")
 
     def installed_table_headers(self) -> list[str]:
         """返回已安装包表格的列标题。"""
@@ -188,66 +157,39 @@ class PythonPackageManagerPage:
 
     def import_button(self):
         """定位“导入”按钮。"""
-        return self._control(
-            f"{self.LEFT_ID}.importPushButton",
-            "Button",
-        )
+        return self._locator("import_button")
 
     def export_button(self):
         """定位“导出”按钮。"""
-        return self._control(
-            f"{self.LEFT_ID}.exportPushButton",
-            "Button",
-        )
+        return self._locator("export_button")
 
     def available_packages_label(self):
         """定位“可安装的Python包”文本。"""
-        return self._control(
-            f"{self.RIGHT_ID}.findPackageLabel",
-            "Text",
-        )
+        return self._locator("available_label")
 
     def package_name_edit(self):
         """定位 Python 包名称搜索输入框。"""
-        return self._control(
-            f"{self.RIGHT_ID}.packageNameLineEdit",
-            "Edit",
-        )
+        return self._locator("package_name_edit")
 
     def search_button(self):
         """定位“查找”按钮。"""
-        return self._control(
-            f"{self.RIGHT_ID}.searchPushButton",
-            "Button",
-        )
+        return self._locator("search_button")
 
     def no_content_label(self):
         """定位无搜索结果时显示的“暂无可用”文本。"""
-        return self._control(
-            f"{self.RIGHT_ID}.stackedWidget.page1.noContentLabel",
-            "Text",
-        )
+        return self._locator("no_content_label")
 
     def specify_source_checkbox(self):
         """定位“指定下载源”开关。"""
-        return self._control(
-            f"{self.TOOL_ID}.specifySourceCheckBox",
-            "CheckBox",
-        )
+        return self._locator("specify_source_checkbox")
 
     def source_combo_box(self):
         """定位下载源下拉框。"""
-        return self._control(
-            f"{self.TOOL_ID}.sourceCombox",
-            "ComboBox",
-        )
+        return self._locator("source_combo")
 
     def install_button(self):
         """定位“安装”按钮。"""
-        return self._control(
-            f"{self.TOOL_ID}.installButton",
-            "Button",
-        )
+        return self._locator("install_button")
 
     def close(self) -> None:
         """关闭窗口并等待其隐藏。"""

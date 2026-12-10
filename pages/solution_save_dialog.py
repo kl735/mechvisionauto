@@ -10,6 +10,7 @@ from pywinauto import Application, keyboard
 from pywinauto import timings as pywinauto_timings
 from pywinauto.keyboard import send_keys
 
+from core.locator_config import LocatorConfig
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -36,6 +37,7 @@ class UnsavedSolutionDialog:
         self.timeout = timeout
         # 缓存原生句柄：窗口关闭后 UIA 包装对象无法再解析
         self._handle: int = window.handle
+        self._locators = LocatorConfig()
 
     @classmethod
     def wait_for_open(
@@ -70,7 +72,12 @@ class UnsavedSolutionDialog:
         return self._handle
 
     def _button(self, title: str):
-        button = self.window.child_window(title=title, control_type="Button")
+        button = self._locators.resolve(
+            self.window,
+            "unsaved_solution_dialog",
+            "button",
+            title=title,
+        )
         button.wait("exists visible enabled", timeout=self.timeout)
         return button
 
@@ -126,6 +133,7 @@ class SaveSolutionAsDialog:
     def __init__(self, window, timeout: float = 5) -> None:
         self.window = window
         self.timeout = timeout
+        self._locators = LocatorConfig()
 
     @classmethod
     def wait_for_open(cls, reference_hwnd: int, timeout: float = 10) -> "SaveSolutionAsDialog":
@@ -151,7 +159,11 @@ class SaveSolutionAsDialog:
 
     def select_folder(self, folder: str) -> None:
         """在“文件夹：”框输入路径并点击“选择文件夹”，等待对话框关闭。"""
-        button = self.window.child_window(title="选择文件夹", class_name="Button")
+        button = self._locators.resolve(
+            self.window,
+            "save_solution_as",
+            "select_folder_button",
+        )
         button.wait("exists visible", timeout=self.timeout)
         # “文件夹：”输入框是按钮上方最宽的 Edit（控件 ID 在不同版本中不固定）
         edit = max(

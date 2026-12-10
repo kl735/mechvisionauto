@@ -7,6 +7,7 @@ import time
 
 from pywinauto import Application
 
+from core.locator_config import LocatorConfig
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -24,6 +25,10 @@ class StyledMessageDialog:
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
         self.timeout = timeout
+        self._locators = LocatorConfig()
+
+    def _locator(self, locator_id: str):
+        return self._locators.resolve(self.window, "message_dialog", locator_id)
 
     @classmethod
     def wait_for_open(
@@ -79,10 +84,7 @@ class StyledMessageDialog:
 
     def confirm_button(self):
         """定位“确定”按钮。"""
-        button = self.window.child_window(
-            title="确定",
-            control_type="Button",
-        )
+        button = self._locator("confirm_button")
         button.wait("exists visible enabled", timeout=self.timeout)
         return button
 
@@ -134,17 +136,10 @@ class DeleteGlobalVariableDialog(StyledMessageDialog):
     def confirm(self) -> None:
         """点击“是”并等待提示框关闭。"""
         hwnd = self.window.handle
-        button = None
-        for title in self.YES_TITLES:
-            candidate = self.window.child_window(
-                title=title,
-                control_type="Button",
-            )
-            if candidate.exists(timeout=0.2):
-                button = candidate
-                break
-        if button is None:
-            raise LookupError("删除确认框中未找到“是”按钮")
+        try:
+            button = self._locator("yes_button")
+        except Exception as exc:
+            raise LookupError("删除确认框中未找到“是”按钮") from exc
         button.wait("exists visible enabled", timeout=self.timeout)
         button.invoke()
         wait_window_hidden(hwnd, timeout=self.timeout)

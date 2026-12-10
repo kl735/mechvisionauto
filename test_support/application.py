@@ -4,12 +4,12 @@
 from __future__ import annotations
 
 from pages.main_window_page import MainWindowPage
-from pages.welcome_page import WelcomePage
-from utils.mech_vision_app import MechVisionApp, wait_for_main_window
+from pages.welcome.welcome_page import WelcomePage
+from core.mech_vision_app import MechVisionApp, wait_for_main_window
 
 
 def start_mech_vision() -> MechVisionApp:
-    """启动应用或连接现有实例，供 pytest fixture 统一调用。"""
+    """启动新的 Mech-Vision 实例，供 pytest fixture 统一调用。"""
     return MechVisionApp().start()
 
 

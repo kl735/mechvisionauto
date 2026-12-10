@@ -1,4 +1,9 @@
-host: "https://docs.mech-mind.net"
+schema_version: 1
+
+docs_host: docs.mech-mind.net
+download_center: "https://downloads.mech-mind.com.cn/?tab=tab-dlmodels"
+camera_materials: "https://downloads.mech-mind.com.cn/?tab=tab-aic-materials"
+step_help: "https://docs.mech-mind.net/zh/home/latest/index.html"
 
 application_templates:
   有序工件上料: "https://docs.mech-mind.net/zh/suite-tutorial/latest/application-templates/loading-neatly-arranged-target-objects/loading-neatly-arranged-target-objects.html"
@@ -6,11 +11,10 @@ application_templates:
   高精度定位装配: "https://docs.mech-mind.net/zh/suite-tutorial/latest/application-templates/high-precision-positioning-and-assembly/high-precision-positioning-and-assembly.html"
   单品类拆垛: "https://docs.mech-mind.net/zh/suite-tutorial/latest/application-templates/single-case-carton-depalletizing/single-case-carton-depalletizing.html"
 
-
 # {language} 先写死 zh
 help_links:
   有什么新功能？: "https://docs.mech-mind.net/zh/suite-software-manual/{version}/vision-release-notes.html"
-  用户手册:  "https://docs.mech-mind.net/zh/suite-software-manual/{version}/vision-quick-facts/user-interface-intro.html"
+  用户手册: "https://docs.mech-mind.net/zh/suite-software-manual/{version}/vision-quick-facts/user-interface-intro.html"
   Mech-Vision简介: "https://docs.mech-mind.net/zh/suite-software-manual/{version}/vision-quick-facts/user-interface-intro.html"
   快速入门: "https://docs.mech-mind.net/zh/suite-tutorial/{version}/index.html"
   步骤参考指南: "https://docs.mech-mind.net/zh/suite-software-manual/{version}/vision-steps/steps.html"

@@ -23,7 +23,6 @@ TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "templates"
 DEFAULT_THRESHOLD = 0.8
 TEXT_MATCH_THRESHOLD = 0.55
 LOCATE_TIMEOUT = 15
-TEXT_FONT = Path(r"C:\Windows\Fonts\msyh.ttc")
 TEXT_FONT_SIZES = (12, 13, 14, 15, 16, 18, 20)
 
 
@@ -248,9 +247,9 @@ def locate_step_config_wizard(
     return title_match, wizard_match, screenshot, origin
 
 
-def _render_text(text: str, font_size: int) -> np.ndarray:
+def _render_text(text: str, font_size: int, font_path: Path) -> np.ndarray:
     """把当前标题文字画成灰度图，避免依赖以前保存的模板截图。"""
-    font = ImageFont.truetype(str(TEXT_FONT), font_size)
+    font = ImageFont.truetype(str(font_path), font_size)
     probe = ImageDraw.Draw(Image.new("L", (1, 1)))
     left, top, right, bottom = probe.textbbox((0, 0), text, font=font)
     image = Image.new("L", (right - left + 4, bottom - top + 4), 0)
@@ -263,10 +262,12 @@ def locate_text(
     region: tuple[int, int, int, int] | None = None,
     threshold: float = TEXT_MATCH_THRESHOLD,
     timeout: float = LOCATE_TIMEOUT,
+    *,
+    font_path: Path,
 ) -> tuple[ImageMatch, Image.Image, tuple[int, int]]:
     """在当前窗口截图中定位文字。region 为屏幕坐标 (left, top, width, height)。"""
-    if not TEXT_FONT.is_file():
-        raise FileNotFoundError(f"未找到用于绘制标题的字体：{TEXT_FONT}")
+    if not font_path.is_file():
+        raise FileNotFoundError(f"未找到用于绘制标题的字体：{font_path}")
 
     _ensure_dpi_aware()
     hwnd = find_mech_vision_hwnd()
@@ -274,7 +275,9 @@ def locate_text(
         win32gui.SetForegroundWindow(hwnd)
     except Exception:
         pass
-    templates = [_render_text(text, size) for size in TEXT_FONT_SIZES]
+    templates = [
+        _render_text(text, size, font_path) for size in TEXT_FONT_SIZES
+    ]
     deadline = time.monotonic() + timeout
     best: tuple[float, ImageMatch, Image.Image, tuple[int, int]] | None = None
 

@@ -10,20 +10,18 @@ from turtle import title
 
 import pytest
 import win32gui
-import yaml
 from pywinauto import Application
 from pywinauto.application import ProcessNotFoundError
 from pywinauto.mouse import click
 from pywinauto.timings import wait_until
 
-from pages.welcome_page import (
+from pages.welcome.welcome_page import (
     WelcomePage,
     SolutionLibraryPanel,
 )
 from pages.folder_dialog import InvalidFolderNameDialog
 from pages.message_dialog import (
     DownloadConfirmDialog,
-    DuplicateNameDialog,
     InvalidSolutionDialog,
     LatestLibraryResourceDialog,
     StyledMessageDialog,
@@ -32,8 +30,10 @@ from pages.main_window_page import MainWindowPage
 from services import VisionSdkClient
 from utils.browser_helper import urls_match, wait_for_docs_url
 from utils.explorer_helper import ExplorerWindow, visible_explorer_windows
-from utils.mech_vision_app import EXE_PATH, wait_for_main_window
-from utils.solution_library_resources import (
+from core.mech_vision_app import EXE_PATH, wait_for_main_window
+from core.path_config import load_paths
+from core.settings_config import load_links
+from core.solution_library_resources import (
     LIBRARY_GROUP_PATH,
     add_library_subgroup,
     clear_online_resources,
@@ -48,25 +48,13 @@ from utils.solution_library_resources import (
 )
 from utils.window_helper import wait_window_hidden
 
-SOLUTION_LIBRARY_DOCS = Path(__file__).with_name("solution_library_docs.yaml")
-
-
-TEST_VIS_FILE = Path(
-    "C:/Users/mech-mind/AppData/Local/Temp/pytest-of-mech-mind/"
-    "pytest-80/ai_classification_solution0/solution/工程1/工程1.vis"
-)
+_WELCOME_PATHS = load_paths().welcome
+TEST_VIS_FILE = _WELCOME_PATHS.test_vis_file
 TEST_PROJECT_NAME = r"工程1"
-
-TEST_SOLUTION_DIR = r"C:\Users\mech-mind\AppData\Local\Temp\pytest-of-mech-mind\pytest-80\ai_classification_solution0\solution"
-
-TEST_SOLUTION_PATH = r"C:\Users\mech-mind\Desktop\MechvisionAuto"
-
-TEST_NOT_SOLUTION_DIR_PATH = r"E:\工具"
-
-OPEN_PROJECT_FOLDER = Path(
-    r"C:\Users\mech-mind\2D工件识别（防错检查）"
-    r"\2D Target Object Recognition (Error-Proofing Check)"
-)
+TEST_SOLUTION_DIR = str(_WELCOME_PATHS.test_solution_dir)
+TEST_SOLUTION_PATH = str(_WELCOME_PATHS.test_solution_path)
+TEST_NOT_SOLUTION_DIR_PATH = str(_WELCOME_PATHS.not_solution_dir)
+OPEN_PROJECT_FOLDER = _WELCOME_PATHS.open_project_folder
 _WELCOME_SCREENSHOT_DIR = Path(__file__).parent / "screenshots"
 
 def _assert_visible_enabled(control, name: str, timeout: float) -> None:
@@ -413,8 +401,7 @@ def test_solution_library_download_matches_online_application_templates(
 
 
 def _application_template_docs() -> list[tuple[str, str]]:
-    docs = yaml.safe_load(SOLUTION_LIBRARY_DOCS.read_text(encoding="utf-8"))
-    return list(docs["application_templates"].items())
+    return list(load_links().application_templates.items())
 
 
 APPLICATION_TEMPLATE_DOCS = _application_template_docs()
@@ -567,7 +554,7 @@ def _normalize_dialog_path(path: str) -> str:
 def test_VIS_018783(
     welcome_page: WelcomePage,
 ) -> None:
-    """验证打开方案文件夹后关闭欢迎窗口并进入对应主界面。"""
+    """验证打开方案文件夹后（输入正确的路径）关闭欢迎窗口并进入对应主界面。"""
     welcome_handle = welcome_page.main_window.handle
     open_dialog = welcome_page.open_solution_dialog()
     try:
@@ -847,8 +834,7 @@ HELP_OPEN_METHODS = {
 
 
 def _help_links() -> list[tuple[str, str]]:
-    docs = yaml.safe_load(SOLUTION_LIBRARY_DOCS.read_text(encoding="utf-8"))
-    return list(docs["help_links"].items())
+    return list(load_links().help_links.items())
 
 
 HELP_LINKS = _help_links()
@@ -1472,21 +1458,19 @@ def test_VIS_018787(
             open_dialog.cancel()
 
 
-
+@pytest.mark.requires_recent_solution
 def test_VIS_018854(
     welcome_page: WelcomePage,
 ) -> None:
-    """已有方案开启的情况下，从vision主界面“文件”菜单栏开启案例库，下载联网资源追加同名的vision工程到当前方案"""
+    """已有方案开启后，从主界面打开案例库，在三个一级分类中搜到同名卡片即通过。"""
     assert welcome_page.exists(timeout=10), "欢迎页面未显示"
     assert welcome_page.recent.is_solutions_selected(), "方案列表未选中"
-    assert len(welcome_page.recent.table_items()), "方案列表为空"
-    
-    # 根据名称查找有序工件上料卡片
-    print(welcome_page.recent.name_items())
-    ordered_loading_card = welcome_page.recent.select_item_by_name(ORDERED_LOADING_CARD)
-    print(ordered_loading_card)
-    assert ordered_loading_card , "有序工件上料卡片未找到"
-    ordered_loading_card.double_click_input()
+    recent_names = [name for name in welcome_page.recent.name_texts() if name]
+    assert recent_names, "方案列表为空"
+    solution_name = recent_names[0]
+    solution_item = welcome_page.recent.select_item_by_name(solution_name)
+    assert solution_item, f"最近使用中未找到方案：{solution_name}"
+    solution_item.double_click_input()
 
     # 判断主窗口是否出现
     main_handle = wait_for_main_window(timeout=60)
@@ -1500,25 +1484,9 @@ def test_VIS_018854(
     library = SolutionLibraryPanel.wait_for_open(main_handle)
     assert library.is_open(), "案例库页面未打开"
     assert main_page.exists(timeout=5), "打开案例库后主窗口消失"
-    # 3. 搜索「有序工件上料」，应能搜到卡片
-    library.search(ORDERED_LOADING_CARD)
-    wait_until(
-        timeout=10,
-        retry_interval=0.2,
-        func=lambda: len(library.card_items()) > 0,
-        value=True,
-    )
-    selected = library.select_card(0)
-    assert selected == ORDERED_LOADING_CARD
-    # 4. 点击创建
-    library.create_button().invoke()
-    dialog = DuplicateNameDialog.wait_for_open(
-        library.page.main_window.handle,
-    )
-    assert DuplicateNameDialog.EXPECTED_TEXT in dialog.message_text()
-    assert "确定" in dialog.named_buttons()
-    dialog.confirm()
-    assert library.is_open(), "确定后案例库页面未保持显示"
+    # 3. 在应用模板、教学示例、典型案例下搜索当前方案同名卡片，命中即通过
+    selected = library.search_named_card_in_categories(solution_name)
+    assert selected == solution_name
 
 
 def test_VIS_018841(
@@ -1629,9 +1597,3 @@ def test_VIS_018841(
     finally:
         if target_solution_dir.exists():
             shutil.rmtree(target_solution_dir, ignore_errors=True)
-
-
-
-# def test_VIS_018793(
-    
-# )

@@ -3,12 +3,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import ctypes
 import time
 
 import win32con  # pyright: ignore[reportMissingModuleSource]
 import win32gui  # pyright: ignore[reportMissingModuleSource]
 import win32process  # pyright: ignore[reportMissingModuleSource]
+from pywinauto import Application
+from pywinauto.application import ProcessNotFoundError
 
 
 # def set_per_monitor_dpi_awareness() -> None:
@@ -135,6 +138,32 @@ def visible_process_windows(process_id: int) -> list[int]:
 
     win32gui.EnumWindows(collect, None)
     return handles
+
+
+def wait_for_process_window(
+    reference_hwnd: int,
+    *,
+    matcher: Callable[[object], bool],
+    timeout: float = 10,
+    description: str,
+):
+    """等待参考窗口所属进程中满足条件的另一个可见顶层 UIA 窗口。"""
+    process_id = process_id_from_window(reference_hwnd)
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        for hwnd in visible_process_windows(process_id):
+            if hwnd == reference_hwnd:
+                continue
+            try:
+                window = Application(backend="uia").connect(
+                    handle=hwnd
+                ).window(handle=hwnd)
+                if matcher(window):
+                    return window
+            except (ProcessNotFoundError, RuntimeError):
+                continue
+        time.sleep(0.1)
+    raise TimeoutError(f"未出现窗口：{description}")
 
 
 def is_window_alive(hwnd: int) -> bool:

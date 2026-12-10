@@ -10,6 +10,7 @@ import win32con  # pyright: ignore[reportMissingModuleSource]
 from pywinauto import Application
 from pywinauto.keyboard import send_keys
 
+from core.locator_config import LocatorConfig
 from utils.window_helper import (
     is_window_visible,
     process_id_from_window,
@@ -51,14 +52,32 @@ class PoseInputDialog:
 
     TITLE = "位姿输入"
     CLASS_NAME = "mmind::Dialog"
-    LINE_EDIT_CLASS = "mmind::LineEdit"
-    CONFIRM_BUTTON_CLASS = "mmind::PushButton"
-    MESSAGE_BOX_CLASS = "mmind::StyledMessageBox"
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
         self.timeout = timeout
         self._handle = window.handle
+        self._locators = LocatorConfig()
+
+    def _criteria(self, locator_id: str) -> dict[str, object]:
+        return self._locators.criteria("pose_input", locator_id)[0]
+
+    @staticmethod
+    def _matches(control, criteria: dict[str, object]) -> bool:
+        info = control.element_info
+        if (
+            "control_type" in criteria
+            and info.control_type != criteria["control_type"]
+        ):
+            return False
+        if (
+            "class_name" in criteria
+            and info.class_name != criteria["class_name"]
+        ):
+            return False
+        if "title" in criteria and control.window_text().strip() != criteria["title"]:
+            return False
+        return True
 
     @classmethod
     def wait_for_open(
@@ -96,12 +115,9 @@ class PoseInputDialog:
         deadline = time.monotonic() + self.timeout
         while time.monotonic() < deadline:
             try:
+                criteria = self._criteria("line_edit")
                 for control in self.window.descendants():
-                    if (
-                        control.is_visible()
-                        and control.element_info.class_name
-                        == self.LINE_EDIT_CLASS
-                    ):
+                    if control.is_visible() and self._matches(control, criteria):
                         return control
             except Exception:
                 pass
@@ -110,11 +126,11 @@ class PoseInputDialog:
 
     def confirm_button(self):
         """定位对话框自身的“确定”按钮。"""
-        return self._named_button("确定", self.CONFIRM_BUTTON_CLASS)
+        return self._matching_button("confirm_button")
 
     def cancel_button(self):
         """定位“取消”按钮。"""
-        return self._named_button("取消")
+        return self._matching_button("cancel_button")
 
     def is_confirm_enabled(self) -> bool:
         """确定按钮当前是否可用。"""
@@ -193,11 +209,11 @@ class PoseInputDialog:
                 continue
             message = self.nested_message_text()
             try:
-                for button in box.descendants(control_type="Button"):
-                    if (
-                        button.is_visible()
-                        and button.window_text().strip() == "确定"
-                    ):
+                criteria = self._criteria("nested_confirm_button")
+                for button in box.descendants(
+                    control_type=criteria["control_type"],
+                ):
+                    if button.is_visible() and self._matches(button, criteria):
                         button.click_input()
                         break
             except Exception:
@@ -216,35 +232,30 @@ class PoseInputDialog:
         self.cancel_button().click_input()
         wait_window_hidden(self._handle, timeout=self.timeout)
 
-    def _named_button(self, title: str, class_name: str | None = None):
+    def _matching_button(self, locator_id: str):
+        criteria = self._criteria(locator_id)
         deadline = time.monotonic() + self.timeout
         while time.monotonic() < deadline:
             try:
-                for control in self.window.descendants(control_type="Button"):
-                    if not control.is_visible():
-                        continue
-                    if control.window_text().strip() != title:
-                        continue
-                    if (
-                        class_name is not None
-                        and control.element_info.class_name != class_name
-                    ):
-                        continue
-                    return control
+                for control in self.window.descendants(
+                    control_type=criteria["control_type"],
+                ):
+                    if control.is_visible() and self._matches(control, criteria):
+                        return control
             except Exception:
                 pass
             time.sleep(0.1)
-        raise TimeoutError(f"位姿输入窗口中未找到按钮：{title}")
+        raise TimeoutError(
+            f"位姿输入窗口中未找到按钮：{criteria.get('title')}"
+        )
 
     def _nested_message_box(self):
         if not self.is_open():
             return None
         try:
+            criteria = self._criteria("nested_message")
             for control in self.window.descendants():
-                if (
-                    control.element_info.class_name == self.MESSAGE_BOX_CLASS
-                    and control.is_visible()
-                ):
+                if control.is_visible() and self._matches(control, criteria):
                     return control
         except Exception:
             return None

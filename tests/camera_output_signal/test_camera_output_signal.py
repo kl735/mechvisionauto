@@ -4,19 +4,18 @@
 import uuid
 from urllib.parse import parse_qs, urlparse
 
-from pages.camera_output_signal_config_page import (
+from pages.camera.dialogs import DeleteCameraConfirmDialog
+from pages.camera.output_signal_config_page import (
     CameraOutputSignalConfigPage,
-    DeleteCameraConfirmDialog,
 )
 from pages.main_window_page import MainWindowPage
 from pywinauto import Application
 from pywinauto.timings import wait_until_passes
 from utils.browser_helper import close_browser_window, wait_for_docs_url_containing
 from utils.image_locator import visible_tooltip_handles
+from core.settings_config import load_links
 
-_SUPPORTED_CAMERA_MODELS_URL = (
-    "https://downloads.mech-mind.com.cn/?tab=tab-aic-materials"
-)
+_SUPPORTED_CAMERA_MODELS_URL = load_links().camera_materials
 
 
 def test_open_camera_output_signal_config(

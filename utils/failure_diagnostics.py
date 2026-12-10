@@ -13,7 +13,6 @@ import win32gui  # pyright: ignore[reportMissingModuleSource]
 from pywinauto import Application
 from pywinauto.application import ProcessNotFoundError
 
-from utils.mech_vision_app import EXE_PATH
 from utils.window_helper import visible_process_windows
 
 
@@ -35,7 +34,10 @@ def _failure_directory(nodeid: str) -> Path:
     return path
 
 
-def _process_id(mech_app: object | None) -> int | None:
+def _process_id(
+    mech_app: object | None,
+    executable: Path | None,
+) -> int | None:
     """优先从 fixture 获取进程 ID，失败时按可执行文件连接。"""
     app = getattr(mech_app, "app", None)
     if app is not None:
@@ -43,10 +45,12 @@ def _process_id(mech_app: object | None) -> int | None:
             return int(app.process)
         except (AttributeError, ProcessNotFoundError, TypeError, ValueError):
             pass
+    if executable is None:
+        return None
     try:
         return int(
             Application(backend="win32").connect(
-                path=str(EXE_PATH),
+                path=str(executable),
                 timeout=2,
             ).process
         )
@@ -106,6 +110,7 @@ def capture_failure_diagnostics(
     nodeid: str,
     failure_text: str,
     mech_app: object | None = None,
+    executable: Path | None = None,
 ) -> list[str]:
     """保存失败 traceback 及可见 Mech-Vision 窗口的诊断文件并返回路径。"""
     destination = _failure_directory(nodeid)
@@ -114,7 +119,7 @@ def capture_failure_diagnostics(
     failure_path.write_text(failure_text, encoding="utf-8")
     paths.append(str(failure_path))
 
-    process_id = _process_id(mech_app)
+    process_id = _process_id(mech_app, executable)
     summary = [
         f"nodeid={nodeid}",
         f"process_id={process_id!r}",

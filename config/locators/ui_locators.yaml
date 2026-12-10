@@ -1,0 +1,975 @@
+schema_version: 1
+
+# 定位文件只描述稳定的 UIA 属性，不保存点击、等待、断言或坐标。
+# Page 中的动态表格、卡片、descendants 过滤和图像识别仍由 Python 实现。
+vars:
+  welcome_dialog_id: mmind__TypicalProjectDlg
+
+pages:
+  welcome:
+    vars:
+      title_bar_prefix: ${vars.welcome_dialog_id}.frame.titleBarWidget.normalTitleBar
+      side_prefix: ${vars.welcome_dialog_id}.frame.tabWidget.qt_tabwidget_stackedwidget.mmind__WelcomeWidget.sideWidget
+      operation_prefix: ${vars.welcome_dialog_id}.frame.tabWidget.qt_tabwidget_stackedwidget.mmind__WelcomeWidget.mainWidget.oprationPlane
+      recent_prefix: ${vars.welcome_dialog_id}.frame.tabWidget.qt_tabwidget_stackedwidget.mmind__WelcomeWidget.mainWidget.recentProjectsWidget
+      template_prefix: ${vars.welcome_dialog_id}.frame.tabWidget.qt_tabwidget_stackedwidget.mmind__TemplateProjectWidget
+      template_title_prefix: ${page.vars.template_prefix}.titleBar
+      template_card_prefix: ${page.vars.template_prefix}.frame_cardInfo
+      template_detail_prefix: ${page.vars.template_prefix}.widget_detail
+    locators:
+      recent_solution_switch:
+        auto_id: ${vars.welcome_dialog_id}.frame.tabWidget.qt_tabwidget_stackedwidget.mmind__WelcomeWidget.mainWidget.solutionSwitch
+        control_type: RadioButton
+        title: 方案
+      recent_project_switch:
+        auto_id: ${vars.welcome_dialog_id}.frame.tabWidget.qt_tabwidget_stackedwidget.mmind__WelcomeWidget.mainWidget.projectSwitch
+        control_type: RadioButton
+        title: 工程
+      recent_header_table:
+        auto_id: ${page.vars.recent_prefix}.headerTableWidget
+        control_type: Table
+      recent_table:
+        auto_id: ${page.vars.recent_prefix}.recentUseTableWidget
+        control_type: Table
+      library_root:
+        auto_id: ${page.vars.template_prefix}
+        control_type: Group
+      library_title:
+        auto_id: ${page.vars.template_title_prefix}.solutionLibraryTitle
+        control_type: Text
+        title: 案例库
+      library_back:
+        auto_id: ${page.vars.template_title_prefix}.frame.backToWelcomePage
+        control_type: Button
+      library_search:
+        auto_id: ${page.vars.template_prefix}.lineEdit_search
+        control_type: Edit
+      library_download:
+        auto_id: ${page.vars.template_prefix}.pushButton_download
+        control_type: Button
+      library_category_group:
+        auto_id: ${page.vars.template_card_prefix}.widget_group
+        control_type: Group
+      library_card_list:
+        auto_id: ${page.vars.template_card_prefix}.listView_cards
+        control_type: List
+      library_solution_name:
+        auto_id: ${page.vars.template_detail_prefix}.lineEdit_soluName
+        control_type: Edit
+      library_path:
+        auto_id: ${page.vars.template_detail_prefix}.lineEdit_path
+        control_type: Edit
+      library_select_dir:
+        auto_id: ${page.vars.template_detail_prefix}.lineEdit_path.pushButton_selectDir
+        control_type: Group
+      library_docs:
+        auto_id: ${page.vars.template_detail_prefix}.pushButton_docs
+        control_type: Button
+        title: 教程
+      library_create:
+        auto_id: ${page.vars.template_detail_prefix}.pushButton_create
+        control_type: Button
+        title: 创建
+      library_close:
+        auto_id: ${vars.welcome_dialog_id}.frame.titleBarWidget.closeWidgetBtn
+        control_type: Button
+      user_manual:
+        auto_id: ${page.vars.side_prefix}.helpWidget
+        control_type: Group
+      community:
+        auto_id: ${page.vars.side_prefix}.widget_community
+        control_type: Group
+      close:
+        auto_id: ${page.vars.title_bar_prefix}.exitBtn
+        control_type: Button
+      version:
+        auto_id: ${page.vars.side_prefix}.versionTip
+        control_type: Text
+      version_date:
+        auto_id: ${page.vars.side_prefix}.versionDate
+        control_type: Text
+      open_solution:
+        auto_id: ${page.vars.operation_prefix}.openSolution
+        control_type: Button
+        title: 打开方案
+      open_project:
+        auto_id: ${page.vars.operation_prefix}.openProject
+        control_type: Button
+        title: 打开工程
+      create_from_library:
+        auto_id: ${page.vars.operation_prefix}.createFromSolutionLibrary
+        control_type: Button
+        title: 从案例库新建
+      create_empty_solution:
+        auto_id: ${page.vars.operation_prefix}.createEmptySolution
+        control_type: Button
+        title: 新建空白方案
+      whats_new:
+        auto_id: ${page.vars.side_prefix}.whatIsNew
+        control_type: Button
+        title: 有什么新功能？
+      introduction:
+        auto_id: ${page.vars.side_prefix}.knownVisionQuickly
+        control_type: Button
+        title: Mech-Vision简介
+      getting_started:
+        auto_id: ${page.vars.side_prefix}.gettingStart
+        control_type: Button
+        title: 快速入门
+      step_guide:
+        auto_id: ${page.vars.side_prefix}.stepUserGuide
+        control_type: Button
+        title: 步骤参考指南
+      video_tutorials:
+        auto_id: ${page.vars.side_prefix}.pushButton_video
+        control_type: Button
+        title: 视频教程
+      qa_feedback:
+        auto_id: ${page.vars.side_prefix}.pushButton_QA
+        control_type: Button
+        title: 问答反馈
+
+  title_bar:
+    locators:
+      root:
+        title: Mech-Vision
+        auto_id: TitleBar
+        control_type: TitleBar
+      menu_bar:
+        class_name: QMenuBar
+        control_type: MenuBar
+      popup_menu_item:
+        title: "{title}"
+        control_type: MenuItem
+
+  folder_dialog:
+    locators:
+      address_edit:
+        title: 地址
+        control_type: Edit
+      cancel_button:
+        auto_id: "2"
+        control_type: Button
+      folder_label:
+        auto_id: "1090"
+        control_type: Text
+      select_folder_button:
+        auto_id: "1"
+        control_type: Button
+      folder_edit:
+        auto_id: "1152"
+        control_type: Edit
+      file_name_combo:
+        auto_id: "1148"
+        control_type: ComboBox
+      nested_edit:
+        control_type: Edit
+      invalid_folder_confirm:
+        auto_id: CommandButton_1
+        control_type: Button
+
+  message_dialog:
+    locators:
+      confirm_button:
+        title: 确定
+        control_type: Button
+      yes_button:
+        any_of:
+          - title: 是(Y)
+            control_type: Button
+          - title: 是(&Y)
+            control_type: Button
+          - title: 是（Y）
+            control_type: Button
+          - title: 是
+            control_type: Button
+
+  camera_output_signal:
+    vars:
+      frame_prefix: mmind__CameraProjectManagerDialog.frame
+      tab_prefix: ${page.vars.frame_prefix}.tabWidget
+      trigger_prefix: ${page.vars.tab_prefix}.qt_tabwidget_stackedwidget.ImageTriggerTab.ImageTriggerFrame
+      output_prefix: ${page.vars.tab_prefix}.qt_tabwidget_stackedwidget.DOConfigTab.DOConfigFrame
+    locators:
+      close_button:
+        title: 关闭
+        control_type: Button
+      camera_label:
+        auto_id: ${page.vars.frame_prefix}.label
+        control_type: Text
+        title: 选择相机
+      camera_help_icon:
+        auto_id: ${page.vars.frame_prefix}.label_chooseCamera
+        control_type: Image
+      camera_combobox:
+        auto_id: ${page.vars.frame_prefix}.cameraComboBox
+        control_type: ComboBox
+      camera_manager_button:
+        auto_id: ${page.vars.frame_prefix}.cameraManagerButton
+        control_type: Button
+        title: 相机管理
+      tab_bar:
+        auto_id: ${page.vars.tab_prefix}.qt_tabwidget_tabbar
+        control_type: Tab
+        title: 工程触发顺序
+      trigger_order_tab:
+        title: 工程触发顺序
+        control_type: TabItem
+      output_channel_tab:
+        title: 输出通道配置
+        control_type: TabItem
+      output_channel_hint:
+        auto_id: ${page.vars.output_prefix}.label_5
+        control_type: Text
+        title: 此处只显示手动配置的输出通道。如需修改输出通道模式，可单击上方的“相机管理”按钮，在2D相机管理工具中进行修改。
+      trigger_project_label:
+        auto_id: ${page.vars.trigger_prefix}.label_3
+        control_type: Text
+        title: 选择需触发的工程
+      select_project_button:
+        auto_id: ${page.vars.trigger_prefix}.selectProjectButton
+        control_type: Button
+        title: 选择工程
+      trigger_content_panel:
+        auto_id: ${page.vars.trigger_prefix}.ImageTriggerWidget
+        control_type: Group
+      confirm_button:
+        auto_id: ${page.vars.frame_prefix}.pushButton_confirm
+        control_type: Button
+        title: 确认
+      cancel_button:
+        auto_id: ${page.vars.frame_prefix}.pushButton_cancel
+        control_type: Button
+        title: 取消
+
+  camera_manager:
+    vars:
+      dialog_prefix: mmind__Dialog
+      title_bar_prefix: ${page.vars.dialog_prefix}.dialogFrame.titleBarWidget
+      manager_prefix: ${page.vars.dialog_prefix}.dialogFrame.contentWidget.mmind__CameraManagerWidget
+      info_prefix: ${page.vars.manager_prefix}.cameraInfoWidget
+    locators:
+      title_label:
+        auto_id: ${page.vars.title_bar_prefix}.titlelabel
+        control_type: Text
+      close_button:
+        auto_id: ${page.vars.title_bar_prefix}.closeBtn
+        control_type: Button
+      camera_list_label:
+        auto_id: ${page.vars.manager_prefix}.label
+        control_type: Text
+      add_camera_button:
+        auto_id: ${page.vars.manager_prefix}.addButton
+        control_type: Button
+      camera_list_widget:
+        auto_id: ${page.vars.manager_prefix}.cameraListWidget
+        control_type: Group
+      camera_table:
+        class_name: QTableView
+        control_type: Table
+      camera_info_label:
+        auto_id: ${page.vars.manager_prefix}.label_2
+        control_type: Text
+      supported_model_label:
+        auto_id: ${page.vars.manager_prefix}.supportedModelLabel
+        control_type: Text
+      serial_number_label:
+        auto_id: ${page.vars.info_prefix}.snLabel
+        control_type: Text
+      serial_number_value:
+        auto_id: ${page.vars.info_prefix}.snValueLabel
+        control_type: Text
+      ip_address_label:
+        auto_id: ${page.vars.info_prefix}.ipLabel
+        control_type: Text
+      ip_address_value:
+        auto_id: ${page.vars.info_prefix}.ipValueLabel
+        control_type: Text
+      camera_model_label:
+        auto_id: ${page.vars.info_prefix}.modelLabel
+        control_type: Text
+      camera_model_value:
+        auto_id: ${page.vars.info_prefix}.modelValueLabel
+        control_type: Text
+      firmware_version_label:
+        auto_id: ${page.vars.info_prefix}.versionLabel
+        control_type: Text
+      firmware_version_value:
+        auto_id: ${page.vars.info_prefix}.versionValueLabel
+        control_type: Text
+      image_preview_label:
+        auto_id: ${page.vars.manager_prefix}.label_3
+        control_type: Text
+      image_preview_widget:
+        auto_id: ${page.vars.manager_prefix}.imageWidget
+        control_type: Group
+      message_label:
+        auto_id: ${page.vars.manager_prefix}.label_4
+        control_type: Text
+      message_edit:
+        auto_id: ${page.vars.manager_prefix}.plainTextEdit
+        control_type: Edit
+      camera_params_label:
+        auto_id: ${page.vars.manager_prefix}.label_7
+        control_type: Text
+      parameters_combo_box:
+        auto_id: ${page.vars.manager_prefix}.parametersComboBox
+        control_type: ComboBox
+      property_widget:
+        auto_id: ${page.vars.manager_prefix}.propertyWidget
+        control_type: Group
+      acquisition_button:
+        auto_id: ${page.vars.manager_prefix}.acquisitionButton
+        control_type: Button
+      camera_info_panel:
+        auto_id: ${page.vars.info_prefix}
+        control_type: Group
+
+  add_camera:
+    vars:
+      frame_prefix: mmind__Dialog.dialogFrame
+      widget_prefix: ${page.vars.frame_prefix}.contentWidget.mmind__CameraConnectionWidget
+      connect_group_prefix: ${page.vars.widget_prefix}.connectMethodGroup
+      radio_group_prefix: ${page.vars.connect_group_prefix}.connectRadioGroup
+      list_prefix: ${page.vars.widget_prefix}.stackedWidget.cameraListWidget
+      search_header_prefix: ${page.vars.list_prefix}.headerGroup
+      message_group_prefix: ${page.vars.widget_prefix}.msgBoxGroup
+    locators:
+      camera_tree:
+        class_name: mmind::CameraListView
+        control_type: Tree
+      close_button:
+        auto_id: ${page.vars.frame_prefix}.titleBarWidget.closeBtn
+        control_type: Button
+      connect_method_label:
+        auto_id: ${page.vars.connect_group_prefix}.label
+        control_type: Text
+        title: 相机搜索方式
+      auto_search_radio:
+        auto_id: ${page.vars.radio_group_prefix}.connectByDiscoveredList
+        control_type: RadioButton
+        title: 自动搜索
+      ip_search_radio:
+        auto_id: ${page.vars.radio_group_prefix}.connectByManuallyIp
+        control_type: RadioButton
+        title: 通过IP地址搜索
+      search_result_label:
+        auto_id: ${page.vars.search_header_prefix}.detectedCamLabel
+        control_type: Text
+        title: 搜索结果
+      refresh_button:
+        auto_id: ${page.vars.search_header_prefix}.refreshBtn
+        control_type: Button
+        title: "..."
+      camera_list_tree:
+        auto_id: ${page.vars.list_prefix}.CameraListTree
+        control_type: Tree
+      message_label:
+        auto_id: ${page.vars.message_group_prefix}.label_2
+        control_type: Text
+        title: 提示
+      message_text:
+        auto_id: ${page.vars.message_group_prefix}.msgBox
+        control_type: Text
+      message_box:
+        auto_id: ${page.vars.message_group_prefix}.msgBox
+      confirm_button:
+        title: 确定
+        control_type: Button
+      cancel_button:
+        title: 取消
+        control_type: Button
+      camera_tree_item:
+        title: "{serial_number}"
+        control_type: TreeItem
+      incomplete_setup_dialog:
+        title: Mech-Vision
+        class_name: mmind::StyledMessageBox
+        control_type: Window
+
+  camera_message:
+    locators:
+      yes_button:
+        title: 是(Y)
+        control_type: Button
+      no_button:
+        title: 否(N)
+        control_type: Button
+      yes_button_qpush:
+        title: 是(Y)
+        class_name: QPushButton
+        control_type: Button
+      no_button_qpush:
+        title: 否(N)
+        class_name: QPushButton
+        control_type: Button
+
+  camera_row_menu:
+    locators:
+      menu_item:
+        title: "{title}"
+        control_type: MenuItem
+
+  global_variables:
+    locators:
+      title_label:
+        title: 全局变量管理器
+        class_name: QLabel
+        control_type: Text
+      reset_number_button:
+        title: 重置变量编号
+        control_type: Button
+      add_variable_button:
+        title: 添加变量
+        control_type: Button
+      table:
+        class_name: mmind::GlobalVariablesView
+        control_type: Table
+      dropdown_list:
+        control_type: List
+      dropdown_item:
+        title: "{title}"
+        control_type: ListItem
+
+  accuracy_error_analysis:
+    locators:
+      title_bar:
+        auto_id: mmind__Dialog.dialogFrame.titleBarWidget
+        control_type: Group
+      title_label:
+        title: 误差分析
+        control_type: Text
+      close_button:
+        auto_id: mmind__Dialog.dialogFrame.titleBarWidget.closeBtn
+        control_type: Button
+      navigation_item:
+        title: "{title}"
+        control_type: Text
+      wizard:
+        class_name: mmind::ErrorAnalysisWizard
+        control_type: Window
+      evaluate_button:
+        title_re: "(重新)?评估影响因素"
+        control_type: Button
+
+  deep_learning_model_package:
+    vars:
+      dialog_prefix: mmind__DLModelPackManagementDialog
+      background_prefix: ${page.vars.dialog_prefix}.frame_background
+    locators:
+      title_label:
+        auto_id: ${page.vars.dialog_prefix}.titleBar.frame_titleBackground.title
+        control_type: Text
+      close_button:
+        auto_id: ${page.vars.dialog_prefix}.titleBar.frame_titleBackground.btn_close
+        control_type: Button
+      download_tip:
+        auto_id: ${page.vars.background_prefix}.downloadTipWidget.tipMessage
+        control_type: Text
+      open_cache_folder:
+        auto_id: ${page.vars.background_prefix}.btn_openCachedModelFolder
+        control_type: Button
+      import_model:
+        auto_id: ${page.vars.background_prefix}.btn_importModel
+        control_type: Button
+      model_table:
+        auto_id: ${page.vars.background_prefix}.tablewidget.tableView_modelPackInfo
+        control_type: Table
+
+  model_package_file_dialog:
+    locators:
+      file_name_edit:
+        auto_id: "1148"
+        control_type: Edit
+      cancel_button:
+        auto_id: "2"
+        control_type: Button
+
+  model_package_message:
+    locators:
+      button:
+        title: "{title}"
+        control_type: Button
+
+  python_package_manager:
+    vars:
+      editor_prefix: mmind__Dialog.dialogFrame.contentWidget.mmind__PyPackageEditor
+      main_prefix: ${page.vars.editor_prefix}.mainWidget
+      top_prefix: ${page.vars.main_prefix}.topWidget
+      left_prefix: ${page.vars.main_prefix}.leftWidget
+      right_prefix: ${page.vars.main_prefix}.rightWidget
+      tool_prefix: ${page.vars.right_prefix}.toolWidget
+    locators:
+      close_button:
+        auto_id: mmind__Dialog.dialogFrame.titleBarWidget.closeBtn
+        control_type: Button
+      interpreter_label:
+        auto_id: ${page.vars.top_prefix}.interpreterLabel
+        control_type: Text
+      interpreter_combo:
+        auto_id: ${page.vars.top_prefix}.interpreterComboBox
+        control_type: ComboBox
+      copy_path_button:
+        auto_id: ${page.vars.top_prefix}.copyPathPushButton
+        control_type: Button
+      installed_label:
+        auto_id: ${page.vars.left_prefix}.installedPackageLabel
+        control_type: Text
+      installed_table:
+        auto_id: ${page.vars.left_prefix}.installedPackageTable
+        control_type: Table
+      import_button:
+        auto_id: ${page.vars.left_prefix}.importPushButton
+        control_type: Button
+      export_button:
+        auto_id: ${page.vars.left_prefix}.exportPushButton
+        control_type: Button
+      available_label:
+        auto_id: ${page.vars.right_prefix}.findPackageLabel
+        control_type: Text
+      package_name_edit:
+        auto_id: ${page.vars.right_prefix}.packageNameLineEdit
+        control_type: Edit
+      search_button:
+        auto_id: ${page.vars.right_prefix}.searchPushButton
+        control_type: Button
+      no_content_label:
+        auto_id: ${page.vars.right_prefix}.stackedWidget.page1.noContentLabel
+        control_type: Text
+      specify_source_checkbox:
+        auto_id: ${page.vars.tool_prefix}.specifySourceCheckBox
+        control_type: CheckBox
+      source_combo:
+        auto_id: ${page.vars.tool_prefix}.sourceCombox
+        control_type: ComboBox
+      install_button:
+        auto_id: ${page.vars.tool_prefix}.installButton
+        control_type: Button
+
+  light_source_manager:
+    vars:
+      widget_prefix: mmind__Dialog.dialogFrame.contentWidget.mmind__LightSourceManagerWidget
+      title_bar_prefix: mmind__Dialog.dialogFrame.titleBarWidget
+    locators:
+      add_device_button:
+        auto_id: ${page.vars.widget_prefix}.addButton
+        control_type: Button
+        title: 添加设备
+      device_list:
+        auto_id: ${page.vars.widget_prefix}.lightSourceListWidget
+        control_type: Group
+      property_panel:
+        auto_id: ${page.vars.widget_prefix}.propertyWidget
+        control_type: Group
+      title_bar:
+        auto_id: ${page.vars.title_bar_prefix}
+        control_type: Group
+      close_button:
+        auto_id: ${page.vars.title_bar_prefix}.closeBtn
+        control_type: Button
+
+  add_light_source:
+    vars:
+      frame_prefix: mmind__Dialog.dialogFrame
+      widget_prefix: ${page.vars.frame_prefix}.contentWidget.mmind__AddLightSourceWidget
+    locators:
+      close_button:
+        auto_id: ${page.vars.frame_prefix}.titleBarWidget.closeBtn
+        control_type: Button
+      brand_label:
+        auto_id: ${page.vars.widget_prefix}.typesLabel
+        control_type: Text
+      brand_combo:
+        auto_id: ${page.vars.widget_prefix}.types
+        control_type: ComboBox
+      name_label:
+        auto_id: ${page.vars.widget_prefix}.nameLabel
+        control_type: Text
+      name_edit:
+        auto_id: ${page.vars.widget_prefix}.name
+        control_type: Edit
+      name_tip:
+        auto_id: ${page.vars.widget_prefix}.nameTip
+        class_name: QLabel
+        control_type: Text
+      confirm_button:
+        title: 确认
+        control_type: Button
+      cancel_button:
+        title: 取消
+        control_type: Button
+
+  rename_light_source:
+    locators:
+      confirm_button:
+        title: 确认
+        class_name: mmind::PushButton
+        control_type: Button
+      cancel_button:
+        title: 取消
+        class_name: mmind::PushButton
+        control_type: Button
+      close_button:
+        auto_id: mmind__Dialog.dialogFrame.titleBarWidget.closeBtn
+        class_name: QPushButton
+        control_type: Button
+      name_clear_button:
+        class_name: QLineEditIconButton
+        control_type: Button
+
+  light_source_menu:
+    locators:
+      rename_item:
+        title: 重命名
+        class_name: QAction
+        control_type: MenuItem
+      delete_item:
+        title: 删除
+        class_name: QAction
+        control_type: MenuItem
+
+  delete_light_source:
+    locators:
+      confirm_button:
+        title: 是(Y)
+        class_name: QPushButton
+        control_type: Button
+      cancel_button:
+        title: 否(N)
+        class_name: QPushButton
+        control_type: Button
+      close_button:
+        class_name: QPushButton
+        control_type: Button
+
+  max_device_limit:
+    locators:
+      confirm_button:
+        class_name: QPushButton
+        control_type: Button
+
+  brand_dropdown:
+    locators:
+      list_item:
+        control_type: ListItem
+      item:
+        title: "{title}"
+        control_type: ListItem
+
+  main_window:
+    locators:
+      canvas:
+        class_name: mmind::ScaleGraphicsView
+        control_type: Group
+      menu_item:
+        title: "{title}"
+        control_type: MenuItem
+      toolbar:
+        title: Toolbar
+        control_type: ToolBar
+      toolbar_button:
+        title: "{title}"
+        control_type: Button
+      create_from_library:
+        title: 从案例库新建
+        class_name: QToolButton
+        control_type: Button
+      create_empty_solution:
+        title: 新建方案
+        control_type: Button
+      step_param_dock:
+        title: 步骤参数
+        control_type: Window
+
+  project_menu:
+    locators:
+      menu_item:
+        title: "{title}"
+        control_type: MenuItem
+
+  delete_project_dialog:
+    locators:
+      delete_button:
+        title: 删除
+        control_type: Button
+      cancel_button:
+        title: 取消
+        control_type: Button
+
+  project_list:
+    locators:
+      dock:
+        title: 工程列表
+        class_name: mmind::tailor_impl::TDockWidget
+        control_type: Window
+      tree:
+        control_type: Tree
+      title_bar:
+        class_name: mmind::TitleBarWithGroupBtn
+        control_type: Group
+      title_label:
+        title: 工程列表
+        control_type: Text
+      tree_item:
+        title: "{title}"
+        control_type: TreeItem
+
+  unsaved_solution_dialog:
+    locators:
+      button:
+        title: "{title}"
+        control_type: Button
+
+  save_solution_as:
+    locators:
+      select_folder_button:
+        title: 选择文件夹
+        class_name: Button
+
+  step_context_menu:
+    locators:
+      menu_item:
+        title: "{title}"
+        control_type: MenuItem
+
+  project_editor:
+    locators:
+      dock:
+        title: 工程编辑区
+        class_name: mmind::tailor_impl::TDockWidget
+        control_type: Window
+      canvas:
+        class_name: mmind::ScaleGraphicsView
+        control_type: Group
+      run_button:
+        title: 运行
+        control_type: Button
+      continuous_run_button:
+        title: 连续运行
+        control_type: Button
+      debug_output_checkbox:
+        title: 调试输出
+        control_type: CheckBox
+
+  step_library:
+    locators:
+      dock:
+        title: 步骤库
+        class_name: mmind::tailor_impl::TDockWidget
+      search_box:
+        control_type: Edit
+      filter_checkbox:
+        title: "{title}"
+        control_type: CheckBox
+      tree_item:
+        title: "{title}"
+        control_type: TreeItem
+
+  delete_model_dialog:
+    locators:
+      confirm_button:
+        any_of:
+          - title: 确定
+            control_type: Button
+          - title: 是
+            control_type: Button
+          - title: 是(Y)
+            control_type: Button
+          - title: 删除
+            control_type: Button
+      cancel_button:
+        any_of:
+          - title: 取消
+            control_type: Button
+          - title: 否
+            control_type: Button
+          - title: 否(N)
+            control_type: Button
+
+  ai_model_dialog:
+    locators:
+      name_edit:
+        control_type: Edit
+      confirm_button:
+        title: 确定
+        control_type: Button
+      cancel_button:
+        title: 取消
+        control_type: Button
+
+  ai_target_region:
+    locators:
+      rectangle_tool:
+        title: 矩形
+        control_type: CheckBox
+      circle_tool:
+        title: 圆形
+        control_type: CheckBox
+      mask_region_tool:
+        title: 设置屏蔽区域
+        control_type: CheckBox
+      save_button:
+        title: 保存并使用
+        control_type: Button
+      cancel_button:
+        title: 取消
+        control_type: Button
+
+  ai_classification:
+    locators:
+      new_model_button:
+        title: 新建
+        control_type: Button
+      model_list:
+        control_type: List
+        found_index: 0
+      edit_target_region:
+        title: 编辑
+        control_type: Button
+      target_region_label:
+        title: 设置目标区域
+        control_type: Text
+      single_capture_button:
+        title: 单次采集
+        control_type: Button
+      continuous_capture_checkbox:
+        title: 连续采集
+        control_type: CheckBox
+      advanced_settings_checkbox:
+        class_name: QCheckBox
+        control_type: CheckBox
+      heatmap_checkbox:
+        class_name: mmind::SwitchButton
+        control_type: CheckBox
+      judgment_combo:
+        control_type: ComboBox
+      confidence_spinner:
+        control_type: Spinner
+      category_panel:
+        class_name: mmind::CategoryWidget
+      label_image_button:
+        title: 标注图像
+        control_type: Button
+      model_menu_item:
+        title: "{title}"
+        control_type: MenuItem
+
+  pose_input:
+    locators:
+      line_edit:
+        class_name: mmind::LineEdit
+      confirm_button:
+        title: 确定
+        class_name: mmind::PushButton
+        control_type: Button
+      cancel_button:
+        title: 取消
+        control_type: Button
+      nested_message:
+        class_name: mmind::StyledMessageBox
+      nested_confirm_button:
+        title: 确定
+        control_type: Button
+
+  accuracy_panels:
+    locators:
+      scroll_area:
+        class_name: QScrollArea
+        control_type: Group
+      card_button:
+        class_name: mmind::CustomizedButton
+        control_type: Group
+      page_title:
+        title: "{title}"
+        control_type: Text
+      text_by_title:
+        title: "{title}"
+        control_type: Text
+      text_by_title_re:
+        title_re: "{title_re}"
+        control_type: Text
+      checkbox:
+        title: "{title}"
+        control_type: CheckBox
+      detailed_document:
+        title: 详细文档
+        control_type: Text
+      previous_button:
+        title: 上一步
+        control_type: Button
+      next_button:
+        title: 下一步
+        control_type: Button
+      open_button:
+        title: 打开
+        control_type: Button
+      start_making_button:
+        title: 开始制作
+        control_type: Button
+      back_button:
+        title: 返回
+        control_type: Button
+      deploy_wizard:
+        title: 部署向导
+        control_type: Text
+      drift_compensation:
+        title: 系统漂移自动补偿
+        control_type: Text
+      robot_model:
+        title: 机器人型号
+        control_type: Text
+      deploy_method:
+        title: 部署方法和机器人控制方式
+        control_type: Text
+      pose_data:
+        title: 位姿数据
+        control_type: Text
+      data_table:
+        control_type: Table
+      evaluation_result:
+        title: 评估结果：
+        control_type: Text
+      evaluate_error_button:
+        title: 评估误差
+        control_type: Button
+      operation_method:
+        title: 操作方法
+        control_type: Text
+      build_project:
+        title: 搭建工程获取标定板位姿
+        control_type: Text
+      scene_prompt:
+        title: 请根据现场实际情况进行如下选择：
+        control_type: Text
+      point_cloud_quality:
+        title_re: "点云质量是否正常[?？]"
+        control_type: Text
+      evaluate_factors:
+        title_re: "(重新)?评估影响因素"
+        control_type: Button
+      suggested_check:
+        title: 建议检查
+        control_type: Text
+      intro_banner:
+        class_name: mmind::FoldableLabel
+        control_type: Group
+      intro_banner_label:
+        class_name: mmind::ElidedTextLabel
+        control_type: Text
+      point_rotation_method:
+        title: 使用围绕尖点旋转法进行检测
+        control_type: Text
+      eih_photo_position:
+        title: EIH拍照点位置检测
+        control_type: Text
+      fixed_grasp_point:
+        title: 固定抓取点检测
+        control_type: Text
+      repeatability_method:
+        title: 机器人携带相机从不同位置拍摄标定板
+        control_type: Text
+      illustration:
+        class_name: mmind::TextImageWidget
+        control_type: Group
+      illustration_image:
+        control_type: Image

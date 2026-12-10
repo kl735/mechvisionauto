@@ -1,0 +1,426 @@
+# coding: utf-8
+"""EIH/ETH 外参分析面板实现。"""
+
+from __future__ import annotations
+
+import re
+
+from .base_panels import _AnalysisSubPanel
+
+
+class _ExtrinsicDetailPanel(_AnalysisSubPanel):
+    """EIH/ETH 外参误差分析向导页面公共封装。"""
+
+    PAGE_TITLE = ""
+
+    def root(self):
+        """等待页面标志类出现，并返回外参右侧页面。"""
+        self.page.wait_for_visible_class(self.ROOT_CLASS)
+        return self.page.current_content_page()
+
+    def is_open(self) -> bool:
+        """判断当前是否位于该外参向导页面。"""
+        try:
+            self.page.wait_for_visible_class(self.ROOT_CLASS)
+            return True
+        except TimeoutError:
+            return False
+
+    def text_contents(self) -> list[str]:
+        """返回当前页面内全部非空可见文本。"""
+        return [
+            control.window_text().strip()
+            for control in self.root().descendants(control_type="Text")
+            if control.is_visible() and control.window_text().strip()
+        ]
+
+    def title_label(self):
+        """定位 EIH 或 ETH 外参误差分析/评估标题。"""
+        if self.PAGE_TITLE.endswith("分析"):
+            return self._configured_visible(
+                "text_by_title_re",
+                title_re=re.escape(self.PAGE_TITLE[:-2]) + r"(分析|评估)",
+            )
+        return self._configured_visible("page_title", title=self.PAGE_TITLE)
+
+    def detailed_document_label(self):
+        """定位“详细文档”文本。"""
+        return self._configured_visible("detailed_document")
+
+    def previous_button(self):
+        """定位“上一步”按钮。"""
+        return self._configured_visible("previous_button")
+
+    def next_button(self):
+        """定位“下一步”按钮。"""
+        return self._configured_visible("next_button")
+
+    def has_next_button(self) -> bool:
+        """判断当前页面是否包含“下一步”按钮。"""
+        return any(
+            control.is_visible()
+            and control.window_text().strip() == "下一步"
+            for control in self.root().descendants(control_type="Button")
+        )
+
+    def description_texts(self) -> list[str]:
+        """返回页面标题与“详细文档”之外的内容文本。"""
+        excluded = {
+            self.PAGE_TITLE,
+            self.PAGE_TITLE.replace("分析", "评估"),
+            "详细文档",
+        }
+        return [
+            text
+            for text in self.text_contents()
+            if text not in excluded
+        ]
+
+    def card_step_texts(self, title: str) -> list[str]:
+        """返回指定步骤卡片中的标题与说明。"""
+        card = self.card_button(title)
+        return [
+            control.window_text().strip()
+            for control in card.descendants(control_type="Text")
+            if control.is_visible() and control.window_text().strip()
+        ]
+
+    def card_step_description(self, title: str) -> str:
+        """返回指定步骤卡片中的说明文字。"""
+        texts = self.card_step_texts(title)
+        if len(texts) < 2:
+            raise RuntimeError(f"{title!r} 卡片中未找到说明文字")
+        return texts[1]
+
+    def card_step_descriptions(self) -> dict[str, str]:
+        """返回当前页面全部步骤卡片及说明。"""
+        return {
+            title: self.card_step_description(title)
+            for title in self.card_titles()
+        }
+
+    def page_elements(self) -> dict:
+        """汇总当前页面的文本和导航按钮。"""
+        elements = {
+            "title": self.title_label(),
+            "detailed_document": self.detailed_document_label(),
+            "texts": self.text_contents(),
+            "descriptions": self.description_texts(),
+            "previous_button": self.previous_button(),
+        }
+        if self.has_next_button():
+            elements["next_button"] = self.next_button()
+        return elements
+
+
+class EihProjectPanel(_ExtrinsicDetailPanel):
+    """封装 EIH 外参分析的工程搭建页面。"""
+
+    ROOT_CLASS = "mmind::EihProjectPage"
+    PAGE_TITLE = "EIH外参误差分析"
+
+    def project_setup_label(self):
+        """定位“搭建工程获取标定板位姿”标题。"""
+        return self._configured_visible("build_project")
+
+    def step_indexes(self) -> list[str]:
+        """返回工程搭建页可见的步骤序号，期望为 01–05。"""
+        contents = self.text_contents()
+        return [
+            index
+            for index in ("01", "02", "03", "04", "05")
+            if index in contents
+        ]
+
+    def step_descriptions(self) -> dict[str, str]:
+        """返回 EIH 工程搭建步骤及说明。"""
+        return self.card_step_descriptions()
+
+    def click_previous(self) -> "ExtrinsicParametersPanel":
+        """返回外参分析入口页面。"""
+        self.page.focus()
+        self.previous_button().click_input()
+        panel = ExtrinsicParametersPanel(self.page)
+        panel.root()
+        return panel
+
+    def click_next(self) -> "EihOperationPanel":
+        """进入 EIH 标定板位姿采集页面。"""
+        self.page.focus()
+        self.next_button().click_input()
+        panel = EihOperationPanel(self.page)
+        panel.root()
+        return panel
+
+
+class EihOperationPanel(_ExtrinsicDetailPanel):
+    """封装 EIH 外参分析的位姿采集操作页面。"""
+
+    ROOT_CLASS = "mmind::EihOperationPage"
+    PAGE_TITLE = "EIH外参误差分析"
+
+    def instruction(self) -> str:
+        """返回 EIH 位姿采集操作说明。"""
+        descriptions = self.description_texts()
+        if not descriptions:
+            raise RuntimeError("EIH操作页面未找到说明文字")
+        for text in descriptions:
+            if "工作区域内不同位置" in text.replace(" ", ""):
+                return text
+        return descriptions[-1]
+
+    def click_previous(self) -> EihProjectPanel:
+        """返回 EIH 工程搭建页面。"""
+        self.page.focus()
+        self.previous_button().click_input()
+        panel = EihProjectPanel(self.page)
+        panel.root()
+        return panel
+
+    def click_next(self) -> "EihEvaluationPanel":
+        """进入 EIH 外参误差评估页面。"""
+        self.page.focus()
+        self.next_button().click_input()
+        panel = EihEvaluationPanel(self.page)
+        panel.root()
+        return panel
+
+
+class EihEvaluationPanel(_ExtrinsicDetailPanel):
+    """封装 EIH 外参误差的位姿数据评估页面。"""
+
+    ROOT_CLASS = "mmind::EihEvaluationPage"
+    PAGE_TITLE = "EIH外参误差分析"
+
+    def pose_data_label(self):
+        """定位“位姿数据”文本。"""
+        return self._configured_visible("pose_data")
+
+    def pose_table(self):
+        """定位 EIH 标定板位姿数据表格。"""
+        return self._configured_visible("data_table")
+
+    def result_label(self):
+        """定位“评估结果：”文本。"""
+        return self._configured_visible("evaluation_result")
+
+    def evaluate_error_button(self):
+        """定位“评估误差”按钮。"""
+        return self._configured_visible("evaluate_error_button")
+
+    def table_header_names(self) -> list[str]:
+        """返回 EIH 位姿表格列标题。"""
+        return [
+            control.window_text().strip()
+            for control in self.root().descendants(control_type="Header")
+            if control.is_visible() and control.window_text().strip()
+        ]
+
+    def page_elements(self) -> dict:
+        """汇总误差计算页的标题、表格和评估控件。"""
+        elements = super().page_elements()
+        elements.update(
+            {
+                "pose_data": self.pose_data_label(),
+                "pose_table": self.pose_table(),
+                "result_label": self.result_label(),
+                "evaluate_error_button": self.evaluate_error_button(),
+                "table_headers": self.table_header_names(),
+            }
+        )
+        return elements
+
+    def click_previous(self) -> EihOperationPanel:
+        """返回 EIH 位姿采集操作页面。"""
+        self.page.focus()
+        self.previous_button().click_input()
+        panel = EihOperationPanel(self.page)
+        panel.root()
+        return panel
+
+
+class EthProjectPanel(_ExtrinsicDetailPanel):
+    """封装 ETH 外参分析的工程搭建页面。"""
+
+    ROOT_CLASS = "mmind::EthProjectPage"
+    PAGE_TITLE = "ETH外参误差分析"
+
+    def step_descriptions(self) -> dict[str, str]:
+        """返回 ETH 工程搭建步骤及说明。"""
+        return self.card_step_descriptions()
+
+    def click_previous(self) -> "ExtrinsicParametersPanel":
+        """返回外参分析入口页面。"""
+        self.page.focus()
+        self.previous_button().click_input()
+        panel = ExtrinsicParametersPanel(self.page)
+        panel.root()
+        return panel
+
+    def click_next(self) -> "EthPointCloudPanel":
+        """进入 ETH 场景点云获取页面。"""
+        self.page.focus()
+        self.next_button().click_input()
+        panel = EthPointCloudPanel(self.page)
+        panel.root()
+        return panel
+
+
+class _EthOperationPanel(_ExtrinsicDetailPanel):
+    """ETH 外参分析操作步骤页面公共封装。"""
+
+    def operation_title(self) -> str:
+        """返回当前操作页面的操作主题。"""
+        descriptions = self.description_texts()
+        if not descriptions:
+            raise RuntimeError("ETH操作页面未找到操作主题")
+        return descriptions[0]
+
+    def operation_method_label(self):
+        """定位“操作方法”文本。"""
+        return self._configured_visible("operation_method")
+
+    def operation_steps(self) -> str:
+        """返回当前页面的完整操作步骤。"""
+        descriptions = [
+            text
+            for text in self.description_texts()
+            if text not in {self.operation_title(), "操作方法"}
+        ]
+        if not descriptions:
+            raise RuntimeError("ETH操作页面未找到操作步骤")
+        return descriptions[0]
+
+
+class EthPointCloudPanel(_EthOperationPanel):
+    """封装 ETH 获取标定板场景点云页面。"""
+
+    ROOT_CLASS = "mmind::PointCloudPage"
+    PAGE_TITLE = "ETH外参误差分析"
+
+    def click_previous(self) -> EthProjectPanel:
+        """返回 ETH 工程搭建页面。"""
+        self.page.focus()
+        self.previous_button().click_input()
+        panel = EthProjectPanel(self.page)
+        panel.root()
+        return panel
+
+    def click_next(self) -> "EthVirtualTcpPanel":
+        """进入创建标定板虚拟 TCP 页面。"""
+        self.page.focus()
+        self.next_button().click_input()
+        panel = EthVirtualTcpPanel(self.page)
+        panel.root()
+        return panel
+
+
+class EthVirtualTcpPanel(_EthOperationPanel):
+    """封装 ETH 创建标定板虚拟 TCP 页面。"""
+
+    ROOT_CLASS = "mmind::VirtualTcpPage"
+    PAGE_TITLE = "ETH外参误差分析"
+
+    def click_previous(self) -> EthPointCloudPanel:
+        """返回 ETH 场景点云获取页面。"""
+        self.page.focus()
+        self.previous_button().click_input()
+        panel = EthPointCloudPanel(self.page)
+        panel.root()
+        return panel
+
+    def click_next(self) -> "EthOtherAreaPanel":
+        """进入工作区域内其他位置外参评估页面。"""
+        self.page.focus()
+        self.next_button().click_input()
+        panel = EthOtherAreaPanel(self.page)
+        panel.root()
+        return panel
+
+
+class EthOtherAreaPanel(_EthOperationPanel):
+    """封装 ETH 工作区域其他位置外参评估页面。"""
+
+    ROOT_CLASS = "mmind::OtherAreaPage"
+    PAGE_TITLE = "ETH外参误差分析"
+
+    def click_previous(self) -> EthVirtualTcpPanel:
+        """返回创建标定板虚拟 TCP 页面。"""
+        self.page.focus()
+        self.previous_button().click_input()
+        panel = EthVirtualTcpPanel(self.page)
+        panel.root()
+        return panel
+
+    def click_next(self) -> "EthRecommendationsPanel":
+        """进入 ETH 外参误差处理建议页面。"""
+        self.page.focus()
+        self.next_button().click_input()
+        panel = EthRecommendationsPanel(self.page)
+        panel.root()
+        return panel
+
+
+class EthRecommendationsPanel(_ExtrinsicDetailPanel):
+    """封装 ETH 外参误差分析最终建议页面。"""
+
+    ROOT_CLASS = "mmind::EthRecommendationsPage"
+    PAGE_TITLE = "ETH外参误差分析"
+
+    def recommendation_texts(self) -> list[str]:
+        """返回 ETH 外参误差处理建议。"""
+        return self.description_texts()
+
+    def click_previous(self) -> EthOtherAreaPanel:
+        """返回工作区域内其他位置外参评估页面。"""
+        self.page.focus()
+        self.previous_button().click_input()
+        panel = EthOtherAreaPanel(self.page)
+        panel.root()
+        return panel
+
+
+class ExtrinsicParametersPanel(_AnalysisSubPanel):
+    """封装“外参”右侧入口页面。"""
+
+    ROOT_CLASS = "mmind::ExtriPage"
+
+    def _card_button_named(self, *titles: str):
+        """按候选标题定位入口卡片，兼容“分析/评估”两种文案。"""
+        last_error: RuntimeError | None = None
+        for title in titles:
+            try:
+                return self.card_button(title)
+            except RuntimeError as exc:
+                last_error = exc
+        raise last_error or RuntimeError(f"未找到卡片：{titles!r}")
+
+    def eih_extrinsic_analysis_button(self):
+        """定位“EIH外参误差评估/分析”卡片按钮。"""
+        return self._card_button_named(
+            "EIH外参误差评估",
+            "EIH外参误差分析",
+        )
+
+    def eth_extrinsic_analysis_button(self):
+        """定位“ETH外参误差评估/分析”卡片按钮。"""
+        return self._card_button_named(
+            "ETH外参误差评估",
+            "ETH外参误差分析",
+        )
+
+    def click_eih_extrinsic_analysis(self) -> EihProjectPanel:
+        """点击“EIH外参误差分析”并返回工程搭建页面。"""
+        self.page.focus()
+        self.eih_extrinsic_analysis_button().click_input()
+        panel = EihProjectPanel(self.page)
+        panel.root()
+        return panel
+
+    def click_eth_extrinsic_analysis(self) -> EthProjectPanel:
+        """点击“ETH外参误差分析”并返回工程搭建页面。"""
+        self.page.focus()
+        self.eth_extrinsic_analysis_button().click_input()
+        panel = EthProjectPanel(self.page)
+        panel.root()
+        return panel

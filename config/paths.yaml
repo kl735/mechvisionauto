@@ -1,0 +1,23 @@
+schema_version: 1
+
+# 机器相关的固定路径。相对路径按仓库根目录解析。
+# 下列环境变量非空时覆盖对应项：
+# MECH_VISION_EXE、SOLUTION_LIBRARY_DIR、
+# CAMERA_SOLUTION_DIR、CAMERA_SOLUTION_BACKUP_DIR、DL_SOLUTION_DIR。
+
+paths:
+  mech_vision_exe: "D:/project/Mech-Vision & Mech-Viz-2.2.2-dev-10-27/Mech-Vision/mmind_vision.exe"
+  solution_library_dir: "C:/Users/Public/Documents/Mech-Mind/Mech-Vision-2.2.2/resource/solution_library"
+  text_font: "C:/Windows/Fonts/msyh.ttc"
+  dl_model_cache: "C:/TEMP/dl_model_lib"
+  welcome:
+    test_vis_file: "C:/Users/mech-mind/AppData/Local/Temp/pytest-of-mech-mind/pytest-80/ai_classification_solution0/solution/工程1/工程1.vis"
+    test_solution_dir: "C:/Users/mech-mind/AppData/Local/Temp/pytest-of-mech-mind/pytest-80/ai_classification_solution0/solution"
+    test_solution_path: "C:/Users/mech-mind/Desktop/MechvisionAuto"
+    not_solution_dir: "E:/工具"
+    open_project_folder: "C:/Users/mech-mind/2D工件识别（防错检查）/2D Target Object Recognition (Error-Proofing Check)"
+  camera:
+    solution_dir: "D:/相机管理自动化"
+    solution_backup_dir: "D:/相机管理自动化_备份_20261126_112218"
+  deep_learning:
+    solution_dir: "D:/深度学习模型管理工具自动化"

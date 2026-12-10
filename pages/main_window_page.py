@@ -13,6 +13,7 @@ from pages.project_editor_page import ProjectEditorPage
 from pages.project_list_page import ProjectListPage
 from pages.step_library_page import StepLibraryPage
 from pages.title_bar import TitleBar
+from core.locator_config import LocatorConfig
 
 SW_RESTORE = 9
 SW_MAXIMIZE = 3
@@ -28,10 +29,19 @@ class MainWindowPage:
         # 缓存原生句柄：UIA 连接被服务端断开后（保存/重新加载方案后偶发），
         # 包装对象不可再解析，但句柄仍可用，可据此重新连接
         self._handle: int = main_window.handle
+        self._locators = LocatorConfig()
         self.step_library = StepLibraryPage(main_window, timeout)
         self.project_list = ProjectListPage(main_window, timeout)
         self.project_editor = ProjectEditorPage(main_window, timeout)
         self.title_bar = TitleBar(main_window, timeout)
+
+    def _locator(self, locator_id: str, root=None, **values):
+        return self._locators.resolve(
+            self.main_window if root is None else root,
+            "main_window",
+            locator_id,
+            **values,
+        )
 
     @classmethod
     def attach(cls, handle: int, timeout: float = 60) -> "MainWindowPage":
@@ -95,37 +105,14 @@ class MainWindowPage:
 
     def reattach_by_process(self, timeout: float = 30) -> None:
         """按进程重新查找主窗口并重新连接。"""
-        from utils.mech_vision_app import wait_for_main_window
+        from core.mech_vision_app import wait_for_main_window
 
         self.reattach(wait_for_main_window(timeout=timeout))
 
-    def move_to_primary_display(self, width: int = 2040, height: int = 1300) -> None:
-        """把主窗口还原并移到主显示器左上角。
-
-        主窗口偶尔会被放到副显示器，此时 pywinauto 的鼠标点击不会生效；
-        步骤参数面板位于主窗口最右侧，宽度也需限制在主显示器内。
-        """
-        handle = self.handle
-        if ctypes.windll.user32.IsZoomed(handle):
-            win32gui.ShowWindow(handle, SW_RESTORE)
-        win32gui.SetWindowPos(
-            handle,
-            0,
-            0,
-            0,
-            width,
-            height,
-            SWP_NOZORDER,
-        )
-        win32gui.ShowWindow(handle, SW_MAXIMIZE)
-        time.sleep(0.5)
 
     def canvas(self):
         """定位工程编辑区的画布（Step 以图形项绘制，不在 UIA 控件树中）。"""
-        canvas = self.main_window.child_window(
-            class_name="mmind::ScaleGraphicsView",
-            control_type="Group",
-        )
+        canvas = self._locator("canvas")
         canvas.wait("exists visible", timeout=self.timeout)
         return canvas
 
@@ -184,26 +171,17 @@ class MainWindowPage:
 
     def menu_item(self, title: str):
         """按标题定位主菜单项。"""
-        return self.main_window.child_window(
-            title=title,
-            control_type="MenuItem",
-        )
+        return self._locator("menu_item", title=title)
 
     def toolbar(self):
         """定位主窗口顶部工具栏。"""
-        toolbar = self.main_window.child_window(
-            title="Toolbar",
-            control_type="ToolBar",
-        )
+        toolbar = self._locator("toolbar")
         toolbar.wait("exists", timeout=self.timeout)
         return toolbar
 
     def toolbar_button(self, title: str):
         """按标题定位顶部工具栏按钮。"""
-        return self.toolbar().child_window(
-            title=title,
-            control_type="Button",
-        )
+        return self._locator("toolbar_button", root=self.toolbar(), title=title)
 
     # 工程运行控制区；运行中会同时出现两个“停止”按钮（只有一个可用），
     # 因此不能按标题唯一定位，要按“文字 + 可用”筛选
@@ -288,29 +266,19 @@ class MainWindowPage:
 
     def create_from_library_button(self):
         """定位主窗口“从案例库新建”按钮。"""
-        button = self.main_window.child_window(
-            title="从案例库新建",
-            class_name="QToolButton",
-            control_type="Button",
-        )
+        button = self._locator("create_from_library")
         button.wait("exists visible", timeout=self.timeout)
         return button
 
     def create_empty_solution_in_editor(self) -> None:
         """点击工程编辑区（无方案时显示）的“新建方案”，新建一个空白方案。"""
-        button = self.main_window.child_window(
-            title="新建方案",
-            control_type="Button",
-        )
+        button = self._locator("create_empty_solution")
         button.wait("exists visible enabled", timeout=self.timeout)
         button.click_input()
 
     def step_param_dock(self):
         """定位右下角“步骤参数”停靠窗口。"""
-        dock = self.main_window.child_window(
-            title="步骤参数",
-            control_type="Window",
-        )
+        dock = self._locator("step_param_dock")
         dock.wait("exists visible", timeout=self.timeout)
         return dock
 

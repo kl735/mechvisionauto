@@ -8,6 +8,7 @@ from typing import TypeVar
 
 from pywinauto import Application, keyboard
 
+from core.locator_config import LocatorConfig
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -27,6 +28,15 @@ class QMenuPopup:
     def __init__(self, window, timeout: float = 5) -> None:
         self.window = window
         self.timeout = timeout
+        self._locators = LocatorConfig()
+
+    def _locator(self, locator_id: str, **values):
+        return self._locators.resolve(
+            self.window,
+            "project_menu",
+            locator_id,
+            **values,
+        )
 
     @classmethod
     def wait_for_open(
@@ -109,10 +119,7 @@ class QMenuPopup:
 
     def item(self, title: str):
         """按标题定位菜单项（兼容带快捷键后缀的标题）。"""
-        exact_item = self.window.child_window(
-            title=title,
-            control_type="MenuItem",
-        )
+        exact_item = self._locator("menu_item", title=title)
         if exact_item.exists(timeout=0.3):
             return exact_item
 
@@ -120,9 +127,9 @@ class QMenuPopup:
             text = candidate.window_text().strip()
             normalized = text.split("\t", maxsplit=1)[0].strip()
             if text == title or normalized == title or text.startswith(title):
-                return self.window.child_window(
+                return self._locator(
+                    "menu_item",
                     title=candidate.window_text(),
-                    control_type="MenuItem",
                 )
 
         raise RuntimeError(
@@ -219,6 +226,7 @@ class DeleteProjectDialog:
     def __init__(self, window, timeout: float = 5) -> None:
         self.window = window
         self.timeout = timeout
+        self._locators = LocatorConfig()
 
     @classmethod
     def wait_for_open(
@@ -295,18 +303,20 @@ class DeleteProjectDialog:
 
     def delete_button(self):
         """定位“删除”按钮。"""
-        button = self.window.child_window(
-            title="删除",
-            control_type="Button",
+        button = self._locators.resolve(
+            self.window,
+            "delete_project_dialog",
+            "delete_button",
         )
         button.wait("exists", timeout=self.timeout)
         return button
 
     def cancel_button(self):
         """定位“取消”按钮。"""
-        button = self.window.child_window(
-            title="取消",
-            control_type="Button",
+        button = self._locators.resolve(
+            self.window,
+            "delete_project_dialog",
+            "cancel_button",
         )
         button.wait("exists", timeout=self.timeout)
         return button
@@ -330,38 +340,37 @@ class ProjectListPage:
     def __init__(self, main_window, timeout: float = 60) -> None:
         self.main_window = main_window
         self.timeout = timeout
+        self._locators = LocatorConfig()
+
+    def _locator(self, locator_id: str, root=None, **values):
+        return self._locators.resolve(
+            self.main_window if root is None else root,
+            "project_list",
+            locator_id,
+            **values,
+        )
 
     def dock(self):
         """定位工程列表停靠窗口。"""
-        project_list = self.main_window.child_window(
-            title="工程列表",
-            class_name="mmind::tailor_impl::TDockWidget",
-            control_type="Window",
-        )
+        project_list = self._locator("dock")
         project_list.wait("exists", timeout=self.timeout)
         return project_list
 
     def tree(self):
         """定位工程树。"""
-        tree = self.dock().child_window(control_type="Tree")
+        tree = self._locator("tree", root=self.dock())
         tree.wait("exists", timeout=self.timeout)
         return tree
 
     def title_bar(self):
         """定位工程列表标题栏。"""
-        title_bar = self.dock().child_window(
-            class_name="mmind::TitleBarWithGroupBtn",
-            control_type="Group",
-        )
+        title_bar = self._locator("title_bar", root=self.dock())
         title_bar.wait("exists", timeout=self.timeout)
         return title_bar
 
     def title_label(self):
         """定位标题栏中的“工程列表”文本。"""
-        title = self.title_bar().child_window(
-            title="工程列表",
-            control_type="Text",
-        )
+        title = self._locator("title_label", root=self.title_bar())
         title.wait("exists", timeout=self.timeout)
         return title
 
@@ -433,10 +442,7 @@ class ProjectListPage:
 
     def item(self, title: str):
         """按标题定位工程树节点。"""
-        return self.tree().child_window(
-            title=title,
-            control_type="TreeItem",
-        )
+        return self._locator("tree_item", root=self.tree(), title=title)
 
     def locate(self, project_name: str):
         """定位工程；兼容名称前带星号的未保存状态。"""

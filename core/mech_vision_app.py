@@ -1,25 +1,32 @@
 # coding: utf-8
 """Mech-Vision 的启动和关闭。"""
 
-from pathlib import Path
 import time
 
 from pywinauto import Application
 from pywinauto.application import ProcessNotFoundError
 
-
-EXE_PATH = Path(
-    r"D:\project\Mech-Vision & Mech-Viz-2.2.2-dev-10-27\Mech-Vision\mmind_vision.exe"
-)
+from core.path_config import load_paths
 
 
-def wait_for_main_window(timeout: float = 60) -> int:
-    """等待可见的 Mech-Vision UIA 主窗口并返回原生句柄。"""
+EXE_PATH = load_paths().mech_vision_exe
+_active_process_id: int | None = None
+
+
+def wait_for_main_window(
+    timeout: float = 60,
+    process_id: int | None = None,
+) -> int:
+    """等待指定 Mech-Vision 进程的可见 UIA 主窗口并返回原生句柄。"""
+    target_process_id = process_id or _active_process_id
+    if target_process_id is None:
+        raise RuntimeError("尚未记录 Mech-Vision 启动进程 PID")
+
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
             app = Application(backend="win32").connect(
-                path=str(EXE_PATH),
+                process=target_process_id,
                 timeout=2,
             )
             windows = app.windows(
@@ -57,27 +64,26 @@ class MechVisionApp:
         self._started_process_id: int | None = None
 
     def start(self) -> "MechVisionApp":
-        """启动 Mech-Vision，或连接到已运行的实例。"""
+        """启动 Mech-Vision。"""
+        global _active_process_id
+
         if not EXE_PATH.is_file():
             raise FileNotFoundError(f"未找到 Mech-Vision：{EXE_PATH}")
 
-        try:
-            self.app = Application(backend="win32").connect(
-                path=str(EXE_PATH),
-                timeout=5,
-            )
-        except ProcessNotFoundError:
-            self.app = Application(backend="win32").start(
-                f'"{EXE_PATH}"',
-                timeout=5,
-                wait_for_idle=False,
-            )
-            self._started_process_id = int(self.app.process)
+        self.app = Application(backend="win32").start(
+            f'"{EXE_PATH}"',
+            timeout=5,
+            wait_for_idle=False,
+        )
+        self._started_process_id = int(self.app.process)
+        _active_process_id = self._started_process_id
 
         return self
 
     def close(self) -> None:
         """仅关闭由当前测试夹具启动的 Mech-Vision 进程。"""
+        global _active_process_id
+
         if self._started_process_id is not None:
             try:
                 app = Application(backend="win32").connect(
@@ -91,3 +97,4 @@ class MechVisionApp:
 
         self.app = None
         self._started_process_id = None
+        _active_process_id = None
