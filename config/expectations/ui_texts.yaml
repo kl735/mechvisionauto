@@ -1,0 +1,501 @@
+schema_version: 1
+
+# 断言期待文案。zh 为当前中文界面，en 留空。
+# 当前语言的值为空字符串或空列表时，读取会报错，不回退到另一种语言。
+# 找窗口和点按钮用的标题不在这里。
+
+texts:
+  accuracy.window_title:
+    zh: 误差分析
+    en: ""
+  accuracy.camera_home_cards:
+    zh:
+      - 检查相机内参
+    en: []
+  accuracy.robot_home_cards:
+    zh:
+      - DH参数检查
+      - 机器人绝对精度检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.extrinsic_home_cards:
+    zh:
+      - - EIH外参误差评估
+        - ETH外参误差评估
+      - - EIH外参误差分析
+        - ETH外参误差分析
+    en: []
+  accuracy.drift_home_cards:
+    zh:
+      - - EIH视觉系统漂移自校正
+        - 该功能可保障Eye in Hand场景中视觉系统长时间连续运行时的稳定性，减少后期维护成本。
+      - - ETH视觉系统漂移自校正
+        - 该功能可保障Eye to Hand场景中视觉系统长时间连续运行时的稳定性，减少后期维护成本。
+    en: []
+  accuracy.eih_drift_page_title:
+    zh: EIH视觉系统漂移自校正
+    en: ""
+  accuracy.eth_drift_page_title:
+    zh: ETH视觉系统漂移自校正
+    en: ""
+  accuracy.eih_intro_steps:
+    zh:
+      - - 采集工位信息
+        - 采集不同工件层的标定板位姿，用于计算所需的标定球拍照点。
+      - - 固定标定球
+        - 根据标定板位置信息和推荐的机器人法兰位姿，获取推荐的标定球固定位置。
+      - - 验证拍照点
+        - 在各拍照点统计标定球位姿的重复精度，以确保获得准确可靠的漂移校正数据。
+      - - 启用自校正功能
+        - 获取机器人程序后，还需启用自校正功能，用于在实际生产过程中校正视觉系统漂移。
+    en: []
+  accuracy.eth_intro_steps:
+    zh:
+      - - 采集工位信息
+        - 设置相机、标定球等工位信息，用于自动计算标定球拍照点数量和分布。
+      - - 规划标定球拍照点
+        - 根据工位信息，生成标定球拍照点的数量和分布。
+      - - 手动验证拍照点
+        - 手动将机器人移动至各拍照点，验证标定球重复定位精度。
+      - - 生成样例程序
+        - 导出机器人程序，供后续在生产过程中采集标定球位姿并生成漂移校正数据。
+      - - 启用自校正功能
+        - 在视觉工程中的“输出”或“路径规划”步骤中勾选“自动校正视觉系统漂移”参数，用于在实际生产过程中校正视觉系统的漂移。
+    en: []
+  accuracy.unsaved_solution_title:
+    zh: 当前方案未保存
+    en: ""
+  accuracy.unsaved_solution_body:
+    zh: 当前方案为临时方案，请先对该方案进行保存。
+    en: ""
+  accuracy.invalid_solution_title:
+    zh: 当前方案无效
+    en: ""
+  accuracy.invalid_solution_body:
+    zh: 请打开已保存且包含受支持的相机采集步骤的方案。
+    en: ""
+  accuracy.confirm_button:
+    zh: 确定
+    en: ""
+  accuracy.evaluate_again_label:
+    zh: 评估影响因素
+    en: ""
+  accuracy.dh_page_title:
+    zh: DH参数检查
+    en: ""
+  accuracy.absolute_accuracy_page_title:
+    zh: 机器人绝对精度检查
+    en: ""
+  accuracy.repeatability_page_title:
+    zh: 机器人重复精度检查
+    en: ""
+  accuracy.intrinsic_steps:
+    zh:
+      - 连接相机
+      - 打开“内参工具”
+      - 检查相机内参
+      - 查看检查结果
+    en: []
+  accuracy.intrinsic_camera_word:
+    zh: 相机
+    en: ""
+  accuracy.intrinsic_tool_word:
+    zh: 内参工具
+    en: ""
+  accuracy.intrinsic_check_word:
+    zh: 检查
+    en: ""
+  accuracy.intrinsic_result_word:
+    zh: 结果
+    en: ""
+  accuracy.absolute_recommendations:
+    zh:
+      - 机器人绝对精度是影响识别和抓取精度的主要因素。
+      - "1. 当通过前序步骤检测到的机器人绝对精度无法满足需求时，请优先联系机器人厂家进行精度校正。\n2. 若机器人厂家无法进行精度校正或校正后精度仍然无法满足要求，可尝试在不同位置制作不同的点云模板，或示教不同的抓取点，来补偿机器人绝对精度。"
+    en: []
+  accuracy.eth_title_prefix:
+    zh: ETH外参误差
+    en: ""
+  accuracy.eth_operation_point_cloud:
+    zh: 同步机器人位姿，获取包含标定板点云的场景点云
+    en: ""
+  accuracy.eth_operation_virtual_tcp:
+    zh: 创建标定板的虚拟TCP
+    en: ""
+  accuracy.eth_operation_other_area:
+    zh: 工作区域内其他位置外参评估
+    en: ""
+  accuracy.eth_recommendation_heading:
+    zh: 如果外参精度误差较大，请参考以下建议：
+    en: ""
+  accuracy.pose_count_error:
+    zh: 元素个数之和为7
+    en: ""
+  accuracy.pose_zero_error:
+    zh: 接近于空值
+    en: ""
+  accuracy.pose_norm_error:
+    zh: 范数不接近1
+    en: ""
+  accuracy.improvement_hint:
+    zh: 改进提示
+    en: ""
+
+  accuracy.vis_013728.eih_yes:
+    zh:
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013728.eih_no:
+    zh:
+      - 机器人绝对精度检查
+      - 点云质量提升
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013728.workpiece_near:
+    zh:
+      - 相机内参检查
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013728.workpiece_shift:
+    zh:
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 点云质量提升
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013728.workpiece_rotate:
+    zh:
+      - 外参误差评估
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013728.quality_yes:
+    zh:
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 相机内参检查
+    en: []
+  accuracy.vis_013728.quality_no:
+    zh:
+      - 点云质量提升
+      - 视觉工程逻辑、参数调整
+      - 相机内参检查
+    en: []
+
+  accuracy.vis_013729.eih_yes_quality_yes:
+    zh:
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013729.eih_yes_quality_no:
+    zh:
+      - 点云质量提升
+      - 视觉工程逻辑、参数调整
+      - 相机内参检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013729.eih_no_quality_yes:
+    zh:
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013729.eih_no_quality_no:
+    zh:
+      - 点云质量提升
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013729.eih_yes_workpiece_near:
+    zh:
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013729.eih_yes_workpiece_shift:
+    zh:
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 点云质量提升
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013729.eih_yes_workpiece_rotate:
+    zh:
+      - 外参误差评估
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013729.eih_no_workpiece_near:
+    zh:
+      - 机器人绝对精度检查
+      - 点云质量提升
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013729.eih_no_workpiece_shift:
+    zh:
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 点云质量提升
+      - 外参误差评估
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013729.eih_no_workpiece_rotate:
+    zh:
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013729.workpiece_near_quality_yes:
+    zh:
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013729.workpiece_shift_quality_yes:
+    zh:
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013729.workpiece_rotate_quality_yes:
+    zh:
+      - 外参误差评估
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013729.workpiece_near_quality_no:
+    zh:
+      - 点云质量提升
+      - 视觉工程逻辑、参数调整
+      - 相机内参检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013729.workpiece_shift_quality_no:
+    zh:
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013729.workpiece_rotate_quality_no:
+    zh:
+      - 点云质量提升
+      - 外参误差评估
+      - 视觉工程逻辑、参数调整
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 机器人重复精度检查
+    en: []
+
+  accuracy.vis_013730.eih_yes_near_quality_yes:
+    zh:
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_yes_near_quality_no:
+    zh:
+      - 点云质量提升
+      - 视觉工程逻辑、参数调整
+      - 相机内参检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_no_near_quality_yes:
+    zh:
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_no_near_quality_no:
+    zh:
+      - 点云质量提升
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_yes_shift_quality_yes:
+    zh:
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_yes_shift_quality_no:
+    zh:
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_no_shift_quality_yes:
+    zh:
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 外参误差评估
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_no_shift_quality_no:
+    zh:
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 外参误差评估
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_yes_rotate_quality_yes:
+    zh:
+      - 外参误差评估
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_yes_rotate_quality_no:
+    zh:
+      - 点云质量提升
+      - 外参误差评估
+      - 视觉工程逻辑、参数调整
+      - 相机内参检查
+      - 机器人绝对精度检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_no_rotate_quality_yes:
+    zh:
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 相机内参检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_no_rotate_quality_no:
+    zh:
+      - 点云质量提升
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 相机内参检查
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.eih_yes_shift_rotate:
+    zh:
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 点云质量提升
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013730.eih_no_shift_rotate:
+    zh:
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 点云质量提升
+      - 机器人重复精度检查
+      - 视觉工程逻辑、参数调整
+    en: []
+  accuracy.vis_013730.quality_yes_shift_rotate:
+    zh:
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013730.quality_no_shift_rotate:
+    zh:
+      - 点云质量提升
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 机器人重复精度检查
+    en: []
+
+  accuracy.vis_013731.eih_yes_quality_yes_shift_rotate:
+    zh:
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013731.eih_yes_quality_no_shift_rotate:
+    zh:
+      - 点云质量提升
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013731.eih_no_quality_yes_shift_rotate:
+    zh:
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 点云质量提升
+      - 机器人重复精度检查
+    en: []
+  accuracy.vis_013731.eih_no_quality_no_shift_rotate:
+    zh:
+      - 点云质量提升
+      - 相机内参检查
+      - 外参误差评估
+      - 机器人绝对精度检查
+      - 视觉工程逻辑、参数调整
+      - 机器人重复精度检查
+    en: []

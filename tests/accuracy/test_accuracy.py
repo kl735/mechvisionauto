@@ -15,6 +15,7 @@ from pages.message_dialog import (
 )
 from pages.pose_input_dialog import PoseInputDialog, set_clipboard_text
 from core.settings_config import load_links
+from core.ui_text import ui_text
 from utils.browser_helper import (
     close_browser_window,
     wait_for_docs_url_containing,
@@ -79,7 +80,7 @@ def test_open_window(main_page: MainWindowPage) -> None:
     analysis_page = main_page.title_bar.open_accuracy_error_analysis()
     try:
         info = analysis_page.element_info
-        assert info.name == AccuracyErrorAnalysisPage.TITLE
+        assert info.name == ui_text("accuracy.window_title")
         assert info.class_name == AccuracyErrorAnalysisPage.CLASS_NAME
         assert (
             info.automation_id
@@ -107,25 +108,20 @@ def test_navigation_panels_visible(
 
     camera_panel = analysis_page.click_camera()
     assert camera_panel.is_open()
-    assert camera_panel.card_titles() == ["检查相机内参"]
+    assert camera_panel.card_titles() == ui_text("accuracy.camera_home_cards")
     assert camera_panel.intrinsic_check_button().is_visible()
 
     robot_panel = analysis_page.click_robot()
     assert robot_panel.is_open()
-    assert robot_panel.card_titles() == [
-        "DH参数检查",
-        "机器人绝对精度检查",
-        "机器人重复精度检查",
-    ]
+    assert robot_panel.card_titles() == ui_text("accuracy.robot_home_cards")
     assert robot_panel.dh_parameter_check_button().is_visible()
     assert robot_panel.absolute_accuracy_check_button().is_visible()
     assert robot_panel.repeatability_check_button().is_visible()
 
     extrinsic_panel = analysis_page.click_extrinsic_parameters()
     assert extrinsic_panel.is_open()
-    assert extrinsic_panel.card_titles() in (
-        ["EIH外参误差评估", "ETH外参误差评估"],
-        ["EIH外参误差分析", "ETH外参误差分析"],
+    assert extrinsic_panel.card_titles() in ui_text(
+        "accuracy.extrinsic_home_cards"
     )
     assert extrinsic_panel.eih_extrinsic_analysis_button().is_visible()
     assert extrinsic_panel.eth_extrinsic_analysis_button().is_visible()
@@ -133,23 +129,17 @@ def test_navigation_panels_visible(
     drift_panel = analysis_page.click_drift_correction()
     assert drift_panel.is_open()
     assert drift_panel.card_titles() == [
-        "EIH视觉系统漂移自校正",
-        "ETH视觉系统漂移自校正",
+        card[0] for card in ui_text("accuracy.drift_home_cards")
     ]
     assert drift_panel.eih_drift_correction_button().is_visible()
     assert drift_panel.eth_drift_correction_button().is_visible()
 
 
-_DRIFT_HOME_CARDS = [
-    (
-        "EIH视觉系统漂移自校正",
-        "该功能可保障Eye in Hand场景中视觉系统长时间连续运行时的稳定性，减少后期维护成本。",
-    ),
-    (
-        "ETH视觉系统漂移自校正",
-        "该功能可保障Eye to Hand场景中视觉系统长时间连续运行时的稳定性，减少后期维护成本。",
-    ),
-]
+# 卡片标题仍用于点击定位，断言文案从 ui_texts 读取。
+_DRIFT_HOME_CLICK_TITLES = (
+    "EIH视觉系统漂移自校正",
+    "ETH视觉系统漂移自校正",
+)
 
 
 def test_drift_correction_home_from_tool_intro(
@@ -166,37 +156,29 @@ def test_drift_correction_home_from_tool_intro(
         "左侧导航未选中视觉系统漂移自校正"
     )
 
-    expected_titles = [title for title, _ in _DRIFT_HOME_CARDS]
+    expected_cards = ui_text("accuracy.drift_home_cards")
     titles = drift_panel.card_titles()
-    assert titles == expected_titles, f"首页卡片不符：{titles}"
-    for title, description in _DRIFT_HOME_CARDS:
+    assert titles == [card[0] for card in expected_cards], (
+        f"首页卡片不符：{titles}"
+    )
+    for title, card in zip(
+        _DRIFT_HOME_CLICK_TITLES,
+        expected_cards,
+        strict=True,
+    ):
         button = drift_panel.card_button(title)
         assert button.is_visible(), f"{title} 卡片不可见"
         assert button.is_enabled(), f"{title} 卡片不可点"
         texts = drift_panel.card_texts(title)
-        assert texts == [title, description], (
-            f"{title} 卡片文案不符：{texts}"
-        )
+        assert texts == card, f"{title} 卡片文案不符：{texts}"
 
 
-_EIH_INTRO_STEPS = [
-    (
-        "采集工位信息",
-        "采集不同工件层的标定板位姿，用于计算所需的标定球拍照点。",
-    ),
-    (
-        "固定标定球",
-        "根据标定板位置信息和推荐的机器人法兰位姿，获取推荐的标定球固定位置。",
-    ),
-    (
-        "验证拍照点",
-        "在各拍照点统计标定球位姿的重复精度，以确保获得准确可靠的漂移校正数据。",
-    ),
-    (
-        "启用自校正功能",
-        "获取机器人程序后，还需启用自校正功能，用于在实际生产过程中校正视觉系统漂移。",
-    ),
-]
+_EIH_INTRO_CLICK_TITLES = (
+    "采集工位信息",
+    "固定标定球",
+    "验证拍照点",
+    "启用自校正功能",
+)
 
 
 def test_eih_drift_introduction_from_home(
@@ -206,11 +188,13 @@ def test_eih_drift_introduction_from_home(
     drift_panel = analysis_page.click_drift_correction()
     intro = drift_panel.click_eih_drift_correction()
     assert intro.is_open(), "未进入 EIH 视觉系统漂移自校正介绍页"
-    assert intro.title_label().window_text().strip() == intro.PAGE_TITLE
+    assert intro.title_label().window_text().strip() == ui_text(
+        "accuracy.eih_drift_page_title"
+    )
     assert intro.detailed_document_label().is_visible(), "详细文档不可见"
     assert intro.wizard_label().is_visible(), "部署向导不可见"
     assert intro.compensation_label().is_visible(), "系统漂移自动补偿不可见"
-    assert intro.intro_description() == _DRIFT_HOME_CARDS[0][1], (
+    assert intro.intro_description() == ui_text("accuracy.drift_home_cards")[0][1], (
         f"介绍页说明不符：{intro.intro_description()!r}"
     )
 
@@ -221,23 +205,27 @@ def test_eih_drift_introduction_from_home(
     assert back.is_visible(), "返回按钮不可见"
     assert back.is_enabled(), "返回按钮不可点"
 
-    expected_titles = [title for title, _ in _EIH_INTRO_STEPS]
+    expected_steps = ui_text("accuracy.eih_intro_steps")
     titles = intro.card_titles()
-    assert titles == expected_titles, f"介绍页步骤不符：{titles}"
+    assert titles == [step[0] for step in expected_steps], (
+        f"介绍页步骤不符：{titles}"
+    )
     icons = intro.step_index_icons()
-    assert len(icons) == len(_EIH_INTRO_STEPS), (
+    assert len(icons) == len(expected_steps), (
         f"步骤序号图数量不符：{len(icons)}"
     )
-    for title, description in _EIH_INTRO_STEPS:
+    for title, step in zip(
+        _EIH_INTRO_CLICK_TITLES,
+        expected_steps,
+        strict=True,
+    ):
         button = intro.card_button(title)
         assert button.is_visible(), f"{title} 步骤卡片不可见"
         texts = intro.card_texts(title)
-        assert texts == [title, description], (
-            f"{title} 步骤文案不符：{texts}"
-        )
+        assert texts == step, f"{title} 步骤文案不符：{texts}"
 
     home = intro.click_previous()
-    home_titles = [title for title, _ in _DRIFT_HOME_CARDS]
+    home_titles = [card[0] for card in ui_text("accuracy.drift_home_cards")]
     assert home.card_titles() == home_titles, (
         f"返回后未回到漂移首页：{home.card_titles()}"
     )
@@ -255,41 +243,28 @@ def test_eih_start_making_unsaved_solution(
 
     dialog = UnsavedSolutionDialog.wait_for_open(analysis_page.handle)
     message = dialog.message_text()
-    assert UnsavedSolutionDialog.EXPECTED_TEXT in message, (
+    assert ui_text("accuracy.unsaved_solution_title") in message, (
         f"未提示方案未保存：{message!r}"
     )
-    assert UnsavedSolutionDialog.BODY_TEXT in message, (
+    assert ui_text("accuracy.unsaved_solution_body") in message, (
         f"提示正文不符：{message!r}"
     )
-    assert "确定" in dialog.named_buttons(), f"确定按钮缺失：{dialog.named_buttons()}"
+    assert ui_text("accuracy.confirm_button") in dialog.named_buttons(), (
+        f"确定按钮缺失：{dialog.named_buttons()}"
+    )
     dialog.confirm()
 
     assert intro.is_open(), "关闭提示后离开了 EIH 介绍页"
     assert intro.start_making_button().is_enabled(), "关闭提示后开始制作不可点"
 
 
-_ETH_INTRO_STEPS = [
-    (
-        "采集工位信息",
-        "设置相机、标定球等工位信息，用于自动计算标定球拍照点数量和分布。",
-    ),
-    (
-        "规划标定球拍照点",
-        "根据工位信息，生成标定球拍照点的数量和分布。",
-    ),
-    (
-        "手动验证拍照点",
-        "手动将机器人移动至各拍照点，验证标定球重复定位精度。",
-    ),
-    (
-        "生成样例程序",
-        "导出机器人程序，供后续在生产过程中采集标定球位姿并生成漂移校正数据。",
-    ),
-    (
-        "启用自校正功能",
-        "在视觉工程中的“输出”或“路径规划”步骤中勾选“自动校正视觉系统漂移”参数，用于在实际生产过程中校正视觉系统的漂移。",
-    ),
-]
+_ETH_INTRO_CLICK_TITLES = (
+    "采集工位信息",
+    "规划标定球拍照点",
+    "手动验证拍照点",
+    "生成样例程序",
+    "启用自校正功能",
+)
 
 
 def test_eth_drift_introduction_from_home(
@@ -299,7 +274,9 @@ def test_eth_drift_introduction_from_home(
     drift_panel = analysis_page.click_drift_correction()
     intro = drift_panel.click_eth_drift_correction()
     assert intro.is_open(), "未进入 ETH 视觉系统漂移自校正介绍页"
-    assert intro.title_label().window_text().strip() == intro.PAGE_TITLE
+    assert intro.title_label().window_text().strip() == ui_text(
+        "accuracy.eth_drift_page_title"
+    )
     assert intro.detailed_document_label().is_visible(), "详细文档不可见"
     assert intro.wizard_label().is_visible(), "部署向导不可见"
     assert intro.compensation_label().is_visible(), "系统漂移自动补偿不可见"
@@ -307,7 +284,7 @@ def test_eth_drift_introduction_from_home(
     assert intro.deploy_method_label().is_visible(), (
         "部署方法和机器人控制方式不可见"
     )
-    assert intro.intro_description() == _DRIFT_HOME_CARDS[1][1], (
+    assert intro.intro_description() == ui_text("accuracy.drift_home_cards")[1][1], (
         f"介绍页说明不符：{intro.intro_description()!r}"
     )
 
@@ -318,23 +295,27 @@ def test_eth_drift_introduction_from_home(
     assert back.is_visible(), "返回按钮不可见"
     assert back.is_enabled(), "返回按钮不可点"
 
-    expected_titles = [title for title, _ in _ETH_INTRO_STEPS]
+    expected_steps = ui_text("accuracy.eth_intro_steps")
     titles = intro.card_titles()
-    assert titles == expected_titles, f"介绍页步骤不符：{titles}"
+    assert titles == [step[0] for step in expected_steps], (
+        f"介绍页步骤不符：{titles}"
+    )
     icons = intro.step_index_icons()
-    assert len(icons) == len(_ETH_INTRO_STEPS), (
+    assert len(icons) == len(expected_steps), (
         f"步骤序号图数量不符：{len(icons)}"
     )
-    for title, description in _ETH_INTRO_STEPS:
+    for title, step in zip(
+        _ETH_INTRO_CLICK_TITLES,
+        expected_steps,
+        strict=True,
+    ):
         button = intro.card_button(title)
         assert button.is_visible(), f"{title} 步骤卡片不可见"
         texts = intro.card_texts(title)
-        assert texts == [title, description], (
-            f"{title} 步骤文案不符：{texts}"
-        )
+        assert texts == step, f"{title} 步骤文案不符：{texts}"
 
     home = intro.click_previous()
-    home_titles = [title for title, _ in _DRIFT_HOME_CARDS]
+    home_titles = [card[0] for card in ui_text("accuracy.drift_home_cards")]
     assert home.card_titles() == home_titles, (
         f"返回后未回到漂移首页：{home.card_titles()}"
     )
@@ -352,13 +333,15 @@ def test_eth_start_making_invalid_solution(
 
     dialog = InvalidDriftSolutionDialog.wait_for_open(analysis_page.handle)
     message = dialog.message_text()
-    assert InvalidDriftSolutionDialog.EXPECTED_TEXT in message, (
+    assert ui_text("accuracy.invalid_solution_title") in message, (
         f"未提示方案无效：{message!r}"
     )
-    assert InvalidDriftSolutionDialog.BODY_TEXT in message, (
+    assert ui_text("accuracy.invalid_solution_body") in message, (
         f"提示正文不符：{message!r}"
     )
-    assert "确定" in dialog.named_buttons(), f"确定按钮缺失：{dialog.named_buttons()}"
+    assert ui_text("accuracy.confirm_button") in dialog.named_buttons(), (
+        f"确定按钮缺失：{dialog.named_buttons()}"
+    )
     dialog.confirm()
 
     assert intro.is_open(), "关闭提示后离开了 ETH 介绍页"
@@ -376,13 +359,13 @@ def test_eih_and_eth_start_making_blocked(
     eih.click_start_making()
     eih_dialog = UnsavedSolutionDialog.wait_for_open(analysis_page.handle)
     eih_message = eih_dialog.message_text()
-    assert UnsavedSolutionDialog.EXPECTED_TEXT in eih_message, (
+    assert ui_text("accuracy.unsaved_solution_title") in eih_message, (
         f"EIH 未提示方案未保存：{eih_message!r}"
     )
-    assert UnsavedSolutionDialog.BODY_TEXT in eih_message, (
+    assert ui_text("accuracy.unsaved_solution_body") in eih_message, (
         f"EIH 提示正文不符：{eih_message!r}"
     )
-    assert "确定" in eih_dialog.named_buttons(), (
+    assert ui_text("accuracy.confirm_button") in eih_dialog.named_buttons(), (
         f"EIH 确定按钮缺失：{eih_dialog.named_buttons()}"
     )
     eih_dialog.confirm()
@@ -390,7 +373,7 @@ def test_eih_and_eth_start_making_blocked(
     assert eih.start_making_button().is_enabled(), "关闭提示后 EIH 开始制作不可点"
 
     home = eih.click_previous()
-    home_titles = [title for title, _ in _DRIFT_HOME_CARDS]
+    home_titles = [card[0] for card in ui_text("accuracy.drift_home_cards")]
     assert home.card_titles() == home_titles, (
         f"返回后未回到漂移首页：{home.card_titles()}"
     )
@@ -401,13 +384,13 @@ def test_eih_and_eth_start_making_blocked(
     # 同一条用例里方案仍是未保存临时方案，ETH 与 EIH 一样先拦截「未保存」。
     eth_dialog = UnsavedSolutionDialog.wait_for_open(analysis_page.handle)
     eth_message = eth_dialog.message_text()
-    assert UnsavedSolutionDialog.EXPECTED_TEXT in eth_message, (
+    assert ui_text("accuracy.unsaved_solution_title") in eth_message, (
         f"ETH 未提示方案未保存：{eth_message!r}"
     )
-    assert UnsavedSolutionDialog.BODY_TEXT in eth_message, (
+    assert ui_text("accuracy.unsaved_solution_body") in eth_message, (
         f"ETH 提示正文不符：{eth_message!r}"
     )
-    assert "确定" in eth_dialog.named_buttons(), (
+    assert ui_text("accuracy.confirm_button") in eth_dialog.named_buttons(), (
         f"ETH 确定按钮缺失：{eth_dialog.named_buttons()}"
     )
     eth_dialog.confirm()
@@ -518,7 +501,7 @@ def test_tool_introduction_title_and_banner(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
     """检查窗口标题，以及顶部提示默认折叠、展开后再收起。"""
-    assert analysis_page.element_info.name == "误差分析"
+    assert analysis_page.element_info.name == ui_text("accuracy.window_title")
     panel = analysis_page.click_tool_introduction()
     assert panel.is_open()
 
@@ -615,7 +598,7 @@ def test_tool_introduction_questionnaire(
     panel.click_evaluate()
     first_items = panel.suggested_check_items()
     assert first_items, "评估后建议检查结果为空"
-    assert "评估影响因素" in panel.evaluate_button_text()
+    assert ui_text("accuracy.evaluate_again_label") in panel.evaluate_button_text()
 
     panel.select_eih_same_position("是")
     panel.select_workpiece_position("位置相近")
@@ -625,18 +608,13 @@ def test_tool_introduction_questionnaire(
     assert second_items, "重新评估后建议检查结果为空"
 
 
-_ROBOT_HOME_CARDS = [
-    "DH参数检查",
-    "机器人绝对精度检查",
-    "机器人重复精度检查",
-]
-
-
 def _assert_robot_home(robot_panel) -> None:
     """机器人首页：三张卡片可见、标题完整。"""
     assert robot_panel.is_open(), "未回到机器人首页"
     titles = robot_panel.card_titles()
-    assert titles == _ROBOT_HOME_CARDS, f"首页卡片不符：{titles}"
+    assert titles == ui_text("accuracy.robot_home_cards"), (
+        f"首页卡片不符：{titles}"
+    )
     for title in titles:
         assert "…" not in title and "..." not in title, (
             f"卡片标题被折叠：{title!r}"
@@ -674,78 +652,15 @@ def test_robot_home_navigation(
 
 
 # 原用例「一致/不一致」「正常/明显缺失」对应现界面第 1、3 题「是/否」。
+# 选项文字用于点击，建议检查结果从 ui_texts 读取。
 _VIS_013728_CASES = (
-    (
-        "eih",
-        "是",
-        (
-            "点云质量提升",
-            "相机内参检查",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
-    ),
-    (
-        "eih",
-        "否",
-        (
-            "机器人绝对精度检查",
-            "点云质量提升",
-            "相机内参检查",
-            "外参误差评估",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
-    ),
-    (
-        "workpiece",
-        "位置相近",
-        (
-            "相机内参检查",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
-    ),
-    (
-        "workpiece",
-        "有明显的XYZ方向平移",
-        (
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "点云质量提升",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
-    ),
-    (
-        "workpiece",
-        "有明显的旋转",
-        (
-            "外参误差评估",
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
-    ),
-    (
-        "quality",
-        "是",
-        (
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "相机内参检查",
-        ),
-    ),
-    (
-        "quality",
-        "否",
-        (
-            "点云质量提升",
-            "视觉工程逻辑、参数调整",
-            "相机内参检查",
-        ),
-    ),
+    ("eih", "是", "accuracy.vis_013728.eih_yes"),
+    ("eih", "否", "accuracy.vis_013728.eih_no"),
+    ("workpiece", "位置相近", "accuracy.vis_013728.workpiece_near"),
+    ("workpiece", "有明显的XYZ方向平移", "accuracy.vis_013728.workpiece_shift"),
+    ("workpiece", "有明显的旋转", "accuracy.vis_013728.workpiece_rotate"),
+    ("quality", "是", "accuracy.vis_013728.quality_yes"),
+    ("quality", "否", "accuracy.vis_013728.quality_no"),
 )
 
 
@@ -757,7 +672,7 @@ def test_VIS_013728(
     assert panel.is_open()
 
     actuals: list[tuple[str, str, tuple[str, ...]]] = []
-    for kind, choice, expected in _VIS_013728_CASES:
+    for kind, choice, expected_key in _VIS_013728_CASES:
         panel.clear_all_options()
         if kind == "eih":
             panel.select_eih_same_position(choice)
@@ -772,8 +687,8 @@ def test_VIS_013728(
         actuals.append((kind, choice, items))
 
     expecteds = [
-        (kind, choice, expected)
-        for kind, choice, expected in _VIS_013728_CASES
+        (kind, choice, tuple(ui_text(expected_key)))
+        for kind, choice, expected_key in _VIS_013728_CASES
     ]
     assert actuals == expecteds, (
         "建议检查与预期不一致：\n"
@@ -783,171 +698,72 @@ def test_VIS_013728(
 
 
 
-_VIS_013729_CASES: list[tuple[list[tuple[str, str]], tuple[str, ...]]] = [
+_VIS_013729_CASES = (
     (
         [("eih", "是"), ("quality", "是")],
-        (
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "相机内参检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013729.eih_yes_quality_yes",
     ),
     (
         [("eih", "是"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "视觉工程逻辑、参数调整",
-            "相机内参检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013729.eih_yes_quality_no",
     ),
     (
         [("eih", "否"), ("quality", "是")],
-        (
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "相机内参检查",
-            "外参误差评估",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013729.eih_no_quality_yes",
     ),
     (
         [("eih", "否"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "相机内参检查",
-            "外参误差评估",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013729.eih_no_quality_no",
     ),
     (
         [("eih", "是"), ("workpiece", "位置相近")],
-        (
-            "点云质量提升",
-            "相机内参检查",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
+        "accuracy.vis_013729.eih_yes_workpiece_near",
     ),
     (
         [("eih", "是"), ("workpiece", "有明显的XYZ方向平移")],
-        (
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "点云质量提升",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
+        "accuracy.vis_013729.eih_yes_workpiece_shift",
     ),
     (
         [("eih", "是"), ("workpiece", "有明显的旋转")],
-        (
-            "外参误差评估",
-            "点云质量提升",
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
+        "accuracy.vis_013729.eih_yes_workpiece_rotate",
     ),
     (
         [("eih", "否"), ("workpiece", "位置相近")],
-        (
-            "机器人绝对精度检查",
-            "点云质量提升",
-            "相机内参检查",
-            "外参误差评估",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
+        "accuracy.vis_013729.eih_no_workpiece_near",
     ),
     (
         [("eih", "否"), ("workpiece", "有明显的XYZ方向平移")],
-        (
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "点云质量提升",
-            "外参误差评估",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
+        "accuracy.vis_013729.eih_no_workpiece_shift",
     ),
     (
         [("eih", "否"), ("workpiece", "有明显的旋转")],
-        (
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "点云质量提升",
-            "相机内参检查",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
+        "accuracy.vis_013729.eih_no_workpiece_rotate",
     ),
     (
         [("workpiece", "位置相近"), ("quality", "是")],
-        (
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "相机内参检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013729.workpiece_near_quality_yes",
     ),
     (
         [("workpiece", "有明显的XYZ方向平移"), ("quality", "是")],
-        (
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013729.workpiece_shift_quality_yes",
     ),
     (
         [("workpiece", "有明显的旋转"), ("quality", "是")],
-        (
-            "外参误差评估",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013729.workpiece_rotate_quality_yes",
     ),
     (
         [("workpiece", "位置相近"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "视觉工程逻辑、参数调整",
-            "相机内参检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013729.workpiece_near_quality_no",
     ),
     (
         [("workpiece", "有明显的XYZ方向平移"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013729.workpiece_shift_quality_no",
     ),
     (
         [("workpiece", "有明显的旋转"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "外参误差评估",
-            "视觉工程逻辑、参数调整",
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013729.workpiece_rotate_quality_no",
     ),
-]
+)
 
 
 def _select_intro_choices(panel, selections: list[tuple[str, str]]) -> None:
@@ -966,7 +782,7 @@ def test_VIS_013729(analysis_page: AccuracyErrorAnalysisPage) -> None:
     assert panel.is_open()
 
     actuals: list[tuple[str, ...]] = []
-    for selections, expected in _VIS_013729_CASES:
+    for selections, expected_key in _VIS_013729_CASES:
         panel.clear_all_options()
         _select_intro_choices(panel, selections)
         labels = " + ".join(repr(choice) for _, choice in selections)
@@ -976,7 +792,9 @@ def test_VIS_013729(analysis_page: AccuracyErrorAnalysisPage) -> None:
         print(f"选{labels} → 建议检查：{'；'.join(items)}")
         actuals.append(items)
 
-    expecteds = [expected for _, expected in _VIS_013729_CASES]
+    expecteds = [
+        tuple(ui_text(expected_key)) for _, expected_key in _VIS_013729_CASES
+    ]
     assert actuals == expecteds, (
         "建议检查与预期不一致：\n"
         f"实际={actuals}\n"
@@ -984,178 +802,88 @@ def test_VIS_013729(analysis_page: AccuracyErrorAnalysisPage) -> None:
     )
 
 
-_VIS_013730_CASES: list[tuple[list[tuple[str, str]], tuple[str, ...]]] = [
+_VIS_013730_CASES = (
     (
         [("eih", "是"), ("workpiece", "位置相近"), ("quality", "是")],
-        (
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "相机内参检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_yes_near_quality_yes",
     ),
     (
         [("eih", "是"), ("workpiece", "位置相近"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "视觉工程逻辑、参数调整",
-            "相机内参检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_yes_near_quality_no",
     ),
     (
         [("eih", "否"), ("workpiece", "位置相近"), ("quality", "是")],
-        (
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "相机内参检查",
-            "外参误差评估",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_no_near_quality_yes",
     ),
     (
         [("eih", "否"), ("workpiece", "位置相近"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "相机内参检查",
-            "外参误差评估",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_no_near_quality_no",
     ),
     (
         [("eih", "是"), ("workpiece", "有明显的XYZ方向平移"), ("quality", "是")],
-        (
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_yes_shift_quality_yes",
     ),
     (
         [("eih", "是"), ("workpiece", "有明显的XYZ方向平移"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_yes_shift_quality_no",
     ),
     (
         [("eih", "否"), ("workpiece", "有明显的XYZ方向平移"), ("quality", "是")],
-        (
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "外参误差评估",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_no_shift_quality_yes",
     ),
     (
         [("eih", "否"), ("workpiece", "有明显的XYZ方向平移"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "外参误差评估",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_no_shift_quality_no",
     ),
     (
         [("eih", "是"), ("workpiece", "有明显的旋转"), ("quality", "是")],
-        (
-            "外参误差评估",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_yes_rotate_quality_yes",
     ),
     (
         [("eih", "是"), ("workpiece", "有明显的旋转"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "外参误差评估",
-            "视觉工程逻辑、参数调整",
-            "相机内参检查",
-            "机器人绝对精度检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_yes_rotate_quality_no",
     ),
     (
         [("eih", "否"), ("workpiece", "有明显的旋转"), ("quality", "是")],
-        (
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "相机内参检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_no_rotate_quality_yes",
     ),
     (
         [("eih", "否"), ("workpiece", "有明显的旋转"), ("quality", "否")],
-        (
-            "点云质量提升",
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "相机内参检查",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013730.eih_no_rotate_quality_no",
     ),
     (
-        [("eih", "是"), ("workpiece", "有明显的XYZ方向平移"), ("workpiece", "有明显的旋转")],
-        (
-            "相机内参检查",
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "点云质量提升",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
+        [
+            ("eih", "是"),
+            ("workpiece", "有明显的XYZ方向平移"),
+            ("workpiece", "有明显的旋转"),
+        ],
+        "accuracy.vis_013730.eih_yes_shift_rotate",
     ),
     (
-        [("eih", "否"), ("workpiece", "有明显的XYZ方向平移"), ("workpiece", "有明显的旋转")],
-        (
-            "相机内参检查",
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "点云质量提升",
-            "机器人重复精度检查",
-            "视觉工程逻辑、参数调整",
-        ),
+        [
+            ("eih", "否"),
+            ("workpiece", "有明显的XYZ方向平移"),
+            ("workpiece", "有明显的旋转"),
+        ],
+        "accuracy.vis_013730.eih_no_shift_rotate",
     ),
     (
-        [("quality", "是"), ("workpiece", "有明显的XYZ方向平移"), ("workpiece", "有明显的旋转")],
-        (
-            "相机内参检查",
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "机器人重复精度检查",
-        ),
+        [
+            ("quality", "是"),
+            ("workpiece", "有明显的XYZ方向平移"),
+            ("workpiece", "有明显的旋转"),
+        ],
+        "accuracy.vis_013730.quality_yes_shift_rotate",
     ),
     (
-        [("quality", "否"), ("workpiece", "有明显的XYZ方向平移"), ("workpiece", "有明显的旋转")],
-        (
-            "点云质量提升",
-            "相机内参检查",
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "机器人重复精度检查",
-        ),
+        [
+            ("quality", "否"),
+            ("workpiece", "有明显的XYZ方向平移"),
+            ("workpiece", "有明显的旋转"),
+        ],
+        "accuracy.vis_013730.quality_no_shift_rotate",
     ),
-]
+)
 
 
 def test_VIS_013730(analysis_page: AccuracyErrorAnalysisPage) -> None:
@@ -1164,7 +892,7 @@ def test_VIS_013730(analysis_page: AccuracyErrorAnalysisPage) -> None:
     assert panel.is_open()
 
     actuals: list[tuple[str, ...]] = []
-    for selections, expected in _VIS_013730_CASES:
+    for selections, expected_key in _VIS_013730_CASES:
         panel.clear_all_options()
         _select_intro_choices(panel, selections)
         labels = " + ".join(repr(choice) for _, choice in selections)
@@ -1174,7 +902,9 @@ def test_VIS_013730(analysis_page: AccuracyErrorAnalysisPage) -> None:
         # print(f"选{labels} → 建议检查：{'；'.join(items)}")
         actuals.append(items)
 
-    expecteds = [expected for _, expected in _VIS_013730_CASES]
+    expecteds = [
+        tuple(ui_text(expected_key)) for _, expected_key in _VIS_013730_CASES
+    ]
     assert actuals == expecteds, (
         "建议检查与预期不一致：\n"
         f"实际={actuals}\n"
@@ -1182,7 +912,7 @@ def test_VIS_013730(analysis_page: AccuracyErrorAnalysisPage) -> None:
     )
 
 
-_VIS_013731_CASES: list[tuple[list[tuple[str, str]], tuple[str, ...]]] = [
+_VIS_013731_CASES = (
     (
         [
             ("eih", "是"),
@@ -1190,14 +920,7 @@ _VIS_013731_CASES: list[tuple[list[tuple[str, str]], tuple[str, ...]]] = [
             ("workpiece", "有明显的XYZ方向平移"),
             ("workpiece", "有明显的旋转"),
         ],
-        (
-            "相机内参检查",
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013731.eih_yes_quality_yes_shift_rotate",
     ),
     (
         [
@@ -1206,14 +929,7 @@ _VIS_013731_CASES: list[tuple[list[tuple[str, str]], tuple[str, ...]]] = [
             ("workpiece", "有明显的XYZ方向平移"),
             ("workpiece", "有明显的旋转"),
         ],
-        (
-            "点云质量提升",
-            "相机内参检查",
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013731.eih_yes_quality_no_shift_rotate",
     ),
     (
         [
@@ -1222,14 +938,7 @@ _VIS_013731_CASES: list[tuple[list[tuple[str, str]], tuple[str, ...]]] = [
             ("workpiece", "有明显的XYZ方向平移"),
             ("workpiece", "有明显的旋转"),
         ],
-        (
-            "相机内参检查",
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "点云质量提升",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013731.eih_no_quality_yes_shift_rotate",
     ),
     (
         [
@@ -1238,16 +947,9 @@ _VIS_013731_CASES: list[tuple[list[tuple[str, str]], tuple[str, ...]]] = [
             ("workpiece", "有明显的XYZ方向平移"),
             ("workpiece", "有明显的旋转"),
         ],
-        (
-            "点云质量提升",
-            "相机内参检查",
-            "外参误差评估",
-            "机器人绝对精度检查",
-            "视觉工程逻辑、参数调整",
-            "机器人重复精度检查",
-        ),
+        "accuracy.vis_013731.eih_no_quality_no_shift_rotate",
     ),
-]
+)
 
 
 def test_VIS_013731(analysis_page: AccuracyErrorAnalysisPage) -> None:
@@ -1256,7 +958,7 @@ def test_VIS_013731(analysis_page: AccuracyErrorAnalysisPage) -> None:
     assert panel.is_open()
 
     actuals: list[tuple[str, ...]] = []
-    for selections, expected in _VIS_013731_CASES:
+    for selections, expected_key in _VIS_013731_CASES:
         panel.clear_all_options()
         _select_intro_choices(panel, selections)
         labels = " + ".join(repr(choice) for _, choice in selections)
@@ -1266,7 +968,9 @@ def test_VIS_013731(analysis_page: AccuracyErrorAnalysisPage) -> None:
         # print(f"选{labels} → 建议检查：{'；'.join(items)}")
         actuals.append(items)
 
-    expecteds = [expected for _, expected in _VIS_013731_CASES]
+    expecteds = [
+        tuple(ui_text(expected_key)) for _, expected_key in _VIS_013731_CASES
+    ]
     assert actuals == expecteds, (
         "建议检查与预期不一致：\n"
         f"实际={actuals}\n"
@@ -1276,16 +980,11 @@ def test_VIS_013731(analysis_page: AccuracyErrorAnalysisPage) -> None:
 
 def test_VIS_013732(analysis_page: AccuracyErrorAnalysisPage) -> None:
     """相机首页、内参引导页结构、返回重进及步骤文案。"""
-    expected_steps = [
-        "连接相机",
-        "打开“内参工具”",
-        "检查相机内参",
-        "查看检查结果",
-    ]
+    expected_steps = ui_text("accuracy.intrinsic_steps")
 
     camera = analysis_page.click_camera()
     assert camera.is_open(), "未进入相机首页"
-    assert camera.card_titles() == ["检查相机内参"], (
+    assert camera.card_titles() == ui_text("accuracy.camera_home_cards"), (
         f"相机首页卡片不符：{camera.card_titles()}"
     )
     assert camera.intrinsic_check_label().is_visible()
@@ -1318,18 +1017,20 @@ def test_VIS_013732(analysis_page: AccuracyErrorAnalysisPage) -> None:
             f"{title!r} 的说明被折叠：{description!r}"
         )
 
-    connect_description = descriptions["连接相机"]
+    connect_title, tool_title, check_title, result_title = expected_steps
+    connect_description = descriptions[connect_title]
     assert (
-        "Viewer" in connect_description or "相机" in connect_description
+        "Viewer" in connect_description
+        or ui_text("accuracy.intrinsic_camera_word") in connect_description
     ), f"连接相机说明不符：{connect_description!r}"
-    assert "内参工具" in descriptions["打开“内参工具”"], (
-        f"打开内参工具说明不符：{descriptions['打开“内参工具”']!r}"
+    assert ui_text("accuracy.intrinsic_tool_word") in descriptions[tool_title], (
+        f"打开内参工具说明不符：{descriptions[tool_title]!r}"
     )
-    assert "检查" in descriptions["检查相机内参"], (
-        f"检查相机内参说明不符：{descriptions['检查相机内参']!r}"
+    assert ui_text("accuracy.intrinsic_check_word") in descriptions[check_title], (
+        f"检查相机内参说明不符：{descriptions[check_title]!r}"
     )
-    assert "结果" in descriptions["查看检查结果"], (
-        f"查看检查结果说明不符：{descriptions['查看检查结果']!r}"
+    assert ui_text("accuracy.intrinsic_result_word") in descriptions[result_title], (
+        f"查看检查结果说明不符：{descriptions[result_title]!r}"
     )
 
 
@@ -1349,9 +1050,10 @@ def test_VIS_013733(analysis_page: AccuracyErrorAnalysisPage) -> None:
     assert "…" not in description and "..." not in description, (
         f"连接相机说明被折叠：{description!r}"
     )
-    assert "Viewer" in description or "相机" in description, (
-        f"连接相机说明不符：{description!r}"
-    )
+    assert (
+        "Viewer" in description
+        or ui_text("accuracy.intrinsic_camera_word") in description
+    ), f"连接相机说明不符：{description!r}"
     assert intrinsic.viewer_icon().is_visible(), "Viewer 图标不可见"
 
     open_button = intrinsic.open_viewer_button()
@@ -1366,7 +1068,9 @@ def test_VIS_013735(analysis_page: AccuracyErrorAnalysisPage) -> None:
 
     dh = robot.click_dh_parameter_check()
     assert dh.is_open(), "未进入 DH 参数检查页"
-    assert dh.title_label().window_text().strip() == "DH参数检查"
+    assert dh.title_label().window_text().strip() == ui_text(
+        "accuracy.dh_page_title"
+    )
     assert dh.previous_button().is_visible(), "DH 页上一步按钮不可见"
 
     robot = dh.click_previous()
@@ -1374,9 +1078,8 @@ def test_VIS_013735(analysis_page: AccuracyErrorAnalysisPage) -> None:
 
     absolute = robot.click_absolute_accuracy_check()
     assert absolute.is_open(), "未进入机器人绝对精度检查页"
-    assert (
-        absolute.title_label().window_text().strip()
-        == "机器人绝对精度检查"
+    assert absolute.title_label().window_text().strip() == ui_text(
+        "accuracy.absolute_accuracy_page_title"
     )
     assert absolute.previous_button().is_visible(), (
         "绝对精度页上一步按钮不可见"
@@ -1387,9 +1090,8 @@ def test_VIS_013735(analysis_page: AccuracyErrorAnalysisPage) -> None:
 
     repeat = robot.click_repeatability_check()
     assert repeat.is_open(), "未进入机器人重复精度检查页"
-    assert (
-        repeat.title_label().window_text().strip()
-        == "机器人重复精度检查"
+    assert repeat.title_label().window_text().strip() == ui_text(
+        "accuracy.repeatability_page_title"
     )
     assert repeat.previous_button().is_visible(), (
         "重复精度页上一步按钮不可见"
@@ -1426,7 +1128,9 @@ def test_VIS_013736(analysis_page: AccuracyErrorAnalysisPage) -> None:
     robot = analysis_page.click_robot()
     zero = robot.click_absolute_accuracy_check()
     assert zero.is_open(), "未进入零点检查页"
-    assert zero.title_label().window_text().strip() == "机器人绝对精度检查"
+    assert zero.title_label().window_text().strip() == ui_text(
+        "accuracy.absolute_accuracy_page_title"
+    )
     _assert_text_complete(zero.instruction(), "零点页说明")
     assert zero.previous_button().is_visible(), "零点页上一步不可见"
     assert zero.next_button().is_visible(), "零点页下一步不可见"
@@ -1462,16 +1166,13 @@ def test_VIS_013736(analysis_page: AccuracyErrorAnalysisPage) -> None:
 
     recommend = rotate.click_next()
     assert recommend.is_open(), "未进入绝对精度建议页"
-    assert (
-        recommend.title_label().window_text().strip()
-        == "机器人绝对精度检查"
+    assert recommend.title_label().window_text().strip() == ui_text(
+        "accuracy.absolute_accuracy_page_title"
     )
     texts = tuple(recommend.recommendation_texts())
-    assert texts == (
-        "机器人绝对精度是影响识别和抓取精度的主要因素。",
-        "1. 当通过前序步骤检测到的机器人绝对精度无法满足需求时，请优先联系机器人厂家进行精度校正。\n"
-        "2. 若机器人厂家无法进行精度校正或校正后精度仍然无法满足要求，可尝试在不同位置制作不同的点云模板，或示教不同的抓取点，来补偿机器人绝对精度。",
-    ), f"建议页说明不符：{texts}"
+    assert texts == tuple(ui_text("accuracy.absolute_recommendations")), (
+        f"建议页说明不符：{texts}"
+    )
     assert recommend.previous_button().is_visible(), "建议页上一步不可见"
     assert recommend.detailed_document_label().is_visible(), (
         "建议页详细文档不可见"
@@ -1499,7 +1200,9 @@ def test_VIS_013736(analysis_page: AccuracyErrorAnalysisPage) -> None:
 
 def _assert_repeatability_home(home) -> None:
     assert home.is_open(), "未进入机器人重复精度检查首页"
-    assert home.title_label().window_text().strip() == "机器人重复精度检查"
+    assert home.title_label().window_text().strip() == ui_text(
+        "accuracy.repeatability_page_title"
+    )
     assert home.eih_photo_position_label().is_visible()
     assert home.fixed_grasp_point_label().is_visible()
     assert home.eih_option_button().is_visible()
@@ -1570,10 +1273,9 @@ def test_VIS_013737(analysis_page: AccuracyErrorAnalysisPage) -> None:
 def _assert_extrinsic_home(home) -> None:
     assert home.is_open(), "未进入外参首页"
     titles = home.card_titles()
-    assert titles in (
-        ["EIH外参误差评估", "ETH外参误差评估"],
-        ["EIH外参误差分析", "ETH外参误差分析"],
-    ), f"外参首页卡片不符：{titles}"
+    assert titles in ui_text("accuracy.extrinsic_home_cards"), (
+        f"外参首页卡片不符：{titles}"
+    )
     for title in titles:
         _assert_text_complete(title, "外参卡片标题")
         assert home.card_button(title).is_visible()
@@ -1584,7 +1286,7 @@ def _assert_extrinsic_home(home) -> None:
 
 def _assert_eth_project(project) -> None:
     assert project.is_open(), "未进入 ETH 外参引导页"
-    assert "ETH外参误差" in project.title_label().window_text()
+    assert ui_text("accuracy.eth_title_prefix") in project.title_label().window_text()
     descriptions = project.step_descriptions()
     assert descriptions, "ETH 引导步骤为空"
     for title, description in descriptions.items():
@@ -1614,7 +1316,7 @@ def _assert_eth_recommendations(recommend) -> None:
     for text in texts:
         _assert_text_complete(text, "ETH 建议页说明")
     joined = "\n".join(texts)
-    assert "如果外参精度误差较大，请参考以下建议：" in joined, (
+    assert ui_text("accuracy.eth_recommendation_heading") in joined, (
         f"建议页标题不符：{joined!r}"
     )
     assert recommend.previous_button().is_visible()
@@ -1632,28 +1334,40 @@ def test_VIS_013740(analysis_page: AccuracyErrorAnalysisPage) -> None:
     point_cloud = project.click_next()
     _assert_eth_operation(
         point_cloud,
-        "同步机器人位姿，获取包含标定板点云的场景点云",
+        ui_text("accuracy.eth_operation_point_cloud"),
     )
 
     virtual_tcp = point_cloud.click_next()
-    _assert_eth_operation(virtual_tcp, "创建标定板的虚拟TCP")
+    _assert_eth_operation(
+        virtual_tcp,
+        ui_text("accuracy.eth_operation_virtual_tcp"),
+    )
 
     other_area = virtual_tcp.click_next()
-    _assert_eth_operation(other_area, "工作区域内其他位置外参评估")
+    _assert_eth_operation(
+        other_area,
+        ui_text("accuracy.eth_operation_other_area"),
+    )
 
     recommend = other_area.click_next()
     _assert_eth_recommendations(recommend)
 
     other_area = recommend.click_previous()
-    _assert_eth_operation(other_area, "工作区域内其他位置外参评估")
+    _assert_eth_operation(
+        other_area,
+        ui_text("accuracy.eth_operation_other_area"),
+    )
 
     virtual_tcp = other_area.click_previous()
-    _assert_eth_operation(virtual_tcp, "创建标定板的虚拟TCP")
+    _assert_eth_operation(
+        virtual_tcp,
+        ui_text("accuracy.eth_operation_virtual_tcp"),
+    )
 
     point_cloud = virtual_tcp.click_previous()
     _assert_eth_operation(
         point_cloud,
-        "同步机器人位姿，获取包含标定板点云的场景点云",
+        ui_text("accuracy.eth_operation_point_cloud"),
     )
 
     project = point_cloud.click_previous()
@@ -1663,8 +1377,6 @@ def test_VIS_013740(analysis_page: AccuracyErrorAnalysisPage) -> None:
     _assert_extrinsic_home(home)
  
 
-_POSE_COUNT_ERROR = "元素个数之和为7"
-_POSE_ZERO_ERROR = "接近于空值"
 _POSE_A = "10,20,30,1,0,0,0"
 _POSE_B = "100,200,300,1,0,0,0"
 _POSE_UNEVEN = "1.1,2.22,3.333,1,0,0,0"
@@ -1689,12 +1401,16 @@ def _assert_eval_zero(result: str) -> None:
     assert "X: 0.0 mm" in result, f"单位姿评估应为 0：{result!r}"
     assert "Y: 0.0 mm" in result, f"单位姿评估应为 0：{result!r}"
     assert "Z: 0.0 mm" in result, f"单位姿评估应为 0：{result!r}"
-    assert "改进提示" in result, f"评估结果缺少改进提示：{result!r}"
+    assert ui_text("accuracy.improvement_hint") in result, (
+        f"评估结果缺少改进提示：{result!r}"
+    )
 
 
 def _assert_eval_error(result: str) -> None:
     assert "X:" in result and "mm" in result, f"评估结果缺少误差：{result!r}"
-    assert "改进提示" in result, f"评估结果缺少改进提示：{result!r}"
+    assert ui_text("accuracy.improvement_hint") in result, (
+        f"评估结果缺少改进提示：{result!r}"
+    )
     all_zero = (
         "X: 0.0 mm" in result
         and "Y: 0.0 mm" in result
@@ -1762,21 +1478,22 @@ def test_VIS_013741(analysis_page: AccuracyErrorAnalysisPage) -> None:
 
     # 4. 四元数输入检查
     dialog = evaluation.click_plus()
-    _assert_pose_rejected(dialog, "1,2,3,4,5,6", _POSE_COUNT_ERROR)
-    _assert_pose_rejected(dialog, "1,2,3,4,5,6,7,8", _POSE_COUNT_ERROR)
-    _assert_pose_rejected(dialog, "1,2,3,4,5,6,a", _POSE_COUNT_ERROR)
-    _assert_pose_rejected(dialog, "1,2,3,4,5,6,@", _POSE_COUNT_ERROR)
-    _assert_pose_rejected(dialog, "1,2,3,4,5,6,中", _POSE_COUNT_ERROR)
+    count_error = ui_text("accuracy.pose_count_error")
+    _assert_pose_rejected(dialog, "1,2,3,4,5,6", count_error)
+    _assert_pose_rejected(dialog, "1,2,3,4,5,6,7,8", count_error)
+    _assert_pose_rejected(dialog, "1,2,3,4,5,6,a", count_error)
+    _assert_pose_rejected(dialog, "1,2,3,4,5,6,@", count_error)
+    _assert_pose_rejected(dialog, "1,2,3,4,5,6,中", count_error)
     _assert_pose_rejected(
         dialog,
         "1,2,3,4,5,6,7mm",
-        _POSE_COUNT_ERROR,
-        "范数不接近1",
+        count_error,
+        ui_text("accuracy.pose_norm_error"),
     )
     _assert_pose_rejected(
         dialog,
         "0,0,0,0,0,0,0",
-        _POSE_ZERO_ERROR,
+        ui_text("accuracy.pose_zero_error"),
     )
     set_clipboard_text(_VIZ_POSE)
     dialog.paste()

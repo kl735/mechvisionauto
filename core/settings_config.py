@@ -16,6 +16,8 @@ _CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
 DEFAULT_LINKS_FILE = _CONFIG_DIR / "links.yaml"
 DEFAULT_SETTINGS_FILE = _CONFIG_DIR / "settings.yaml"
 _CAMERA_SN_ENV = "CAMERA_SN"
+_UI_LANGUAGE_ENV = "MECH_UI_LANGUAGE"
+_UI_LANGUAGES = {"zh", "en"}
 
 
 class SettingsConfigurationError(ValueError):
@@ -60,6 +62,7 @@ class DeepLearningSettings:
 class AppSettings:
     """不随路径变化、但仍需集中调整的参数。"""
 
+    ui_language: str
     solution_library: SolutionLibrarySettings
     camera: CameraSettings
     deep_learning: DeepLearningSettings
@@ -135,9 +138,18 @@ def _validate_links(raw: Mapping[str, Any], path: Path) -> AppLinks:
 def _validate_settings(raw: Mapping[str, Any], path: Path) -> AppSettings:
     _check_keys(
         raw,
-        {"schema_version", "solution_library", "camera", "deep_learning"},
+        {
+            "schema_version",
+            "ui_language",
+            "solution_library",
+            "camera",
+            "deep_learning",
+        },
         f"环境配置 {path.name}",
     )
+    ui_language = _text(raw, "ui_language", env_name=_UI_LANGUAGE_ENV)
+    if ui_language not in _UI_LANGUAGES:
+        raise SettingsConfigurationError("ui_language 只能是 zh 或 en")
     library = _group(
         raw,
         "solution_library",
@@ -150,6 +162,7 @@ def _validate_settings(raw: Mapping[str, Any], path: Path) -> AppSettings:
         {"model_package_file"},
     )
     return AppSettings(
+        ui_language=ui_language,
         solution_library=SolutionLibrarySettings(
             version=_version(_text(library, "version"), "solution_library.version"),
             application_template_group_id=_text(

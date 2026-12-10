@@ -12,7 +12,10 @@ import yaml
 
 
 DEFAULT_LOCATOR_FILE = (
-    Path(__file__).resolve().parents[1] / "config" / "ui_locators.yaml"
+    Path(__file__).resolve().parents[1]
+    / "config"
+    / "locators"
+    / "ui_locators.yaml"
 )
 ALLOWED_SELECTOR_FIELDS = {
     "auto_id",
@@ -34,7 +37,7 @@ class LocatorNotFoundError(LookupError):
 
 
 class LocatorConfig:
-    """加载、校验并解析 ``config/ui_locators.yaml`` 中的定位配置。"""
+    """加载、校验并解析 ``config/locators/ui_locators.yaml`` 中的定位配置。"""
 
     _cache: dict[Path, dict[str, Any]] = {}
 

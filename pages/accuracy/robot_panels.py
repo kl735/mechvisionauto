@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import time
 
+from pywinauto.keyboard import send_keys
+
 from pages.pose_input_dialog import PoseInputDialog, clipboard_text
 
 from .base_panels import _AnalysisSubPanel

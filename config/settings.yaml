@@ -1,6 +1,9 @@
 schema_version: 1
 
 # 相机序列号可用环境变量 CAMERA_SN 覆盖。
+# 界面语言可用环境变量 MECH_UI_LANGUAGE 覆盖，只允许 zh 或 en。
+
+ui_language: zh
 
 solution_library:
   version: "2.2.2"
