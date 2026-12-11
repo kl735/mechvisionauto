@@ -11,6 +11,7 @@ from pywinauto import Application
 from pywinauto.keyboard import send_keys
 
 from core.locator_config import LocatorConfig
+from core.ui_text import ui_label
 from utils.window_helper import (
     is_window_visible,
     process_id_from_window,
@@ -50,8 +51,12 @@ def clipboard_text() -> str:
 class PoseInputDialog:
     """封装“位姿输入”对话框及嵌套校验提示。"""
 
-    TITLE = "位姿输入"
     CLASS_NAME = "mmind::Dialog"
+
+    @classmethod
+    def window_title(cls) -> str:
+        """返回当前界面语言下的窗口名称。"""
+        return ui_label("accuracy.pose_input_title")
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -86,6 +91,7 @@ class PoseInputDialog:
         timeout: float = 10,
     ) -> "PoseInputDialog":
         """等待同一进程中的“位姿输入”窗口出现。"""
+        title = cls.window_title()
         process_id = process_id_from_window(reference_hwnd)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
@@ -97,14 +103,14 @@ class PoseInputDialog:
                     window = app.window(handle=hwnd)
                     info = window.element_info
                     if (
-                        info.name == cls.TITLE
+                        info.name == title
                         and info.class_name == cls.CLASS_NAME
                     ):
                         return cls(window, timeout)
                 except Exception:
                     continue
             time.sleep(0.1)
-        raise TimeoutError(f"未出现窗口：{cls.TITLE}")
+        raise TimeoutError(f"未出现窗口：{title}")
 
     def is_open(self) -> bool:
         """位姿输入窗口当前是否可见。"""
@@ -209,12 +215,19 @@ class PoseInputDialog:
                 continue
             message = self.nested_message_text()
             try:
-                criteria = self._criteria("nested_confirm_button")
-                for button in box.descendants(
-                    control_type=criteria["control_type"],
+                clicked = False
+                for criteria in self._locators.criteria(
+                    "pose_input",
+                    "nested_confirm_button",
                 ):
-                    if button.is_visible() and self._matches(button, criteria):
-                        button.click_input()
+                    for button in box.descendants(
+                        control_type=criteria["control_type"],
+                    ):
+                        if button.is_visible() and self._matches(button, criteria):
+                            button.click_input()
+                            clicked = True
+                            break
+                    if clicked:
                         break
             except Exception:
                 time.sleep(0.1)
@@ -233,21 +246,21 @@ class PoseInputDialog:
         wait_window_hidden(self._handle, timeout=self.timeout)
 
     def _matching_button(self, locator_id: str):
-        criteria = self._criteria(locator_id)
+        candidates = self._locators.criteria("pose_input", locator_id)
         deadline = time.monotonic() + self.timeout
         while time.monotonic() < deadline:
             try:
-                for control in self.window.descendants(
-                    control_type=criteria["control_type"],
-                ):
-                    if control.is_visible() and self._matches(control, criteria):
-                        return control
+                for criteria in candidates:
+                    for control in self.window.descendants(
+                        control_type=criteria["control_type"],
+                    ):
+                        if control.is_visible() and self._matches(control, criteria):
+                            return control
             except Exception:
                 pass
             time.sleep(0.1)
-        raise TimeoutError(
-            f"位姿输入窗口中未找到按钮：{criteria.get('title')}"
-        )
+        titles = [item.get("title") for item in candidates]
+        raise TimeoutError(f"位姿输入窗口中未找到按钮：{titles}")
 
     def _nested_message_box(self):
         if not self.is_open():

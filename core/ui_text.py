@@ -55,6 +55,14 @@ def ui_text(key: str, *, texts_path: str | Path | None = None) -> str | list[Any
     return _filled(catalog[key][language], f"{key}.{language}")
 
 
+def ui_label(key: str, *, texts_path: str | Path | None = None) -> str:
+    """返回当前语言下的单条文案，供窗口名和控件 Name 使用。"""
+    value = ui_text(key, texts_path=texts_path)
+    if not isinstance(value, str):
+        raise UiTextError(f"{key} 必须是字符串")
+    return value
+
+
 def _load(path: Path) -> dict[str, dict[str, Any]]:
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))

@@ -14,6 +14,7 @@ from pages.global_variables_page import GlobalVariablesPage
 from pages.light_source_manager_page import LightSourceManagerPage
 from pages.python_package_manager_page import PythonPackageManagerPage
 from core.locator_config import LocatorConfig
+from core.ui_text import ui_label
 
 TWindow = TypeVar("TWindow")
 
@@ -125,7 +126,10 @@ class TitleBar:
     ) -> AccuracyErrorAnalysisPage:
         """从工具箱菜单打开并返回误差分析页面对象。"""
         return self._open_tool(
-            lambda: self.menu_select("工具箱(T)->精度误差分析工具"),
+            lambda: self.menu_select(
+                f"{ui_label('accuracy.menu.toolbox')}->"
+                f"{ui_label('accuracy.menu.tool')}"
+            ),
             AccuracyErrorAnalysisPage,
         )
 
@@ -135,8 +139,8 @@ class TitleBar:
         """从工具箱菜单打开并返回 Python 包管理工具页面对象。"""
         return self._open_tool(
             lambda: self.click_popup_menu_item(
-                "工具箱(T)",
-                "Python包管理工具",
+                ui_label("accuracy.menu.toolbox"),
+                ui_label("accuracy.menu.python_package"),
             ),
             PythonPackageManagerPage,
         )

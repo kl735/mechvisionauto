@@ -1,43 +1,199 @@
 schema_version: 1
 
-# 断言期待文案。zh 为当前中文界面，en 留空。
+# 界面文案。zh 为当前中文界面，en 留空。
 # 当前语言的值为空字符串或空列表时，读取会报错，不回退到另一种语言。
-# 找窗口和点按钮用的标题不在这里。
+# accuracy.window_title 同时用于窗口 Name 断言。
+# 仅有 Name、没有 auto_id 的按钮定位由 Page 传入这些键。
 
 texts:
   accuracy.window_title:
     zh: 误差分析
+    en: Error Analysis
+  accuracy.menu.toolbox:
+    zh: 工具箱(T)
+    en: Toolkit(T)
+  accuracy.menu.tool:
+    zh: 精度误差分析工具
+    en: Error Analysis Tool
+  accuracy.menu.python_package:
+    zh: Python包管理工具
+    en: Python Package Manager
+  accuracy.nav.tool_intro:
+    zh: 工具介绍
+    en: Introduction
+  accuracy.nav.camera:
+    zh: 相机
+    en: Camera
+  accuracy.nav.robot:
+    zh: 机器人
+    en: Robot
+  accuracy.nav.extrinsic:
+    zh: 外参
+    en: Extrinsic parameters
+  accuracy.nav.drift:
+    zh: 视觉系统漂移自校正
+    en: Auto-correct accuracy drift in vision system
+  accuracy.detailed_document:
+    zh: 详细文档
+    en: User manual
+  accuracy.previous_button:
+    zh: 上一步
+    en: Back
+  accuracy.next_button:
+    zh: 下一步
+    en: Next
+  accuracy.open_button:
+    zh: 打开
+    en: Open
+  accuracy.back_button:
+    zh: 返回
+    en: Return
+
+  accuracy.start_making:
+    zh: 开始制作
+    en: Start
+
+  accuracy.choice.yes:
+    zh: 是
+    en: "Yes"
+  accuracy.choice.no:
+    zh: 否
+    en: "No"
+  accuracy.choice.expand:
+    zh: 展开
     en: ""
+  accuracy.choice.collapse:
+    zh: 收起
+    en: ""
+  accuracy.choice.workpiece_near:
+    zh: 位置相近
+    en: Very close
+  accuracy.choice.workpiece_shift:
+    zh: 有明显的XYZ方向平移
+    en: "Translated along the\nX/Y/Z-direction"
+  accuracy.choice.workpiece_rotate:
+    zh: 有明显的旋转
+    en: Rotated
+  accuracy.scene_prompt:
+    zh: 请根据现场实际情况进行如下选择：
+    en: "Please select the option that best describes the on-site situation:"
+  accuracy.point_cloud_quality:
+    zh: 点云质量是否正常?
+    en: Is the point cloud quality good?
+  accuracy.suggested_check:
+    zh: 建议检查
+    en: Troubleshooting recommendations
+  accuracy.evaluate_factors:
+    zh:
+      - 评估影响因素
+      - 重新评估影响因素
+    en:
+      - Analyze possible causes
+      - Re-analyze possible causes
+  accuracy.operation_method:
+    zh: 操作方法
+    en: Operating Instructions
+
+  accuracy.pose_data:
+    zh: 位姿数据
+    en: Pose data
+
+  accuracy.evaluation_result:
+    zh: 评估结果：
+    en: 'Analysis result:'
+
+  accuracy.evaluate_error:
+    zh: 评估误差
+    en: Analyze error
+
+  accuracy.deploy_wizard:
+    zh: 部署向导
+    en: Deployment wizard
+
+  accuracy.drift_compensation:
+    zh: 系统漂移自动补偿
+    en: System drift auto-compensation
+
+  accuracy.robot_model:
+    zh: 机器人型号
+    en: Robot model
+
+  accuracy.deploy_method:
+    zh: 部署方法和机器人控制方式
+    en: Deployment method and robot control mode
+
+  accuracy.build_project:
+    zh: 搭建工程获取标定板位姿
+    en: Build project to obtain calibration board poses
+  accuracy.point_rotation_method:
+    zh: 使用围绕尖点旋转法进行检测
+    en: Check by rotating around a pinpoint
+
+  accuracy.eih_photo_position:
+    zh: EIH拍照点位置检测
+    en: Check with image-capturing position in EIH setup
+  accuracy.fixed_grasp_point:
+    zh: 固定抓取点检测
+    en: Check with fixed pick point in ETH setup
+  accuracy.repeatability_method:
+    zh: 机器人携带相机从不同位置拍摄标定板
+    en: The robot carries the camera to capture images of the calibration board from different positions
+
+  accuracy.eih_extrinsic_page_title:
+    zh: EIH外参误差分析
+    en: Analyze extrinsic parameter error in EIH setup
+
+  accuracy.eth_extrinsic_page_title:
+    zh: ETH外参误差分析
+    en: Analyze extrinsic parameter error in ETH setup
+
+  accuracy.eih_operation_area_hint:
+    zh: 工作区域内不同位置
+    en: different positions in the workspace
+
   accuracy.camera_home_cards:
     zh:
       - 检查相机内参
-    en: []
+    en:
+      - Check intrinsic parameters
   accuracy.robot_home_cards:
     zh:
       - DH参数检查
       - 机器人绝对精度检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check DH parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
   accuracy.extrinsic_home_cards:
     zh:
       - - EIH外参误差评估
         - ETH外参误差评估
       - - EIH外参误差分析
         - ETH外参误差分析
-    en: []
+    en:
+      - - Analyze extrinsic parameter error in EIH setup
+        - Analyze extrinsic parameter error in ETH setup
   accuracy.drift_home_cards:
     zh:
       - - EIH视觉系统漂移自校正
         - 该功能可保障Eye in Hand场景中视觉系统长时间连续运行时的稳定性，减少后期维护成本。
       - - ETH视觉系统漂移自校正
         - 该功能可保障Eye to Hand场景中视觉系统长时间连续运行时的稳定性，减少后期维护成本。
-    en: []
+    en:
+      - - Auto-correct accuracy drift in EIH vision system
+        - This feature ensures the stability of the vision system during long-term continuous operation in an eye-in-hand (EIH) setup, thereby reducing maintenance costs.
+      - - Auto-correct accuracy drift in ETH vision system
+        - This feature ensures the stability of the vision system during long-term continuous operation in an eye-to-hand (ETH) setup, thereby reducing maintenance costs.
+
   accuracy.eih_drift_page_title:
     zh: EIH视觉系统漂移自校正
-    en: ""
+    en: Auto-correct accuracy drift in EIH vision system
+
   accuracy.eth_drift_page_title:
     zh: ETH视觉系统漂移自校正
-    en: ""
+    en: Auto-correct accuracy drift in ETH vision system
+
   accuracy.eih_intro_steps:
     zh:
       - - 采集工位信息
@@ -48,7 +204,16 @@ texts:
         - 在各拍照点统计标定球位姿的重复精度，以确保获得准确可靠的漂移校正数据。
       - - 启用自校正功能
         - 获取机器人程序后，还需启用自校正功能，用于在实际生产过程中校正视觉系统漂移。
-    en: []
+    en:
+      - - Collect workstation data
+        - Collect the calibration board poses on different target object layers, facilitating the calculation of required image-capturing points.
+      - - Fasten calibration spheres
+        - Obtain the recommended locations to fasten the calibration spheres based on the calibration board's location and the recommended robot flange pose.
+      - - Validate image-capturing points
+        - Calculate the repeatability of calibration sphere poses from each image-capturing point to ensure accurate and reliable data for accuracy drift correction.
+      - - Enable auto-correction
+        - After obtaining the robot program, enable the auto-correction function to correct the accuracy drift of the vision system during actual production.
+
   accuracy.eth_intro_steps:
     zh:
       - - 采集工位信息
@@ -61,85 +226,124 @@ texts:
         - 导出机器人程序，供后续在生产过程中采集标定球位姿并生成漂移校正数据。
       - - 启用自校正功能
         - 在视觉工程中的“输出”或“路径规划”步骤中勾选“自动校正视觉系统漂移”参数，用于在实际生产过程中校正视觉系统的漂移。
-    en: []
+    en:
+      - - Collect workstation data
+        - Enter the workstation data such as the camera and calibration sphere to calculate the number and distribution of the image-capturing points for the calibration sphere.
+      - - Plan calibration sphere image-capturing points
+        - Generate the number and distribution of the image-capturing points for the calibration sphere based on workstation data.
+      - - Manually validate image-capturing points
+        - Manually move the robot to each image-capturing point to validate the repeatability of the calibration sphere.
+      - - Generate example program
+        - Export the robot program for collecting calibration sphere poses and generating drift correction data in subsequent production processes.
+      - - Enable auto-correction
+        - Select the Auto-Correct Accuracy Drift in Vision System parameter in the "Output" or the “Path Planning” Step of the vision project to correct the accuracy drift of the vision system during actual production.
+
   accuracy.unsaved_solution_title:
     zh: 当前方案未保存
-    en: ""
+    en: The current solution is not saved
+
   accuracy.unsaved_solution_body:
     zh: 当前方案为临时方案，请先对该方案进行保存。
-    en: ""
+    en: The current solution is a temporary solution. Please save it first.
+
   accuracy.invalid_solution_title:
     zh: 当前方案无效
-    en: ""
+    en: The current solution is invalid
+
   accuracy.invalid_solution_body:
     zh: 请打开已保存且包含受支持的相机采集步骤的方案。
-    en: ""
+    en: Open a saved solution containing a supported camera acquisition Step.
+
   accuracy.confirm_button:
     zh: 确定
-    en: ""
+    en: OK
+
+  accuracy.pose_input_title:
+    zh: 位姿输入
+    en: Pose input
+  accuracy.cancel_button:
+    zh: 取消
+    en: Cancel
   accuracy.evaluate_again_label:
     zh: 评估影响因素
-    en: ""
+    en: Analyze possible causes
   accuracy.dh_page_title:
     zh: DH参数检查
-    en: ""
+    en: Check DH parameters
   accuracy.absolute_accuracy_page_title:
     zh: 机器人绝对精度检查
-    en: ""
+    en: Check robot absolute accuracy
   accuracy.repeatability_page_title:
     zh: 机器人重复精度检查
-    en: ""
+    en: Check robot repeatability
   accuracy.intrinsic_steps:
     zh:
       - 连接相机
       - 打开“内参工具”
       - 检查相机内参
       - 查看检查结果
-    en: []
+    en:
+      - Connect camera
+      - Open intrinsic parameter tool
+      - Check intrinsic parameters
+      - Check result
   accuracy.intrinsic_camera_word:
     zh: 相机
-    en: ""
+    en: camera
   accuracy.intrinsic_tool_word:
     zh: 内参工具
-    en: ""
+    en: Intrinsic Parameter Tool
   accuracy.intrinsic_check_word:
     zh: 检查
-    en: ""
+    en: check
   accuracy.intrinsic_result_word:
     zh: 结果
-    en: ""
+    en: result
   accuracy.absolute_recommendations:
     zh:
       - 机器人绝对精度是影响识别和抓取精度的主要因素。
       - "1. 当通过前序步骤检测到的机器人绝对精度无法满足需求时，请优先联系机器人厂家进行精度校正。\n2. 若机器人厂家无法进行精度校正或校正后精度仍然无法满足要求，可尝试在不同位置制作不同的点云模板，或示教不同的抓取点，来补偿机器人绝对精度。"
-    en: []
+    en:
+      - Absolute accuracy is the primary factor influencing the accuracy of recognition and picking.
+      - '1. If the robot''s absolute accuracy, as determined by the previously outlined steps, cannot meet the requirements, please contact the robot manufacturer for accuracy correction first.
+      
+        2. If the robot manufacturer is unable to rectify the accuracy or the corrected accuracy still cannot meet the requirements, consider creating different point cloud models at different positions or jogging the robot to record different pick points to compensate for the robot''s absolute accuracy.'
+
   accuracy.eth_title_prefix:
     zh: ETH外参误差
-    en: ""
+    en: Analyze extrinsic parameter error in ETH
+
   accuracy.eth_operation_point_cloud:
     zh: 同步机器人位姿，获取包含标定板点云的场景点云
-    en: ""
+    en: Synchronize the pose of the real robot and obtain the scene point cloud containing the calibration board point cloud
+
   accuracy.eth_operation_virtual_tcp:
     zh: 创建标定板的虚拟TCP
-    en: ""
+    en: Create virtual TCP on the calibration board
+
   accuracy.eth_operation_other_area:
     zh: 工作区域内其他位置外参评估
-    en: ""
+    en: Check extrinsic parameters at other positions in the workspace
+
   accuracy.eth_recommendation_heading:
     zh: 如果外参精度误差较大，请参考以下建议：
-    en: ""
+    en: 'If the error of the extrinsic parameters is unacceptable, please refer to the following recommendations:'
+
   accuracy.pose_count_error:
     zh: 元素个数之和为7
-    en: ""
+    en: there are 7 elements
+
   accuracy.pose_zero_error:
     zh: 接近于空值
-    en: ""
+    en: close to null
+
   accuracy.pose_norm_error:
     zh: 范数不接近1
-    en: ""
+    en: norm close to 1
+
   accuracy.improvement_hint:
     zh: 改进提示
-    en: ""
+    en: Improvement tips
 
   accuracy.vis_013728.eih_yes:
     zh:
@@ -147,7 +351,12 @@ texts:
       - 相机内参检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013728.eih_no:
     zh:
       - 机器人绝对精度检查
@@ -156,13 +365,24 @@ texts:
       - 外参误差评估
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013728.workpiece_near:
     zh:
       - 相机内参检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013728.workpiece_shift:
     zh:
       - 相机内参检查
@@ -170,7 +390,13 @@ texts:
       - 点云质量提升
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013728.workpiece_rotate:
     zh:
       - 外参误差评估
@@ -178,19 +404,32 @@ texts:
       - 机器人绝对精度检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013728.quality_yes:
     zh:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 相机内参检查
-    en: []
+    en:
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+
   accuracy.vis_013728.quality_no:
     zh:
       - 点云质量提升
       - 视觉工程逻辑、参数调整
       - 相机内参检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
 
   accuracy.vis_013729.eih_yes_quality_yes:
     zh:
@@ -198,14 +437,24 @@ texts:
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
   accuracy.vis_013729.eih_yes_quality_no:
     zh:
       - 点云质量提升
       - 视觉工程逻辑、参数调整
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
   accuracy.vis_013729.eih_no_quality_yes:
     zh:
       - 机器人绝对精度检查
@@ -214,7 +463,14 @@ texts:
       - 相机内参检查
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
   accuracy.vis_013729.eih_no_quality_no:
     zh:
       - 点云质量提升
@@ -223,14 +479,26 @@ texts:
       - 相机内参检查
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
   accuracy.vis_013729.eih_yes_workpiece_near:
     zh:
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013729.eih_yes_workpiece_shift:
     zh:
       - 相机内参检查
@@ -238,7 +506,13 @@ texts:
       - 点云质量提升
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013729.eih_yes_workpiece_rotate:
     zh:
       - 外参误差评估
@@ -247,7 +521,14 @@ texts:
       - 机器人绝对精度检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013729.eih_no_workpiece_near:
     zh:
       - 机器人绝对精度检查
@@ -256,7 +537,14 @@ texts:
       - 外参误差评估
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013729.eih_no_workpiece_shift:
     zh:
       - 相机内参检查
@@ -265,7 +553,14 @@ texts:
       - 外参误差评估
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013729.eih_no_workpiece_rotate:
     zh:
       - 外参误差评估
@@ -274,14 +569,26 @@ texts:
       - 相机内参检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013729.workpiece_near_quality_yes:
     zh:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
   accuracy.vis_013729.workpiece_shift_quality_yes:
     zh:
       - 相机内参检查
@@ -289,7 +596,13 @@ texts:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check robot repeatability
+
   accuracy.vis_013729.workpiece_rotate_quality_yes:
     zh:
       - 外参误差评估
@@ -298,14 +611,26 @@ texts:
       - 相机内参检查
       - 机器人绝对精度检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+
   accuracy.vis_013729.workpiece_near_quality_no:
     zh:
       - 点云质量提升
       - 视觉工程逻辑、参数调整
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
   accuracy.vis_013729.workpiece_shift_quality_no:
     zh:
       - 点云质量提升
@@ -313,7 +638,13 @@ texts:
       - 机器人绝对精度检查
       - 视觉工程逻辑、参数调整
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check robot repeatability
+
   accuracy.vis_013729.workpiece_rotate_quality_no:
     zh:
       - 点云质量提升
@@ -322,7 +653,13 @@ texts:
       - 相机内参检查
       - 机器人绝对精度检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Analyze extrinsic parameter error
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
 
   accuracy.vis_013730.eih_yes_near_quality_yes:
     zh:
@@ -330,14 +667,24 @@ texts:
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_yes_near_quality_no:
     zh:
       - 点云质量提升
       - 视觉工程逻辑、参数调整
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_no_near_quality_yes:
     zh:
       - 机器人绝对精度检查
@@ -346,7 +693,14 @@ texts:
       - 相机内参检查
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_no_near_quality_no:
     zh:
       - 点云质量提升
@@ -355,7 +709,14 @@ texts:
       - 相机内参检查
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_yes_shift_quality_yes:
     zh:
       - 相机内参检查
@@ -363,7 +724,13 @@ texts:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_yes_shift_quality_no:
     zh:
       - 点云质量提升
@@ -371,7 +738,13 @@ texts:
       - 机器人绝对精度检查
       - 视觉工程逻辑、参数调整
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_no_shift_quality_yes:
     zh:
       - 相机内参检查
@@ -380,7 +753,14 @@ texts:
       - 点云质量提升
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_no_shift_quality_no:
     zh:
       - 点云质量提升
@@ -389,7 +769,14 @@ texts:
       - 视觉工程逻辑、参数调整
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_yes_rotate_quality_yes:
     zh:
       - 外参误差评估
@@ -398,7 +785,14 @@ texts:
       - 相机内参检查
       - 机器人绝对精度检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_yes_rotate_quality_no:
     zh:
       - 点云质量提升
@@ -407,7 +801,14 @@ texts:
       - 相机内参检查
       - 机器人绝对精度检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Analyze extrinsic parameter error
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_no_rotate_quality_yes:
     zh:
       - 外参误差评估
@@ -416,7 +817,14 @@ texts:
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_no_rotate_quality_no:
     zh:
       - 点云质量提升
@@ -425,7 +833,14 @@ texts:
       - 视觉工程逻辑、参数调整
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
   accuracy.vis_013730.eih_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -434,7 +849,14 @@ texts:
       - 点云质量提升
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013730.eih_no_shift_rotate:
     zh:
       - 相机内参检查
@@ -443,7 +865,14 @@ texts:
       - 点云质量提升
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
   accuracy.vis_013730.quality_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -452,7 +881,14 @@ texts:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check robot repeatability
+
   accuracy.vis_013730.quality_no_shift_rotate:
     zh:
       - 点云质量提升
@@ -461,7 +897,13 @@ texts:
       - 机器人绝对精度检查
       - 视觉工程逻辑、参数调整
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check robot repeatability
 
   accuracy.vis_013731.eih_yes_quality_yes_shift_rotate:
     zh:
@@ -471,7 +913,14 @@ texts:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check robot repeatability
+
   accuracy.vis_013731.eih_yes_quality_no_shift_rotate:
     zh:
       - 点云质量提升
@@ -480,7 +929,14 @@ texts:
       - 机器人绝对精度检查
       - 视觉工程逻辑、参数调整
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check robot repeatability
+
   accuracy.vis_013731.eih_no_quality_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -489,7 +945,14 @@ texts:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check robot repeatability
+
   accuracy.vis_013731.eih_no_quality_no_shift_rotate:
     zh:
       - 点云质量提升
@@ -498,4 +961,10 @@ texts:
       - 机器人绝对精度检查
       - 视觉工程逻辑、参数调整
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check robot repeatability

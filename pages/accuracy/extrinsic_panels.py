@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import re
+from core.ui_text import ui_label, ui_text
 
 from .base_panels import _AnalysisSubPanel
 
@@ -11,7 +11,26 @@ from .base_panels import _AnalysisSubPanel
 class _ExtrinsicDetailPanel(_AnalysisSubPanel):
     """EIH/ETH 外参误差分析向导页面公共封装。"""
 
-    PAGE_TITLE = ""
+    PAGE_TITLE_KEY = ""
+
+    @property
+    def PAGE_TITLE(self) -> str:
+        if not self.PAGE_TITLE_KEY:
+            return ""
+        return ui_label(self.PAGE_TITLE_KEY)
+
+    def _title_candidates(self) -> list[str]:
+        titles: list[str] = []
+        if self.PAGE_TITLE:
+            titles.append(self.PAGE_TITLE)
+        cards = ui_text("accuracy.extrinsic_home_cards")
+        index = 0 if "eih" in self.PAGE_TITLE_KEY else 1
+        for variant in cards:
+            if isinstance(variant, list) and len(variant) > index:
+                title = variant[index]
+                if isinstance(title, str) and title not in titles:
+                    titles.append(title)
+        return titles
 
     def root(self):
         """等待页面标志类出现，并返回外参右侧页面。"""
@@ -36,39 +55,48 @@ class _ExtrinsicDetailPanel(_AnalysisSubPanel):
 
     def title_label(self):
         """定位 EIH 或 ETH 外参误差分析/评估标题。"""
-        if self.PAGE_TITLE.endswith("分析"):
-            return self._configured_visible(
-                "text_by_title_re",
-                title_re=re.escape(self.PAGE_TITLE[:-2]) + r"(分析|评估)",
-            )
-        return self._configured_visible("page_title", title=self.PAGE_TITLE)
+        candidates = self._title_candidates()
+        criteria = self._panel_criteria(
+            "page_title",
+            title=candidates[0] if candidates else "",
+        )
+        return self._find_visible(
+            str(criteria["control_type"]),
+            titles=set(candidates),
+        )
 
     def detailed_document_label(self):
         """定位“详细文档”文本。"""
-        return self._configured_visible("detailed_document")
+        return self._visible_label(
+            "detailed_document",
+            "accuracy.detailed_document",
+        )
 
     def previous_button(self):
         """定位“上一步”按钮。"""
-        return self._configured_visible("previous_button")
+        return self._visible_label(
+            "previous_button",
+            "accuracy.previous_button",
+        )
 
     def next_button(self):
         """定位“下一步”按钮。"""
-        return self._configured_visible("next_button")
+        return self._visible_label("next_button", "accuracy.next_button")
 
     def has_next_button(self) -> bool:
         """判断当前页面是否包含“下一步”按钮。"""
+        next_title = ui_label("accuracy.next_button")
         return any(
             control.is_visible()
-            and control.window_text().strip() == "下一步"
+            and control.window_text().strip() == next_title
             for control in self.root().descendants(control_type="Button")
         )
 
     def description_texts(self) -> list[str]:
         """返回页面标题与“详细文档”之外的内容文本。"""
         excluded = {
-            self.PAGE_TITLE,
-            self.PAGE_TITLE.replace("分析", "评估"),
-            "详细文档",
+            *self._title_candidates(),
+            ui_label("accuracy.detailed_document"),
         }
         return [
             text
@@ -117,11 +145,11 @@ class EihProjectPanel(_ExtrinsicDetailPanel):
     """封装 EIH 外参分析的工程搭建页面。"""
 
     ROOT_CLASS = "mmind::EihProjectPage"
-    PAGE_TITLE = "EIH外参误差分析"
+    PAGE_TITLE_KEY = "accuracy.eih_extrinsic_page_title"
 
     def project_setup_label(self):
         """定位“搭建工程获取标定板位姿”标题。"""
-        return self._configured_visible("build_project")
+        return self._visible_label("build_project", "accuracy.build_project")
 
     def step_indexes(self) -> list[str]:
         """返回工程搭建页可见的步骤序号，期望为 01–05。"""
@@ -157,15 +185,16 @@ class EihOperationPanel(_ExtrinsicDetailPanel):
     """封装 EIH 外参分析的位姿采集操作页面。"""
 
     ROOT_CLASS = "mmind::EihOperationPage"
-    PAGE_TITLE = "EIH外参误差分析"
+    PAGE_TITLE_KEY = "accuracy.eih_extrinsic_page_title"
 
     def instruction(self) -> str:
         """返回 EIH 位姿采集操作说明。"""
         descriptions = self.description_texts()
         if not descriptions:
             raise RuntimeError("EIH操作页面未找到说明文字")
+        hint = ui_label("accuracy.eih_operation_area_hint").replace(" ", "")
         for text in descriptions:
-            if "工作区域内不同位置" in text.replace(" ", ""):
+            if hint in text.replace(" ", ""):
                 return text
         return descriptions[-1]
 
@@ -190,11 +219,11 @@ class EihEvaluationPanel(_ExtrinsicDetailPanel):
     """封装 EIH 外参误差的位姿数据评估页面。"""
 
     ROOT_CLASS = "mmind::EihEvaluationPage"
-    PAGE_TITLE = "EIH外参误差分析"
+    PAGE_TITLE_KEY = "accuracy.eih_extrinsic_page_title"
 
     def pose_data_label(self):
         """定位“位姿数据”文本。"""
-        return self._configured_visible("pose_data")
+        return self._visible_label("pose_data", "accuracy.pose_data")
 
     def pose_table(self):
         """定位 EIH 标定板位姿数据表格。"""
@@ -202,11 +231,17 @@ class EihEvaluationPanel(_ExtrinsicDetailPanel):
 
     def result_label(self):
         """定位“评估结果：”文本。"""
-        return self._configured_visible("evaluation_result")
+        return self._visible_label(
+            "evaluation_result",
+            "accuracy.evaluation_result",
+        )
 
     def evaluate_error_button(self):
         """定位“评估误差”按钮。"""
-        return self._configured_visible("evaluate_error_button")
+        return self._visible_label(
+            "evaluate_error_button",
+            "accuracy.evaluate_error",
+        )
 
     def table_header_names(self) -> list[str]:
         """返回 EIH 位姿表格列标题。"""
@@ -243,7 +278,7 @@ class EthProjectPanel(_ExtrinsicDetailPanel):
     """封装 ETH 外参分析的工程搭建页面。"""
 
     ROOT_CLASS = "mmind::EthProjectPage"
-    PAGE_TITLE = "ETH外参误差分析"
+    PAGE_TITLE_KEY = "accuracy.eth_extrinsic_page_title"
 
     def step_descriptions(self) -> dict[str, str]:
         """返回 ETH 工程搭建步骤及说明。"""
@@ -278,14 +313,20 @@ class _EthOperationPanel(_ExtrinsicDetailPanel):
 
     def operation_method_label(self):
         """定位“操作方法”文本。"""
-        return self._configured_visible("operation_method")
+        return self._visible_label(
+            "operation_method",
+            "accuracy.operation_method",
+        )
 
     def operation_steps(self) -> str:
         """返回当前页面的完整操作步骤。"""
         descriptions = [
             text
             for text in self.description_texts()
-            if text not in {self.operation_title(), "操作方法"}
+            if text not in {
+                self.operation_title(),
+                ui_label("accuracy.operation_method"),
+            }
         ]
         if not descriptions:
             raise RuntimeError("ETH操作页面未找到操作步骤")
@@ -296,7 +337,7 @@ class EthPointCloudPanel(_EthOperationPanel):
     """封装 ETH 获取标定板场景点云页面。"""
 
     ROOT_CLASS = "mmind::PointCloudPage"
-    PAGE_TITLE = "ETH外参误差分析"
+    PAGE_TITLE_KEY = "accuracy.eth_extrinsic_page_title"
 
     def click_previous(self) -> EthProjectPanel:
         """返回 ETH 工程搭建页面。"""
@@ -319,7 +360,7 @@ class EthVirtualTcpPanel(_EthOperationPanel):
     """封装 ETH 创建标定板虚拟 TCP 页面。"""
 
     ROOT_CLASS = "mmind::VirtualTcpPage"
-    PAGE_TITLE = "ETH外参误差分析"
+    PAGE_TITLE_KEY = "accuracy.eth_extrinsic_page_title"
 
     def click_previous(self) -> EthPointCloudPanel:
         """返回 ETH 场景点云获取页面。"""
@@ -342,7 +383,7 @@ class EthOtherAreaPanel(_EthOperationPanel):
     """封装 ETH 工作区域其他位置外参评估页面。"""
 
     ROOT_CLASS = "mmind::OtherAreaPage"
-    PAGE_TITLE = "ETH外参误差分析"
+    PAGE_TITLE_KEY = "accuracy.eth_extrinsic_page_title"
 
     def click_previous(self) -> EthVirtualTcpPanel:
         """返回创建标定板虚拟 TCP 页面。"""
@@ -365,7 +406,7 @@ class EthRecommendationsPanel(_ExtrinsicDetailPanel):
     """封装 ETH 外参误差分析最终建议页面。"""
 
     ROOT_CLASS = "mmind::EthRecommendationsPage"
-    PAGE_TITLE = "ETH外参误差分析"
+    PAGE_TITLE_KEY = "accuracy.eth_extrinsic_page_title"
 
     def recommendation_texts(self) -> list[str]:
         """返回 ETH 外参误差处理建议。"""
@@ -397,16 +438,16 @@ class ExtrinsicParametersPanel(_AnalysisSubPanel):
 
     def eih_extrinsic_analysis_button(self):
         """定位“EIH外参误差评估/分析”卡片按钮。"""
+        cards = ui_text("accuracy.extrinsic_home_cards")
         return self._card_button_named(
-            "EIH外参误差评估",
-            "EIH外参误差分析",
+            *(variant[0] for variant in cards if isinstance(variant, list)),
         )
 
     def eth_extrinsic_analysis_button(self):
         """定位“ETH外参误差评估/分析”卡片按钮。"""
+        cards = ui_text("accuracy.extrinsic_home_cards")
         return self._card_button_named(
-            "ETH外参误差评估",
-            "ETH外参误差分析",
+            *(variant[1] for variant in cards if isinstance(variant, list)),
         )
 
     def click_eih_extrinsic_analysis(self) -> EihProjectPanel:

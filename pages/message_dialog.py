@@ -8,6 +8,7 @@ import time
 from pywinauto import Application
 
 from core.locator_config import LocatorConfig
+from core.ui_text import ui_label
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -53,16 +54,14 @@ class StyledMessageDialog:
                     ):
                         continue
                     dialog = cls(window, timeout)
-                    if (
-                        not cls.EXPECTED_TEXT
-                        or cls.EXPECTED_TEXT in dialog.message_text()
-                    ):
+                    expected = cls.expected_text()
+                    if not expected or expected in dialog.message_text():
                         return dialog
                 except Exception:
                     continue
             time.sleep(0.1)
         raise TimeoutError(
-            f"未出现提示框：{cls.EXPECTED_TEXT or cls.MESSAGE_BOX_CLASS}"
+            f"未出现提示框：{cls.expected_text() or cls.MESSAGE_BOX_CLASS}"
         )
 
     def message_text(self) -> str:
@@ -81,6 +80,11 @@ class StyledMessageDialog:
             for button in self.window.descendants(control_type="Button")
             if button.is_visible() and button.window_text().strip()
         ]
+
+    @classmethod
+    def expected_text(cls) -> str:
+        """返回当前语言下用于识别该提示框的文案。"""
+        return cls.EXPECTED_TEXT
 
     def confirm_button(self):
         """定位“确定”按钮。"""
@@ -116,15 +120,17 @@ class DuplicateNameDialog(StyledMessageDialog):
 class UnsavedSolutionDialog(StyledMessageDialog):
     """封装未保存临时方案时点击“开始制作”弹出的提示框。"""
 
-    EXPECTED_TEXT = "当前方案未保存"
-    BODY_TEXT = "当前方案为临时方案，请先对该方案进行保存。"
+    @classmethod
+    def expected_text(cls) -> str:
+        return ui_label("accuracy.unsaved_solution_title")
 
 
 class InvalidDriftSolutionDialog(StyledMessageDialog):
     """封装方案缺少相机采集步骤时点击“开始制作”弹出的提示框。"""
 
-    EXPECTED_TEXT = "当前方案无效"
-    BODY_TEXT = "请打开已保存且包含受支持的相机采集步骤的方案。"
+    @classmethod
+    def expected_text(cls) -> str:
+        return ui_label("accuracy.invalid_solution_title")
 
 
 class DeleteGlobalVariableDialog(StyledMessageDialog):

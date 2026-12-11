@@ -5,13 +5,21 @@ from __future__ import annotations
 
 import time
 
+from core.ui_text import ui_label
+
 from .base_panels import _AnalysisSubPanel
 
 
 class _DriftDetailPanel(_AnalysisSubPanel):
     """EIH/ETH 视觉系统漂移自校正向导页面公共封装。"""
 
-    PAGE_TITLE = ""
+    PAGE_TITLE_KEY = ""
+
+    @property
+    def PAGE_TITLE(self) -> str:
+        if not self.PAGE_TITLE_KEY:
+            return ""
+        return ui_label(self.PAGE_TITLE_KEY)
 
     def root(self):
         """等待页面标志类出现。"""
@@ -32,11 +40,17 @@ class _DriftDetailPanel(_AnalysisSubPanel):
 
     def detailed_document_label(self):
         """定位“详细文档”文本。"""
-        return self._configured_visible("detailed_document")
+        return self._visible_label(
+            "detailed_document",
+            "accuracy.detailed_document",
+        )
 
     def start_making_button(self):
         """定位底部“开始制作”按钮。"""
-        return self._configured_visible("start_making_button")
+        return self._visible_label(
+            "start_making_button",
+            "accuracy.start_making",
+        )
 
     def click_start_making(self) -> None:
         """点击底部“开始制作”。"""
@@ -45,7 +59,7 @@ class _DriftDetailPanel(_AnalysisSubPanel):
 
     def back_button(self):
         """定位底部“返回”按钮。"""
-        return self._configured_visible("back_button")
+        return self._visible_label("back_button", "accuracy.back_button")
 
     def previous_button(self):
         """定位底部返回入口页的按钮（介绍页为“返回”）。"""
@@ -53,21 +67,24 @@ class _DriftDetailPanel(_AnalysisSubPanel):
 
     def wizard_label(self):
         """定位“部署向导”文本。"""
-        return self._configured_visible("deploy_wizard")
+        return self._visible_label("deploy_wizard", "accuracy.deploy_wizard")
 
     def compensation_label(self):
         """定位“系统漂移自动补偿”文本。"""
-        return self._configured_visible("drift_compensation")
+        return self._visible_label(
+            "drift_compensation",
+            "accuracy.drift_compensation",
+        )
 
     def intro_description(self) -> str:
         """返回标题下方功能说明。"""
         excluded = {
             self.PAGE_TITLE,
-            "详细文档",
-            "部署向导",
-            "系统漂移自动补偿",
-            "机器人型号",
-            "部署方法和机器人控制方式",
+            ui_label("accuracy.detailed_document"),
+            ui_label("accuracy.deploy_wizard"),
+            ui_label("accuracy.drift_compensation"),
+            ui_label("accuracy.robot_model"),
+            ui_label("accuracy.deploy_method"),
         }
         for control in self.root().descendants(control_type="Text"):
             if not control.is_visible():
@@ -128,37 +145,41 @@ class EihDriftIntroductionPanel(_DriftDetailPanel):
     """封装 EIH 视觉系统漂移自校正介绍页。"""
 
     ROOT_CLASS = "mmind::EihDriftIntroductionPage"
-    PAGE_TITLE = "EIH视觉系统漂移自校正"
+    PAGE_TITLE_KEY = "accuracy.eih_drift_page_title"
 
 
 class EthDriftIntroductionPanel(_DriftDetailPanel):
     """封装 ETH 视觉系统漂移自校正介绍页。"""
 
     ROOT_CLASS = "mmind::EthDriftIntroductionPage"
-    PAGE_TITLE = "ETH视觉系统漂移自校正"
+    PAGE_TITLE_KEY = "accuracy.eth_drift_page_title"
 
     def robot_model_label(self):
         """定位“机器人型号”文本。"""
-        return self._configured_visible("robot_model")
+        return self._visible_label("robot_model", "accuracy.robot_model")
 
     def deploy_method_label(self):
         """定位“部署方法和机器人控制方式”文本。"""
-        return self._configured_visible("deploy_method")
+        return self._visible_label("deploy_method", "accuracy.deploy_method")
 
 
 class DriftCorrectionPanel(_AnalysisSubPanel):
     """封装“视觉系统漂移自校正”右侧入口页面。"""
 
     ROOT_CLASS = "mmind::DriftCorrectionPage"
-    NAV_TITLE = "视觉系统漂移自校正"
+    NAV_TITLE_KEY = "accuracy.nav.drift"
+
+    @property
+    def NAV_TITLE(self) -> str:
+        return ui_label(self.NAV_TITLE_KEY)
 
     def eih_drift_correction_button(self):
         """定位“EIH视觉系统漂移自校正”卡片按钮。"""
-        return self.card_button("EIH视觉系统漂移自校正")
+        return self.card_button(ui_label("accuracy.eih_drift_page_title"))
 
     def eth_drift_correction_button(self):
         """定位“ETH视觉系统漂移自校正”卡片按钮。"""
-        return self.card_button("ETH视觉系统漂移自校正")
+        return self.card_button(ui_label("accuracy.eth_drift_page_title"))
 
     def click_eih_drift_correction(self) -> EihDriftIntroductionPanel:
         """点击 EIH 卡片并进入介绍页。"""

@@ -15,7 +15,19 @@ from pages.message_dialog import (
 )
 from pages.pose_input_dialog import PoseInputDialog, set_clipboard_text
 from core.settings_config import load_links
-from core.ui_text import ui_text
+from core.ui_text import ui_label, ui_text
+
+_CHOICE_KEYS = {
+    "是": "accuracy.choice.yes",
+    "否": "accuracy.choice.no",
+    "位置相近": "accuracy.choice.workpiece_near",
+    "有明显的XYZ方向平移": "accuracy.choice.workpiece_shift",
+    "有明显的旋转": "accuracy.choice.workpiece_rotate",
+}
+
+
+def _choice(token: str) -> str:
+    return ui_label(_CHOICE_KEYS[token])
 from utils.browser_helper import (
     close_browser_window,
     wait_for_docs_url_containing,
@@ -130,16 +142,10 @@ def test_navigation_panels_visible(
     assert drift_panel.is_open()
     assert drift_panel.card_titles() == [
         card[0] for card in ui_text("accuracy.drift_home_cards")
-    ]
+    ], f"误差分析-视觉系统漂移自校正首页卡片不符：{drift_panel.card_titles()}"
+
     assert drift_panel.eih_drift_correction_button().is_visible()
     assert drift_panel.eth_drift_correction_button().is_visible()
-
-
-# 卡片标题仍用于点击定位，断言文案从 ui_texts 读取。
-_DRIFT_HOME_CLICK_TITLES = (
-    "EIH视觉系统漂移自校正",
-    "ETH视觉系统漂移自校正",
-)
 
 
 def test_drift_correction_home_from_tool_intro(
@@ -152,7 +158,7 @@ def test_drift_correction_home_from_tool_intro(
 
     drift_panel = analysis_page.click_drift_correction()
     assert drift_panel.is_open(), "未进入视觉系统漂移自校正首页"
-    assert analysis_page.is_navigation_open("视觉系统漂移自校正"), (
+    assert analysis_page.is_navigation_open(ui_label("accuracy.nav.drift")), (
         "左侧导航未选中视觉系统漂移自校正"
     )
 
@@ -161,24 +167,13 @@ def test_drift_correction_home_from_tool_intro(
     assert titles == [card[0] for card in expected_cards], (
         f"首页卡片不符：{titles}"
     )
-    for title, card in zip(
-        _DRIFT_HOME_CLICK_TITLES,
-        expected_cards,
-        strict=True,
-    ):
+    for card in expected_cards:
+        title = card[0]
         button = drift_panel.card_button(title)
         assert button.is_visible(), f"{title} 卡片不可见"
         assert button.is_enabled(), f"{title} 卡片不可点"
         texts = drift_panel.card_texts(title)
         assert texts == card, f"{title} 卡片文案不符：{texts}"
-
-
-_EIH_INTRO_CLICK_TITLES = (
-    "采集工位信息",
-    "固定标定球",
-    "验证拍照点",
-    "启用自校正功能",
-)
 
 
 def test_eih_drift_introduction_from_home(
@@ -214,11 +209,8 @@ def test_eih_drift_introduction_from_home(
     assert len(icons) == len(expected_steps), (
         f"步骤序号图数量不符：{len(icons)}"
     )
-    for title, step in zip(
-        _EIH_INTRO_CLICK_TITLES,
-        expected_steps,
-        strict=True,
-    ):
+    for step in expected_steps:
+        title = step[0]
         button = intro.card_button(title)
         assert button.is_visible(), f"{title} 步骤卡片不可见"
         texts = intro.card_texts(title)
@@ -258,15 +250,6 @@ def test_eih_start_making_unsaved_solution(
     assert intro.start_making_button().is_enabled(), "关闭提示后开始制作不可点"
 
 
-_ETH_INTRO_CLICK_TITLES = (
-    "采集工位信息",
-    "规划标定球拍照点",
-    "手动验证拍照点",
-    "生成样例程序",
-    "启用自校正功能",
-)
-
-
 def test_eth_drift_introduction_from_home(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
@@ -304,11 +287,8 @@ def test_eth_drift_introduction_from_home(
     assert len(icons) == len(expected_steps), (
         f"步骤序号图数量不符：{len(icons)}"
     )
-    for title, step in zip(
-        _ETH_INTRO_CLICK_TITLES,
-        expected_steps,
-        strict=True,
-    ):
+    for step in expected_steps:
+        title = step[0]
         button = intro.card_button(title)
         assert button.is_visible(), f"{title} 步骤卡片不可见"
         texts = intro.card_texts(title)
@@ -531,13 +511,13 @@ def test_tool_introduction_questionnaire(
     panel = analysis_page.click_tool_introduction()
     assert panel.is_open()
 
-    eih_yes = panel.eih_same_position_option("是")
-    eih_no = panel.eih_same_position_option("否")
-    near = panel.workpiece_position_option("位置相近")
-    translate = panel.workpiece_position_option("有明显的XYZ方向平移")
-    rotate = panel.workpiece_position_option("有明显的旋转")
-    quality_yes = panel.point_cloud_quality_option("是")
-    quality_no = panel.point_cloud_quality_option("否")
+    eih_yes = panel.eih_same_position_option(_choice("是"))
+    eih_no = panel.eih_same_position_option(_choice("否"))
+    near = panel.workpiece_position_option(_choice("位置相近"))
+    translate = panel.workpiece_position_option(_choice("有明显的XYZ方向平移"))
+    rotate = panel.workpiece_position_option(_choice("有明显的旋转"))
+    quality_yes = panel.point_cloud_quality_option(_choice("是"))
+    quality_no = panel.point_cloud_quality_option(_choice("否"))
 
     for option in (
         eih_yes,
@@ -555,54 +535,54 @@ def test_tool_introduction_questionnaire(
     assert panel.suggested_check_items() == [], "建议检查默认应为空"
     assert panel.suggested_check_label().is_visible()
 
-    panel.select_eih_same_position("是")
+    panel.select_eih_same_position(_choice("是"))
     assert panel.option_toggle_state(eih_yes) == 1
-    panel.select_eih_same_position("否")
+    panel.select_eih_same_position(_choice("否"))
     assert panel.option_toggle_state(eih_no) == 1
     assert panel.option_toggle_state(eih_yes) == 0
 
-    panel.select_workpiece_position("位置相近")
+    panel.select_workpiece_position(_choice("位置相近"))
     assert panel.option_toggle_state(near) == 1
-    panel.select_workpiece_position("有明显的XYZ方向平移")
+    panel.select_workpiece_position(_choice("有明显的XYZ方向平移"))
     assert panel.option_toggle_state(translate) == 1
     assert panel.option_toggle_state(near) == 0
-    panel.select_workpiece_position("有明显的旋转")
+    panel.select_workpiece_position(_choice("有明显的旋转"))
     assert panel.option_toggle_state(translate) == 1
     assert panel.option_toggle_state(rotate) == 1
     assert panel.option_toggle_state(near) == 0
-    panel.select_workpiece_position("位置相近")
+    panel.select_workpiece_position(_choice("位置相近"))
     assert panel.option_toggle_state(near) == 1
     assert panel.option_toggle_state(translate) == 0
     assert panel.option_toggle_state(rotate) == 0
 
-    panel.select_point_cloud_quality("是")
+    panel.select_point_cloud_quality(_choice("是"))
     assert panel.option_toggle_state(quality_yes) == 1
-    panel.select_point_cloud_quality("否")
+    panel.select_point_cloud_quality(_choice("否"))
     assert panel.option_toggle_state(quality_no) == 1
     assert panel.option_toggle_state(quality_yes) == 0
 
-    panel.select_eih_same_position("是")
-    panel.deselect_eih_same_position("是")
+    panel.select_eih_same_position(_choice("是"))
+    panel.deselect_eih_same_position(_choice("是"))
     assert panel.option_toggle_state(eih_yes) == 0, "再次点击未能取消选中"
 
     panel.clear_all_options()
     assert not panel.is_evaluate_enabled(), "取消全部选项后评估按钮应为禁用"
-    panel.select_eih_same_position("是")
+    panel.select_eih_same_position(_choice("是"))
     assert panel.is_evaluate_enabled(), "选中选项后评估按钮应变为可用"
-    panel.deselect_eih_same_position("是")
+    panel.deselect_eih_same_position(_choice("是"))
     assert not panel.is_evaluate_enabled(), "取消选中后评估按钮应再次禁用"
 
-    panel.select_eih_same_position("否")
-    panel.select_workpiece_position("有明显的XYZ方向平移")
-    panel.select_point_cloud_quality("否")
+    panel.select_eih_same_position(_choice("否"))
+    panel.select_workpiece_position(_choice("有明显的XYZ方向平移"))
+    panel.select_point_cloud_quality(_choice("否"))
     panel.click_evaluate()
     first_items = panel.suggested_check_items()
     assert first_items, "评估后建议检查结果为空"
     assert ui_text("accuracy.evaluate_again_label") in panel.evaluate_button_text()
 
-    panel.select_eih_same_position("是")
-    panel.select_workpiece_position("位置相近")
-    panel.select_point_cloud_quality("是")
+    panel.select_eih_same_position(_choice("是"))
+    panel.select_workpiece_position(_choice("位置相近"))
+    panel.select_point_cloud_quality(_choice("是"))
     panel.click_evaluate()
     second_items = panel.suggested_check_items()
     assert second_items, "重新评估后建议检查结果为空"
@@ -675,11 +655,11 @@ def test_VIS_013728(
     for kind, choice, expected_key in _VIS_013728_CASES:
         panel.clear_all_options()
         if kind == "eih":
-            panel.select_eih_same_position(choice)
+            panel.select_eih_same_position(_choice(choice))
         elif kind == "workpiece":
-            panel.select_workpiece_position(choice)
+            panel.select_workpiece_position(_choice(choice))
         else:
-            panel.select_point_cloud_quality(choice)
+            panel.select_point_cloud_quality(_choice(choice))
         assert panel.is_evaluate_enabled(), f"只选{choice!r}后评估按钮仍禁用"
         panel.click_evaluate()
         items = tuple(panel.suggested_check_items())
@@ -768,12 +748,13 @@ _VIS_013729_CASES = (
 
 def _select_intro_choices(panel, selections: list[tuple[str, str]]) -> None:
     for kind, choice in selections:
+        label = _choice(choice)
         if kind == "eih":
-            panel.select_eih_same_position(choice)
+            panel.select_eih_same_position(label)
         elif kind == "workpiece":
-            panel.select_workpiece_position(choice)
+            panel.select_workpiece_position(label)
         else:
-            panel.select_point_cloud_quality(choice)
+            panel.select_point_cloud_quality(label)
 
 
 def test_VIS_013729(analysis_page: AccuracyErrorAnalysisPage) -> None:
@@ -899,7 +880,6 @@ def test_VIS_013730(analysis_page: AccuracyErrorAnalysisPage) -> None:
         assert panel.is_evaluate_enabled(), f"选{labels}后评估按钮仍禁用"
         panel.click_evaluate()
         items = tuple(panel.suggested_check_items())
-        # print(f"选{labels} → 建议检查：{'；'.join(items)}")
         actuals.append(items)
 
     expecteds = [
@@ -1041,7 +1021,7 @@ def test_VIS_013733(analysis_page: AccuracyErrorAnalysisPage) -> None:
 
     intrinsic = camera.click_intrinsic_check()
     assert intrinsic.is_open(), "未进入相机内参引导页"
-    assert intrinsic.card_button("连接相机").is_visible(), (
+    assert intrinsic.card_button(ui_text("accuracy.intrinsic_steps")[0]).is_visible(), (
         "连接相机卡片不可见"
     )
 

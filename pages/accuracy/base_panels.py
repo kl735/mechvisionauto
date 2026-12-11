@@ -7,6 +7,8 @@ import re
 import time
 from typing import TYPE_CHECKING
 
+from core.ui_text import UiTextError, ui_label, ui_text
+
 if TYPE_CHECKING:
     from .accuracy_error_analysis_page import AccuracyErrorAnalysisPage
 
@@ -82,6 +84,7 @@ class _AnalysisSubPanel:
         self,
         control_type: str,
         title: str | None = None,
+        titles: set[str] | None = None,
         title_re: str | None = None,
         class_name: str | None = None,
         found_index: int = 0,
@@ -90,6 +93,11 @@ class _AnalysisSubPanel:
         """在指定容器内按条件查找可见控件。"""
         scope = self.root() if container is None else container
         pattern = re.compile(title_re) if title_re is not None else None
+        allowed = None
+        if titles is not None:
+            allowed = {item for item in titles if item}
+        elif title is not None:
+            allowed = {title}
         deadline = time.monotonic() + self.page.timeout
         while time.monotonic() < deadline:
             matches = []
@@ -97,7 +105,7 @@ class _AnalysisSubPanel:
                 if not control.is_visible():
                     continue
                 text = control.window_text().strip()
-                if title is not None and text != title:
+                if allowed is not None and text not in allowed:
                     continue
                 if pattern is not None and not pattern.fullmatch(text):
                     continue
@@ -113,9 +121,17 @@ class _AnalysisSubPanel:
 
         raise TimeoutError(
             f"{self.ROOT_CLASS} 中未找到控件："
-            f"type={control_type!r}, title={title!r}, "
+            f"type={control_type!r}, title={title!r}, titles={titles!r}, "
             f"title_re={title_re!r}, class_name={class_name!r}, "
             f"found_index={found_index}"
+        )
+
+    def _visible_label(self, locator_id: str, key: str, **kwargs):
+        """用文案键定位 YAML 中带 ``{title}`` 的控件。"""
+        return self._configured_visible(
+            locator_id,
+            title=ui_label(key),
+            **kwargs,
         )
 
     def _panel_criteria(self, locator_id: str, **values) -> dict[str, object]:
@@ -253,19 +269,22 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
             except Exception:
                 continue
             text = control.window_text().strip()
-            if text in ("评估影响因素", "重新评估影响因素"):
+            if text in set(ui_text("accuracy.evaluate_factors")):
                 continue
-            if text in ("展开", "收起"):
+            named = set()
+            for key in ("accuracy.choice.expand", "accuracy.choice.collapse"):
+                try:
+                    named.add(ui_label(key))
+                except UiTextError:
+                    continue
+            if text and text in named:
                 return control
             rect = control.rectangle()
             inside = (
                 banner_rect.left <= rect.left
                 and rect.right <= banner_rect.right + 8
-                and abs(
-                    (rect.top + rect.bottom) / 2
-                    - (banner_rect.top + banner_rect.bottom) / 2
-                )
-                <= 24
+                and rect.top >= banner_rect.top - 8
+                and rect.bottom <= banner_rect.bottom + 8
             )
             compact = rect.width() <= 80 and rect.height() <= 80
             if inside and compact:
@@ -311,15 +330,30 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
 
     def prompt_label(self):
         """定位现场情况选择提示文本。"""
-        return self._configured_visible(
+        return self._visible_label(
             "scene_prompt",
+            "accuracy.scene_prompt",
             container=self.scroll_area(),
+        )
+
+    def _yes_no_choices(self) -> tuple[str, str]:
+        return (
+            ui_label("accuracy.choice.yes"),
+            ui_label("accuracy.choice.no"),
+        )
+
+    def _workpiece_choices(self) -> tuple[str, str, str]:
+        return (
+            ui_label("accuracy.choice.workpiece_near"),
+            ui_label("accuracy.choice.workpiece_shift"),
+            ui_label("accuracy.choice.workpiece_rotate"),
         )
 
     def eih_same_position_option(self, choice: str):
         """定位第 1 题的“是”或“否”选项。"""
-        if choice not in ("是", "否"):
-            raise ValueError(f"不支持的选项：{choice!r}，可选 '是' / '否'")
+        valid = self._yes_no_choices()
+        if choice not in valid:
+            raise ValueError(f"不支持的选项：{choice!r}，可选 {valid!r}")
         return self._configured_visible(
             "checkbox",
             title=choice,
@@ -329,7 +363,7 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
 
     def workpiece_position_option(self, choice: str):
         """定位第 2 题的工件位置关系选项。"""
-        valid = ("位置相近", "有明显的XYZ方向平移", "有明显的旋转")
+        valid = self._workpiece_choices()
         if choice not in valid:
             raise ValueError(f"不支持的选项：{choice!r}，可选 {valid!r}")
         return self._configured_visible(
@@ -340,8 +374,9 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
 
     def point_cloud_quality_option(self, choice: str):
         """定位第 3 题的“是”或“否”选项。"""
-        if choice not in ("是", "否"):
-            raise ValueError(f"不支持的选项：{choice!r}，可选 '是' / '否'")
+        valid = self._yes_no_choices()
+        if choice not in valid:
+            raise ValueError(f"不支持的选项：{choice!r}，可选 {valid!r}")
         return self._configured_visible(
             "checkbox",
             title=choice,
@@ -351,22 +386,54 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
 
     def point_cloud_quality_label(self):
         """定位第 3 题“点云质量是否正常?”标题。"""
+        label = ui_label("accuracy.point_cloud_quality")
+        pattern = re.escape(label.rstrip("?？")) + r"[?？]?"
         return self._configured_visible(
             "point_cloud_quality",
+            title_re=pattern,
             container=self.scroll_area(),
         )
 
     def evaluate_button(self):
         """定位“评估影响因素”或“重新评估影响因素”按钮。"""
-        return self._configured_visible(
-            "evaluate_factors",
-            container=self.scroll_area(),
+        titles = ui_text("accuracy.evaluate_factors")
+        if isinstance(titles, str):
+            titles = [titles]
+        allowed = {item for item in titles if item}
+        criteria = self._panel_criteria("evaluate_factors", title=titles[0])
+        control_type = str(criteria["control_type"])
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            for container in (self.scroll_area(), self.root()):
+                for control in container.descendants(control_type=control_type):
+                    try:
+                        if control.window_text().strip() not in allowed:
+                            continue
+                    except Exception:
+                        continue
+                    if control.is_visible():
+                        return control
+                    try:
+                        control.iface_scroll_item.ScrollIntoView()
+                    except Exception:
+                        try:
+                            self.scroll_down()
+                        except Exception:
+                            pass
+                    if control.is_visible():
+                        return control
+            time.sleep(0.1)
+        raise TimeoutError(
+            f"{self.ROOT_CLASS} 中未找到控件："
+            f"type={control_type!r}, title=None, titles={allowed!r}, "
+            f"title_re=None, class_name=None, found_index=0"
         )
 
     def suggested_check_label(self):
         """定位底部“建议检查”标题文本。"""
-        return self._configured_visible(
+        return self._visible_label(
             "suggested_check",
+            "accuracy.suggested_check",
             container=self.scroll_area(),
         )
 
@@ -442,14 +509,10 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
 
     def clear_all_options(self) -> None:
         """取消问卷中全部已选项。"""
-        for choice in ("是", "否"):
+        for choice in self._yes_no_choices():
             self.deselect_eih_same_position(choice)
             self.deselect_point_cloud_quality(choice)
-        for choice in (
-            "位置相近",
-            "有明显的XYZ方向平移",
-            "有明显的旋转",
-        ):
+        for choice in self._workpiece_choices():
             self.deselect_workpiece_position(choice)
 
     def is_evaluate_enabled(self) -> bool:
@@ -475,23 +538,30 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
             time.sleep(0.1)
         raise TimeoutError("评估后未出现建议检查结果")
 
-    _STATIC_INTRO_TEXTS = {
-        "建议检查",
-        "请根据现场实际情况进行如下选择：",
-        "是",
-        "否",
-        "位置相近",
-        "有明显的XYZ方向平移",
-        "有明显的旋转",
-        "评估影响因素",
-        "重新评估影响因素",
-    }
+    def _static_intro_texts(self) -> set[str]:
+        labels = {
+            ui_label("accuracy.suggested_check"),
+            ui_label("accuracy.scene_prompt"),
+            *self._yes_no_choices(),
+            *self._workpiece_choices(),
+        }
+        factors = ui_text("accuracy.evaluate_factors")
+        if isinstance(factors, str):
+            labels.add(factors)
+        else:
+            labels.update(str(item) for item in factors)
+        return labels
 
     def suggested_check_items(self) -> list[str]:
         """读取“建议检查”标题同一行及下方的 QLabel 结果文案。"""
         label = self.suggested_check_label()
         label_rect = label.rectangle()
         items: list[str] = []
+        quality = ui_label("accuracy.point_cloud_quality")
+        quality_pattern = re.compile(
+            re.escape(quality.rstrip("?？")) + r"[?？]?"
+        )
+        excluded = self._static_intro_texts()
         for control in self.root().descendants(control_type="Text"):
             try:
                 if control.element_info.class_name != "QLabel":
@@ -500,9 +570,9 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
                 rect = control.rectangle()
             except Exception:
                 continue
-            if not text or text in self._STATIC_INTRO_TEXTS:
+            if not text or text in excluded:
                 continue
-            if re.fullmatch(r"点云质量是否正常[?？]", text):
+            if quality_pattern.fullmatch(text):
                 continue
             if rect.bottom <= label_rect.top:
                 continue
@@ -557,19 +627,19 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
 
     def connect_camera_description(self) -> str:
         """返回“连接相机”步骤下方的说明文字。"""
-        return self.step_description("连接相机")
+        return self.step_description(ui_text("accuracy.intrinsic_steps")[0])
 
     def open_intrinsic_tool_description(self) -> str:
         """返回“打开‘内参工具’”步骤下方的说明文字。"""
-        return self.step_description("打开“内参工具”")
+        return self.step_description(ui_text("accuracy.intrinsic_steps")[1])
 
     def check_intrinsic_description(self) -> str:
         """返回“检查相机内参”步骤下方的说明文字。"""
-        return self.step_description("检查相机内参")
+        return self.step_description(ui_text("accuracy.intrinsic_steps")[2])
 
     def view_result_description(self) -> str:
         """返回“查看检查结果”步骤下方的说明文字。"""
-        return self.step_description("查看检查结果")
+        return self.step_description(ui_text("accuracy.intrinsic_steps")[3])
 
     def step_descriptions(self) -> dict[str, str]:
         """返回四个检查步骤及其说明文字。"""
@@ -580,15 +650,18 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
 
     def detailed_document_label(self):
         """定位“详细文档”文本控件。"""
-        return self._configured_visible("detailed_document")
+        return self._visible_label(
+            "detailed_document",
+            "accuracy.detailed_document",
+        )
 
     def open_viewer_button(self):
         """定位“打开”按钮。"""
-        return self._configured_visible("open_button")
+        return self._visible_label("open_button", "accuracy.open_button")
 
     def viewer_icon(self):
         """定位“连接相机”卡片中 Viewer 对应的图标控件。"""
-        card = self.card_button("连接相机")
+        card = self.card_button(ui_text("accuracy.intrinsic_steps")[0])
         for control in card.descendants():
             try:
                 if (
@@ -606,8 +679,9 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
 
     def previous_button(self):
         """定位底部“上一步”按钮。"""
-        return self._configured_visible(
+        return self._visible_label(
             "previous_button",
+            "accuracy.previous_button",
             container=self.page.current_content_page(),
         )
 
@@ -638,11 +712,11 @@ class CameraAnalysisPanel(_AnalysisSubPanel):
 
     def intrinsic_check_label(self):
         """定位“检查相机内参”文本控件。"""
-        return self.text_label("检查相机内参")
+        return self.text_label(ui_text("accuracy.camera_home_cards")[0])
 
     def intrinsic_check_button(self):
         """定位“检查相机内参”卡片按钮。"""
-        return self.card_button("检查相机内参")
+        return self.card_button(ui_text("accuracy.camera_home_cards")[0])
 
     def click_intrinsic_check(self) -> CameraIntrinsicCheckPanel:
         """点击“检查相机内参”并返回检查步骤页面。"""

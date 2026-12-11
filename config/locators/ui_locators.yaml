@@ -103,7 +103,6 @@ pages:
       create_empty_solution:
         auto_id: ${page.vars.operation_prefix}.createEmptySolution
         control_type: Button
-        title: 新建空白方案
       whats_new:
         auto_id: ${page.vars.side_prefix}.whatIsNew
         control_type: Button
@@ -171,8 +170,13 @@ pages:
   message_dialog:
     locators:
       confirm_button:
-        title: 确定
-        control_type: Button
+        any_of:
+          - title: 确定
+            control_type: Button
+          - title: Ok
+            control_type: Button
+          - title: OK
+            control_type: Button
       yes_button:
         any_of:
           - title: 是(Y)
@@ -437,7 +441,7 @@ pages:
         auto_id: mmind__Dialog.dialogFrame.titleBarWidget
         control_type: Group
       title_label:
-        title: 误差分析
+        title: "{title}"
         control_type: Text
       close_button:
         auto_id: mmind__Dialog.dialogFrame.titleBarWidget.closeBtn
@@ -449,7 +453,7 @@ pages:
         class_name: mmind::ErrorAnalysisWizard
         control_type: Window
       evaluate_button:
-        title_re: "(重新)?评估影响因素"
+        title: "{title}"
         control_type: Button
 
   deep_learning_model_package:
@@ -859,17 +863,32 @@ pages:
       line_edit:
         class_name: mmind::LineEdit
       confirm_button:
-        title: 确定
-        class_name: mmind::PushButton
-        control_type: Button
+        any_of:
+          - title: 确定
+            class_name: mmind::PushButton
+            control_type: Button
+          - title: Ok
+            class_name: mmind::PushButton
+            control_type: Button
+          - title: OK
+            class_name: mmind::PushButton
+            control_type: Button
       cancel_button:
-        title: 取消
-        control_type: Button
+        any_of:
+          - title: 取消
+            control_type: Button
+          - title: Cancel
+            control_type: Button
       nested_message:
         class_name: mmind::StyledMessageBox
       nested_confirm_button:
-        title: 确定
-        control_type: Button
+        any_of:
+          - title: 确定
+            control_type: Button
+          - title: Ok
+            control_type: Button
+          - title: OK
+            control_type: Button
 
   accuracy_panels:
     locators:
@@ -892,63 +911,63 @@ pages:
         title: "{title}"
         control_type: CheckBox
       detailed_document:
-        title: 详细文档
+        title: "{title}"
         control_type: Text
       previous_button:
-        title: 上一步
+        title: "{title}"
         control_type: Button
       next_button:
-        title: 下一步
+        title: "{title}"
         control_type: Button
       open_button:
-        title: 打开
+        title: "{title}"
         control_type: Button
       start_making_button:
-        title: 开始制作
+        title: "{title}"
         control_type: Button
       back_button:
-        title: 返回
+        title: "{title}"
         control_type: Button
       deploy_wizard:
-        title: 部署向导
+        title: "{title}"
         control_type: Text
       drift_compensation:
-        title: 系统漂移自动补偿
+        title: "{title}"
         control_type: Text
       robot_model:
-        title: 机器人型号
+        title: "{title}"
         control_type: Text
       deploy_method:
-        title: 部署方法和机器人控制方式
+        title: "{title}"
         control_type: Text
       pose_data:
-        title: 位姿数据
+        title: "{title}"
         control_type: Text
       data_table:
         control_type: Table
       evaluation_result:
-        title: 评估结果：
+        title: "{title}"
         control_type: Text
       evaluate_error_button:
-        title: 评估误差
+        title: "{title}"
         control_type: Button
       operation_method:
-        title: 操作方法
+        title: "{title}"
         control_type: Text
       build_project:
-        title: 搭建工程获取标定板位姿
+        title: "{title}"
         control_type: Text
       scene_prompt:
-        title: 请根据现场实际情况进行如下选择：
+        title: "{title}"
         control_type: Text
       point_cloud_quality:
-        title_re: "点云质量是否正常[?？]"
+        title_re: "{title_re}"
         control_type: Text
       evaluate_factors:
-        title_re: "(重新)?评估影响因素"
+        title: "{title}"
         control_type: Button
       suggested_check:
-        title: 建议检查
+        title: "{title}"
         control_type: Text
       intro_banner:
         class_name: mmind::FoldableLabel
@@ -957,16 +976,16 @@ pages:
         class_name: mmind::ElidedTextLabel
         control_type: Text
       point_rotation_method:
-        title: 使用围绕尖点旋转法进行检测
+        title: "{title}"
         control_type: Text
       eih_photo_position:
-        title: EIH拍照点位置检测
+        title: "{title}"
         control_type: Text
       fixed_grasp_point:
-        title: 固定抓取点检测
+        title: "{title}"
         control_type: Text
       repeatability_method:
-        title: 机器人携带相机从不同位置拍摄标定板
+        title: "{title}"
         control_type: Text
       illustration:
         class_name: mmind::TextImageWidget

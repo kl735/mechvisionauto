@@ -7,6 +7,7 @@ import time
 
 from pywinauto.keyboard import send_keys
 
+from core.ui_text import ui_label, ui_text
 from pages.pose_input_dialog import PoseInputDialog, clipboard_text
 
 from .base_panels import _AnalysisSubPanel
@@ -15,7 +16,13 @@ from .base_panels import _AnalysisSubPanel
 class _RobotDetailPanel(_AnalysisSubPanel):
     """机器人检查入口打开后的二级页面公共封装。"""
 
-    PAGE_TITLE = ""
+    PAGE_TITLE_KEY = ""
+
+    @property
+    def PAGE_TITLE(self) -> str:
+        if not self.PAGE_TITLE_KEY:
+            return ""
+        return ui_label(self.PAGE_TITLE_KEY)
 
     def root(self):
         """等待二级页面标志控件出现，并返回机器人右侧页面。"""
@@ -51,7 +58,10 @@ class _RobotDetailPanel(_AnalysisSubPanel):
 
     def detailed_document_label(self):
         """定位“详细文档”文本控件。"""
-        return self._configured_visible("detailed_document")
+        return self._visible_label(
+            "detailed_document",
+            "accuracy.detailed_document",
+        )
 
     def click_detailed_document(self) -> None:
         """点击“详细文档”。"""
@@ -64,23 +74,30 @@ class _RobotDetailPanel(_AnalysisSubPanel):
 
     def previous_button(self):
         """定位“上一步”按钮。"""
-        return self._configured_visible("previous_button")
+        return self._visible_label(
+            "previous_button",
+            "accuracy.previous_button",
+        )
 
     def next_button(self):
         """定位“下一步”按钮。"""
-        return self._configured_visible("next_button")
+        return self._visible_label("next_button", "accuracy.next_button")
 
     def has_next_button(self) -> bool:
         """判断当前二级页面是否包含“下一步”按钮。"""
+        next_title = ui_label("accuracy.next_button")
         return any(
             control.is_visible()
-            and control.window_text().strip() == "下一步"
+            and control.window_text().strip() == next_title
             for control in self.root().descendants(control_type="Button")
         )
 
     def description_texts(self) -> list[str]:
         """返回除页面标题和“详细文档”外的说明文本。"""
-        excluded = {self.PAGE_TITLE, "详细文档"}
+        excluded = {
+            self.PAGE_TITLE,
+            ui_label("accuracy.detailed_document"),
+        }
         return [
             text
             for text in self.text_contents()
@@ -112,7 +129,7 @@ class DhParametersCheckPanel(_RobotDetailPanel):
     """封装“DH参数检查”二级页面。"""
 
     ROOT_CLASS = "mmind::DHParametersCheckPage"
-    PAGE_TITLE = "DH参数检查"
+    PAGE_TITLE_KEY = "accuracy.dh_page_title"
 
     def explanation(self) -> str:
         """返回 DH 参数检查页面的完整说明文字。"""
@@ -126,7 +143,7 @@ class RobotAbsoluteAccuracyCheckPanel(_RobotDetailPanel):
     """封装“机器人绝对精度检查”二级页面。"""
 
     ROOT_CLASS = "mmind::ZeroPointCheckPage"
-    PAGE_TITLE = "机器人绝对精度检查"
+    PAGE_TITLE_KEY = "accuracy.absolute_accuracy_page_title"
 
     def instruction(self) -> str:
         """返回机器人零点检查说明。"""
@@ -148,7 +165,7 @@ class RobotMoveDistanceCheckPanel(_RobotDetailPanel):
     """封装绝对精度检查的“移动距离检查”页面。"""
 
     ROOT_CLASS = "mmind::MoveDistanceCheckPage"
-    PAGE_TITLE = "机器人绝对精度检查"
+    PAGE_TITLE_KEY = "accuracy.absolute_accuracy_page_title"
 
     def instruction(self) -> str:
         """返回移动距离检查说明。"""
@@ -180,21 +197,27 @@ class RobotPointRotationCheckPanel(_RobotDetailPanel):
     """封装绝对精度检查的“围绕尖点旋转”页面。"""
 
     ROOT_CLASS = "mmind::PointRotationCheckPage"
-    PAGE_TITLE = "机器人绝对精度检查"
+    PAGE_TITLE_KEY = "accuracy.absolute_accuracy_page_title"
 
     def check_method_label(self):
         """定位“使用围绕尖点旋转法进行检测”文本。"""
-        return self._configured_visible("point_rotation_method")
+        return self._visible_label(
+            "point_rotation_method",
+            "accuracy.point_rotation_method",
+        )
 
     def operation_method_label(self):
         """定位“操作方法”文本。"""
-        return self._configured_visible("operation_method")
+        return self._visible_label(
+            "operation_method",
+            "accuracy.operation_method",
+        )
 
     def operation_steps(self) -> str:
         """返回围绕尖点旋转法的完整操作步骤。"""
         excluded = {
-            "使用围绕尖点旋转法进行检测",
-            "操作方法",
+            ui_label("accuracy.point_rotation_method"),
+            ui_label("accuracy.operation_method"),
         }
         descriptions = [
             text
@@ -228,7 +251,7 @@ class RobotAbsoluteAccuracyRecommendationsPanel(_RobotDetailPanel):
     """封装机器人绝对精度检查的最终建议页面。"""
 
     ROOT_CLASS = "mmind::RecommendationsPage"
-    PAGE_TITLE = "机器人绝对精度检查"
+    PAGE_TITLE_KEY = "accuracy.absolute_accuracy_page_title"
 
     def recommendation_texts(self) -> list[str]:
         """返回最终页面的影响说明与处理建议。"""
@@ -247,7 +270,7 @@ class RobotRepeatabilityCheckPanel(_RobotDetailPanel):
     """封装“机器人重复精度检查”二级页面。"""
 
     ROOT_CLASS = "mmind::RobotPrecisionWizard"
-    PAGE_TITLE = "机器人重复精度检查"
+    PAGE_TITLE_KEY = "accuracy.repeatability_page_title"
 
     def step_texts(self, title: str) -> list[str]:
         """返回指定工程搭建步骤的标题和说明文字。"""
@@ -274,11 +297,17 @@ class RobotRepeatabilityCheckPanel(_RobotDetailPanel):
 
     def eih_photo_position_label(self):
         """定位“EIH拍照点位置检测”选项。"""
-        return self._configured_visible("eih_photo_position")
+        return self._visible_label(
+            "eih_photo_position",
+            "accuracy.eih_photo_position",
+        )
 
     def fixed_grasp_point_label(self):
         """定位“固定抓取点检测”选项。"""
-        return self._configured_visible("fixed_grasp_point")
+        return self._visible_label(
+            "fixed_grasp_point",
+            "accuracy.fixed_grasp_point",
+        )
 
     def option_button(self, title: str):
         """定位重复精度检测方式选项按钮。"""
@@ -306,11 +335,11 @@ class RobotRepeatabilityCheckPanel(_RobotDetailPanel):
 
     def eih_option_button(self):
         """定位“EIH拍照点位置检测”选项按钮。"""
-        return self.option_button("EIH拍照点位置检测")
+        return self.option_button(ui_label("accuracy.eih_photo_position"))
 
     def fixed_grasp_option_button(self):
         """定位“固定抓取点检测”选项按钮。"""
-        return self.option_button("固定抓取点检测")
+        return self.option_button(ui_label("accuracy.fixed_grasp_point"))
 
     def page_elements(self) -> dict:
         """汇总重复精度检查页面中的文本、步骤及控件。"""
@@ -340,15 +369,21 @@ class RobotRepeatabilityOperationStepsPanel(_RobotDetailPanel):
     """封装重复精度检查的拍照操作步骤页面。"""
 
     ROOT_CLASS = "mmind::OperationStepsPage"
-    PAGE_TITLE = "机器人重复精度检查"
+    PAGE_TITLE_KEY = "accuracy.repeatability_page_title"
 
     def method_title_label(self):
         """定位“机器人携带相机从不同位置拍摄标定板”。"""
-        return self._configured_visible("repeatability_method")
+        return self._visible_label(
+            "repeatability_method",
+            "accuracy.repeatability_method",
+        )
 
     def operation_method_label(self):
         """定位“操作方法”文本。"""
-        return self._configured_visible("operation_method")
+        return self._visible_label(
+            "operation_method",
+            "accuracy.operation_method",
+        )
 
     def illustration(self):
         """定位操作说明页示意图。"""
@@ -360,10 +395,10 @@ class RobotRepeatabilityOperationStepsPanel(_RobotDetailPanel):
     def operation_steps(self) -> str:
         """返回移动、拍照及记录标定板位姿的操作步骤。"""
         excluded = {
-            "机器人携带相机从不同位置拍摄标定板",
-            "操作方法",
-            "EIH拍照点位置检测",
-            "固定抓取点检测",
+            ui_label("accuracy.repeatability_method"),
+            ui_label("accuracy.operation_method"),
+            ui_label("accuracy.eih_photo_position"),
+            ui_label("accuracy.fixed_grasp_point"),
         }
         descriptions = [
             text
@@ -395,11 +430,11 @@ class RobotRepeatabilityEvaluationPanel(_RobotDetailPanel):
     """封装机器人重复精度的位姿数据评估页面。"""
 
     ROOT_CLASS = "mmind::EvaluationErrorPage"
-    PAGE_TITLE = "机器人重复精度检查"
+    PAGE_TITLE_KEY = "accuracy.repeatability_page_title"
 
     def pose_data_label(self):
         """定位“位姿数据”文本。"""
-        return self._configured_visible("pose_data")
+        return self._visible_label("pose_data", "accuracy.pose_data")
 
     def pose_table(self):
         """定位标定板位姿数据表格。"""
@@ -407,11 +442,17 @@ class RobotRepeatabilityEvaluationPanel(_RobotDetailPanel):
 
     def result_label(self):
         """定位“评估结果：”文本。"""
-        return self._configured_visible("evaluation_result")
+        return self._visible_label(
+            "evaluation_result",
+            "accuracy.evaluation_result",
+        )
 
     def evaluate_error_button(self):
         """定位“评估误差”按钮。"""
-        return self._configured_visible("evaluate_error_button")
+        return self._visible_label(
+            "evaluate_error_button",
+            "accuracy.evaluate_error",
+        )
 
     def is_evaluate_enabled(self) -> bool:
         """评估误差按钮当前是否可用。"""
@@ -560,10 +601,10 @@ class RobotRepeatabilityEvaluationPanel(_RobotDetailPanel):
         extras: list[str] = []
         excluded = {
             self.PAGE_TITLE,
-            "详细文档",
-            "位姿数据",
-            "评估结果：",
-            "评估误差",
+            ui_label("accuracy.detailed_document"),
+            ui_label("accuracy.pose_data"),
+            ui_label("accuracy.evaluation_result"),
+            ui_label("accuracy.evaluate_error"),
         }
         for control in self.root().descendants(control_type="Text"):
             try:
@@ -619,15 +660,15 @@ class RobotAnalysisPanel(_AnalysisSubPanel):
 
     def dh_parameter_check_button(self):
         """定位“DH参数检查”卡片按钮。"""
-        return self.card_button("DH参数检查")
+        return self.card_button(ui_text("accuracy.robot_home_cards")[0])
 
     def absolute_accuracy_check_button(self):
         """定位“机器人绝对精度检查”卡片按钮。"""
-        return self.card_button("机器人绝对精度检查")
+        return self.card_button(ui_text("accuracy.robot_home_cards")[1])
 
     def repeatability_check_button(self):
         """定位“机器人重复精度检查”卡片按钮。"""
-        return self.card_button("机器人重复精度检查")
+        return self.card_button(ui_text("accuracy.robot_home_cards")[2])
 
     def click_dh_parameter_check(self) -> DhParametersCheckPanel:
         """点击“DH参数检查”并返回二级页面。"""
