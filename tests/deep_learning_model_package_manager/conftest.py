@@ -13,25 +13,21 @@ from services import VisionSdkClient
 from test_support.application import open_main_page, start_mech_vision
 from core.path_config import load_paths
 from core.settings_config import load_settings
+from core.ui_text import ui_text
 
 SOLUTION_DIR = load_paths().deep_learning.solution_dir
 SOLUTION_PATH = SOLUTION_DIR / ".msoln"
+# 未迁移：方案文件未在英文界面打开，工程名仍按保存的原文比较。
 PROJECT_NAME = "工程1"
 MODEL_PACKAGE_PATH = (
     SOLUTION_DIR / load_settings().deep_learning.model_package_file
 )
 MODEL_NAME = MODEL_PACKAGE_PATH.stem
 
-EXPECTED_HEADERS = [
-    "缓存模型包名称",
-    "使用工程",
-    "模型包类型",
-    "运行模式",
-    "硬件类型",
-    "模型效率",
-    "模型包状态",
-    "操作",
-]
+def expected_headers() -> list[str]:
+    """返回当前语言下的模型包表头。"""
+    value = ui_text("deep_learning.headers")
+    return list(value) if isinstance(value, list) else [str(value)]
 
 
 @pytest.fixture

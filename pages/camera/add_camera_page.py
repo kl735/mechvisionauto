@@ -13,6 +13,7 @@ import pywinauto.uia_defines as uia_defines
 
 from pages.camera.dialogs import QuitConfirmDialog, AddCameraIncompleteSetupDialog
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute, ui_label
 from utils.window_helper import (
     is_window_alive,
     process_id_from_window,
@@ -24,10 +25,9 @@ from utils.window_helper import (
 
 def find_process_window(pid: int, class_name: str):
     """按窗口类名在同一进程中查找可见顶层窗口，返回 UIA 窗口包装对象。"""
-    app = Application(backend="uia").connect(process=pid)
     for hwnd in visible_process_windows(pid):
         try:
-            window = app.window(handle=hwnd)
+            window = Application(backend="uia").connect(handle=hwnd).window(handle=hwnd)
             if window.element_info.class_name == class_name:
                 return window
         except Exception:
@@ -37,7 +37,7 @@ def find_process_window(pid: int, class_name: str):
 class AddCameraDialog:
     """封装“相机助手 → 2D相机管理 → 添加”打开的“添加相机”窗口。"""
 
-    TITLE = "添加相机"
+    TITLE = UiTextAttribute("camera.add.window_title")
     CLASS_NAME = "mmind::CameraConnectionAssistant"
     CONTENT_ID = "mmind__Dialog.dialogFrame.contentWidget"
     WIDGET_ID = f"{CONTENT_ID}.mmind__CameraConnectionWidget"
@@ -103,12 +103,13 @@ class AddCameraDialog:
         raise TimeoutError("消息框在指定时间内没有输出")
 
     def _button(self, title: str):
-        locator_id = {
-            "确定": "confirm_button",
-            "取消": "cancel_button",
-        }.get(title)
-        if locator_id is not None:
-            button = self._locator(locator_id)
+        buttons = {
+            "确定": ("confirm_button", "camera.add.confirm"),
+            "取消": ("cancel_button", "camera.add.cancel"),
+        }
+        if title in buttons:
+            locator_id, text_key = buttons[title]
+            button = self._locator(locator_id, title=ui_label(text_key))
         else:
             button = self.window.child_window(title=title, control_type="Button")
         button.wait("exists visible enabled", timeout=self.timeout)
@@ -210,17 +211,17 @@ class AddCameraPage(AddCameraDialog):
     _WIDGET_ID = f"{_CONTENT_ID}.mmind__CameraConnectionWidget"
     CONNECT_METHOD_GROUP_ID = f"{_WIDGET_ID}.connectMethodGroup"
     CONNECT_METHOD_LABEL_ID = f"{CONNECT_METHOD_GROUP_ID}.label"
-    CONNECT_METHOD_LABEL_TITLE = "相机搜索方式"
+    CONNECT_METHOD_LABEL_TITLE = UiTextAttribute("camera.add.search_method")
     CONNECT_RADIO_GROUP_ID = f"{CONNECT_METHOD_GROUP_ID}.connectRadioGroup"
     AUTO_SEARCH_RADIO_ID = f"{CONNECT_RADIO_GROUP_ID}.connectByDiscoveredList"
-    AUTO_SEARCH_RADIO_TITLE = "自动搜索"
+    AUTO_SEARCH_RADIO_TITLE = UiTextAttribute("camera.add.auto_search")
     IP_SEARCH_RADIO_ID = f"{CONNECT_RADIO_GROUP_ID}.connectByManuallyIp"
-    IP_SEARCH_RADIO_TITLE = "通过IP地址搜索"
+    IP_SEARCH_RADIO_TITLE = UiTextAttribute("camera.add.ip_search")
     STACKED_WIDGET_ID = f"{_WIDGET_ID}.stackedWidget"
     CAMERA_LIST_WIDGET_ID = f"{STACKED_WIDGET_ID}.cameraListWidget"
     SEARCH_HEADER_ID = f"{CAMERA_LIST_WIDGET_ID}.headerGroup"
     SEARCH_RESULT_LABEL_ID = f"{SEARCH_HEADER_ID}.detectedCamLabel"
-    SEARCH_RESULT_LABEL_TITLE = "搜索结果"
+    SEARCH_RESULT_LABEL_TITLE = UiTextAttribute("camera.add.search_results")
     REFRESH_BUTTON_ID = f"{SEARCH_HEADER_ID}.refreshBtn"
     REFRESH_BUTTON_TITLE = "..."
     CAMERA_LIST_TREE_ID = f"{CAMERA_LIST_WIDGET_ID}.CameraListTree"
@@ -229,11 +230,11 @@ class AddCameraPage(AddCameraDialog):
     CAMERA_CONNECT_COLUMN_INDEX = 3
     MESSAGE_GROUP_ID = f"{_WIDGET_ID}.msgBoxGroup"
     MESSAGE_LABEL_ID = f"{MESSAGE_GROUP_ID}.label_2"
-    MESSAGE_LABEL_TITLE = "提示"
+    MESSAGE_LABEL_TITLE = UiTextAttribute("camera.add.message_label")
     MESSAGE_TEXT_ID = f"{MESSAGE_GROUP_ID}.msgBox"
     BUTTON_BOX_ID = f"{_CONTENT_ID}.buttonBox"
-    CONFIRM_BUTTON_TITLE = "确定"
-    CANCEL_BUTTON_TITLE = "取消"
+    CONFIRM_BUTTON_TITLE = UiTextAttribute("camera.add.confirm")
+    CANCEL_BUTTON_TITLE = UiTextAttribute("camera.add.cancel")
 
     @classmethod
     def wait_for_open(
@@ -254,8 +255,7 @@ class AddCameraPage(AddCameraDialog):
                     ).window(handle=hwnd)
                     info = window.element_info
                     if (
-                        info.name == cls.TITLE
-                        and info.class_name == cls.CLASS_NAME
+                        info.class_name == cls.CLASS_NAME
                         and info.automation_id == cls.AUTOMATION_ID
                         and info.control_type == cls.CONTROL_TYPE
                     ):
@@ -432,13 +432,19 @@ class AddCameraPage(AddCameraDialog):
 
     def confirm_button(self):
         """定位“确定”按钮。"""
-        button = self._locator("confirm_button")
+        button = self._locator(
+            "confirm_button",
+            title=ui_label("camera.add.confirm"),
+        )
         button.wait("exists visible", timeout=self.timeout)
         return button.wrapper_object()
 
     def cancel_button(self):
         """定位“取消”按钮。"""
-        button = self._locator("cancel_button")
+        button = self._locator(
+            "cancel_button",
+            title=ui_label("camera.add.cancel"),
+        )
         button.wait("exists visible enabled", timeout=self.timeout)
         return button.wrapper_object()
 

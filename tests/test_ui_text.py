@@ -32,6 +32,11 @@ def test_env_selects_chinese(monkeypatch) -> None:
     assert ui_text("accuracy.window_title") == "误差分析"
     assert ui_label("accuracy.menu.toolbox") == "工具箱(T)"
     assert ui_text("accuracy.camera_home_cards") == ["检查相机内参"]
+    assert ui_label("light_source.window_title") == "光源管理"
+    assert ui_label("light_source.menu.camera") == "相机助手(C)"
+    assert ui_label("light_source.menu.tool") == "光源管理"
+    assert ui_label("light_source.delete_message") == "确定要删除所选设备吗？"
+    assert ui_label("light_source.max_message") == "支持添加最多16个光源设备。"
     recommendations = ui_text("accuracy.absolute_recommendations")
     assert recommendations[1] == (
         "1. 当通过前序步骤检测到的机器人绝对精度无法满足需求时，请优先联系机器人厂家进行精度校正。\n"
@@ -48,6 +53,99 @@ def test_env_selects_confirmed_english(monkeypatch) -> None:
     assert ui_label("accuracy.menu.tool") == "Error Analysis Tool"
     assert ui_label("accuracy.menu.python_package") == "Python Package Manager"
     assert ui_label("accuracy.confirm_button") == "OK"
+    assert ui_label("light_source.menu.camera") == "Camera(C)"
+    assert ui_label("light_source.menu.tool") == "Light Source Management"
+    assert ui_label("light_source.window_title") == "Light Source Management"
+    assert ui_label("light_source.add_window_title") == "Add a Device"
+    assert ui_label("light_source.rename_window_title") == "Rename"
+    assert ui_label("light_source.empty_device") == "No device added yet"
+    assert ui_label("light_source.empty_property") == "No content yet"
+    assert ui_label("light_source.brand_label") == "Device brand"
+    assert ui_label("light_source.name_label") == "Device name"
+    assert ui_label("light_source.confirm") == "OK"
+    assert ui_label("light_source.cancel") == "Cancel"
+    assert ui_label("light_source.menu.rename") == "Rename"
+    assert ui_label("light_source.menu.delete") == "Delete"
+    assert ui_label("light_source.delete_confirm") == "Yes"
+    assert ui_label("light_source.delete_cancel") == "No"
+    assert ui_label("light_source.delete_message") == (
+        "Are you sure you want to delete the selected device?"
+    )
+    assert ui_label("light_source.max_message") == (
+        "Supports adding up to 16 light source devices."
+    )
+    assert ui_label("light_source.max_confirm_prefix") == "Ok"
+    assert ui_label("light_source.name_exists") == "Name already exists."
+    assert ui_label("light_source.name_empty") == "Name cannot be empty."
+    assert ui_label("light_source.name_too_long") == (
+        "The name length must not exceed 30 characters."
+    )
+    assert ui_label("camera.menu.manager") == "2D Camera Management"
+    assert ui_label("camera.menu.output") == "2D Camera Output Signal Configuration"
+    assert ui_label("camera.manager.window_title") == "2D Camera Management"
+    assert ui_label("camera.manager.empty_list") == (
+        "No camera added yet\nPlease add a camera first"
+    )
+    assert ui_label("camera.manager.no_camera") == "No camera connected"
+    assert ui_label("camera.add.window_title") == "Add Camera"
+    assert ui_label("camera.add.confirm") == "OK"
+    assert ui_label("camera.message.yes") == "Yes"
+    assert ui_label("camera.message.no") == "No"
+    assert ui_label("camera.connect_prefix") == "Camera"
+    assert ui_label("camera.connect_suffix") == "connected successfully."
+    assert ui_label("camera.output.window_title") == (
+        "2D Camera Output Signal Configuration"
+    )
+    assert ui_label("camera.output.empty") == (
+        "No content yet\nPlease select a camera first"
+    )
+    assert ui_label("main.project_list") == "Project List"
+    assert ui_label("main.new_solution") == "New Solution"
+    assert ui_label("main.new_solution_button") == "New solution"
+    assert ui_label("global_variables.menu") == "Global Variable Management"
+    assert ui_label("global_variables.window_title") == "Global Variable Management"
+    assert ui_label("global_variables.add") == "Add a variable"
+    assert ui_label("global_variables.default_mode") == "Single result"
+    assert ui_label("global_variables.default_type") == "Matches data flow"
+    assert ui_label("global_variables.delete_prefix") == (
+        "Are you sure you want to delete global variable"
+    )
+    assert ui_label("deep_learning.menu") == "Deep Learning(D)"
+    assert ui_label("deep_learning.tool") == (
+        "Deep Learning Model Package Management Tool"
+    )
+    assert ui_label("deep_learning.window_title") == (
+        "Deep Learning Model Package Management"
+    )
+    assert ui_label("deep_learning.step") == (
+        "Deep Learning Model Package Inference"
+    )
+    assert ui_label("deep_learning.parameter") == "Model Manager Tool"
+    assert ui_label("deep_learning.file_dialog") == "Select Files"
+    assert ui_label("main.step_library") == "Step Library"
+    assert ui_label("main.step_parameters") == "Step Parameters"
+    assert ui_label("project_list.menu.close_solution") == "Close Solution"
+    assert ui_label("project_list.menu.new_project") == "New Project"
+    assert ui_label("welcome.library_title") == "Solution Library"
+    assert ui_label("welcome.open_solution_dialog") == "Open Solution"
+    assert ui_label("welcome.open_project_dialog") == "Open Project"
+    assert ui_label("welcome.save_to_dialog") == "Save To"
+    assert ui_label("welcome.toolbar_library") == "Create from Solution Library"
+    assert ui_label("welcome.invalid_solution") == "Not a valid solution folder."
+    assert ui_label("welcome.download_confirm") == "Confirm"
+    assert ui_label("main.default_project") == "Project1"
+    assert ui_text("welcome.headers.project") == [
+        "Name",
+        "Version",
+        "Time modified",
+        "Open in explorer",
+    ]
+    assert ui_label("welcome.category.application") == "Application templates"
+    assert ui_label("solution.unsaved.discard") == "Discard"
+    assert ui_label("solution.unsaved.temporary") == (
+        "The solution is stored in a temporary directory. "
+        "Do you want to save all the changes made to the solution and then close?"
+    )
 
 
 def test_unknown_key_raises() -> None:

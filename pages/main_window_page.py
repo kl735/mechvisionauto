@@ -14,6 +14,7 @@ from pages.project_list_page import ProjectListPage
 from pages.step_library_page import StepLibraryPage
 from pages.title_bar import TitleBar
 from core.locator_config import LocatorConfig
+from core.ui_text import ui_label
 
 SW_RESTORE = 9
 SW_MAXIMIZE = 3
@@ -266,19 +267,28 @@ class MainWindowPage:
 
     def create_from_library_button(self):
         """定位主窗口“从案例库新建”按钮。"""
-        button = self._locator("create_from_library")
+        button = self._locator(
+            "create_from_library",
+            title=ui_label("welcome.toolbar_library"),
+        )
         button.wait("exists visible", timeout=self.timeout)
         return button
 
     def create_empty_solution_in_editor(self) -> None:
         """点击工程编辑区（无方案时显示）的“新建方案”，新建一个空白方案。"""
-        button = self._locator("create_empty_solution")
+        button = self._locator(
+            "create_empty_solution",
+            title=ui_label("main.new_solution_button"),
+        )
         button.wait("exists visible enabled", timeout=self.timeout)
         button.click_input()
 
     def step_param_dock(self):
         """定位右下角“步骤参数”停靠窗口。"""
-        dock = self._locator("step_param_dock")
+        dock = self._locator(
+            "step_param_dock",
+            title=ui_label("main.step_parameters"),
+        )
         dock.wait("exists visible", timeout=self.timeout)
         return dock
 

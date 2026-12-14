@@ -19,7 +19,6 @@ from utils.window_helper import process_id_from_window
 from .data import (
     CAMERA_SN,
     CONNECT_TIMEOUT,
-    EMPTY_CAMERA_LIST_TEXT,
     PROJECT_NAME,
     SOLUTION_BACKUP_DIR,
     SOLUTION_DIR,
@@ -164,11 +163,11 @@ def create_blank_solution(main_page: MainWindowPage) -> None:
 
 def ensure_no_camera(page: CameraManagerPage) -> None:
     """确保相机列表为空。"""
-    if page.empty_camera_list_text() == EMPTY_CAMERA_LIST_TEXT:
+    if page.empty_camera_list_text() == page.EMPTY_CAMERA_LIST_TEXT:
         return
     for name in page.camera_names():
         page.delete_camera(name)
-    assert page.empty_camera_list_text() == EMPTY_CAMERA_LIST_TEXT
+    assert page.empty_camera_list_text() == page.EMPTY_CAMERA_LIST_TEXT
 
 
 def ensure_camera_connected(

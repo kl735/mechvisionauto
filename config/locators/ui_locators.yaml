@@ -20,11 +20,9 @@ pages:
       recent_solution_switch:
         auto_id: ${vars.welcome_dialog_id}.frame.tabWidget.qt_tabwidget_stackedwidget.mmind__WelcomeWidget.mainWidget.solutionSwitch
         control_type: RadioButton
-        title: 方案
       recent_project_switch:
         auto_id: ${vars.welcome_dialog_id}.frame.tabWidget.qt_tabwidget_stackedwidget.mmind__WelcomeWidget.mainWidget.projectSwitch
         control_type: RadioButton
-        title: 工程
       recent_header_table:
         auto_id: ${page.vars.recent_prefix}.headerTableWidget
         control_type: Table
@@ -37,7 +35,6 @@ pages:
       library_title:
         auto_id: ${page.vars.template_title_prefix}.solutionLibraryTitle
         control_type: Text
-        title: 案例库
       library_back:
         auto_id: ${page.vars.template_title_prefix}.frame.backToWelcomePage
         control_type: Button
@@ -65,11 +62,9 @@ pages:
       library_docs:
         auto_id: ${page.vars.template_detail_prefix}.pushButton_docs
         control_type: Button
-        title: 教程
       library_create:
         auto_id: ${page.vars.template_detail_prefix}.pushButton_create
         control_type: Button
-        title: 创建
       library_close:
         auto_id: ${vars.welcome_dialog_id}.frame.titleBarWidget.closeWidgetBtn
         control_type: Button
@@ -91,42 +86,33 @@ pages:
       open_solution:
         auto_id: ${page.vars.operation_prefix}.openSolution
         control_type: Button
-        title: 打开方案
       open_project:
         auto_id: ${page.vars.operation_prefix}.openProject
         control_type: Button
-        title: 打开工程
       create_from_library:
         auto_id: ${page.vars.operation_prefix}.createFromSolutionLibrary
         control_type: Button
-        title: 从案例库新建
       create_empty_solution:
         auto_id: ${page.vars.operation_prefix}.createEmptySolution
         control_type: Button
       whats_new:
         auto_id: ${page.vars.side_prefix}.whatIsNew
         control_type: Button
-        title: 有什么新功能？
       introduction:
         auto_id: ${page.vars.side_prefix}.knownVisionQuickly
         control_type: Button
-        title: Mech-Vision简介
       getting_started:
         auto_id: ${page.vars.side_prefix}.gettingStart
         control_type: Button
-        title: 快速入门
       step_guide:
         auto_id: ${page.vars.side_prefix}.stepUserGuide
         control_type: Button
-        title: 步骤参考指南
       video_tutorials:
         auto_id: ${page.vars.side_prefix}.pushButton_video
         control_type: Button
-        title: 视频教程
       qa_feedback:
         auto_id: ${page.vars.side_prefix}.pushButton_QA
         control_type: Button
-        title: 问答反馈
 
   title_bar:
     locators:
@@ -187,6 +173,8 @@ pages:
             control_type: Button
           - title: 是
             control_type: Button
+          - title: "Yes"
+            control_type: Button
 
   camera_output_signal:
     vars:
@@ -201,7 +189,6 @@ pages:
       camera_label:
         auto_id: ${page.vars.frame_prefix}.label
         control_type: Text
-        title: 选择相机
       camera_help_icon:
         auto_id: ${page.vars.frame_prefix}.label_chooseCamera
         control_type: Image
@@ -211,40 +198,33 @@ pages:
       camera_manager_button:
         auto_id: ${page.vars.frame_prefix}.cameraManagerButton
         control_type: Button
-        title: 相机管理
       tab_bar:
         auto_id: ${page.vars.tab_prefix}.qt_tabwidget_tabbar
         control_type: Tab
-        title: 工程触发顺序
       trigger_order_tab:
-        title: 工程触发顺序
+        title: "{title}"
         control_type: TabItem
       output_channel_tab:
-        title: 输出通道配置
+        title: "{title}"
         control_type: TabItem
       output_channel_hint:
         auto_id: ${page.vars.output_prefix}.label_5
         control_type: Text
-        title: 此处只显示手动配置的输出通道。如需修改输出通道模式，可单击上方的“相机管理”按钮，在2D相机管理工具中进行修改。
       trigger_project_label:
         auto_id: ${page.vars.trigger_prefix}.label_3
         control_type: Text
-        title: 选择需触发的工程
       select_project_button:
         auto_id: ${page.vars.trigger_prefix}.selectProjectButton
         control_type: Button
-        title: 选择工程
       trigger_content_panel:
         auto_id: ${page.vars.trigger_prefix}.ImageTriggerWidget
         control_type: Group
       confirm_button:
         auto_id: ${page.vars.frame_prefix}.pushButton_confirm
         control_type: Button
-        title: 确认
       cancel_button:
         auto_id: ${page.vars.frame_prefix}.pushButton_cancel
         control_type: Button
-        title: 取消
 
   camera_manager:
     vars:
@@ -348,19 +328,15 @@ pages:
       connect_method_label:
         auto_id: ${page.vars.connect_group_prefix}.label
         control_type: Text
-        title: 相机搜索方式
       auto_search_radio:
         auto_id: ${page.vars.radio_group_prefix}.connectByDiscoveredList
         control_type: RadioButton
-        title: 自动搜索
       ip_search_radio:
         auto_id: ${page.vars.radio_group_prefix}.connectByManuallyIp
         control_type: RadioButton
-        title: 通过IP地址搜索
       search_result_label:
         auto_id: ${page.vars.search_header_prefix}.detectedCamLabel
         control_type: Text
-        title: 搜索结果
       refresh_button:
         auto_id: ${page.vars.search_header_prefix}.refreshBtn
         control_type: Button
@@ -371,17 +347,16 @@ pages:
       message_label:
         auto_id: ${page.vars.message_group_prefix}.label_2
         control_type: Text
-        title: 提示
       message_text:
         auto_id: ${page.vars.message_group_prefix}.msgBox
         control_type: Text
       message_box:
         auto_id: ${page.vars.message_group_prefix}.msgBox
       confirm_button:
-        title: 确定
+        title: "{title}"
         control_type: Button
       cancel_button:
-        title: 取消
+        title: "{title}"
         control_type: Button
       camera_tree_item:
         title: "{serial_number}"
@@ -394,17 +369,17 @@ pages:
   camera_message:
     locators:
       yes_button:
-        title: 是(Y)
+        title: "{title}"
         control_type: Button
       no_button:
-        title: 否(N)
+        title: "{title}"
         control_type: Button
       yes_button_qpush:
-        title: 是(Y)
+        title: "{title}"
         class_name: QPushButton
         control_type: Button
       no_button_qpush:
-        title: 否(N)
+        title: "{title}"
         class_name: QPushButton
         control_type: Button
 
@@ -417,14 +392,14 @@ pages:
   global_variables:
     locators:
       title_label:
-        title: 全局变量管理器
+        title: "{title}"
         class_name: QLabel
         control_type: Text
       reset_number_button:
-        title: 重置变量编号
+        title: "{title}"
         control_type: Button
       add_variable_button:
-        title: 添加变量
+        title: "{title}"
         control_type: Button
       table:
         class_name: mmind::GlobalVariablesView
@@ -558,7 +533,6 @@ pages:
       add_device_button:
         auto_id: ${page.vars.widget_prefix}.addButton
         control_type: Button
-        title: 添加设备
       device_list:
         auto_id: ${page.vars.widget_prefix}.lightSourceListWidget
         control_type: Group
@@ -597,20 +571,20 @@ pages:
         class_name: QLabel
         control_type: Text
       confirm_button:
-        title: 确认
+        title: "{title}"
         control_type: Button
       cancel_button:
-        title: 取消
+        title: "{title}"
         control_type: Button
 
   rename_light_source:
     locators:
       confirm_button:
-        title: 确认
+        title: "{title}"
         class_name: mmind::PushButton
         control_type: Button
       cancel_button:
-        title: 取消
+        title: "{title}"
         class_name: mmind::PushButton
         control_type: Button
       close_button:
@@ -624,22 +598,22 @@ pages:
   light_source_menu:
     locators:
       rename_item:
-        title: 重命名
+        title: "{title}"
         class_name: QAction
         control_type: MenuItem
       delete_item:
-        title: 删除
+        title: "{title}"
         class_name: QAction
         control_type: MenuItem
 
   delete_light_source:
     locators:
       confirm_button:
-        title: 是(Y)
+        title: "{title}"
         class_name: QPushButton
         control_type: Button
       cancel_button:
-        title: 否(N)
+        title: "{title}"
         class_name: QPushButton
         control_type: Button
       close_button:
@@ -675,14 +649,14 @@ pages:
         title: "{title}"
         control_type: Button
       create_from_library:
-        title: 从案例库新建
+        title: "{title}"
         class_name: QToolButton
         control_type: Button
       create_empty_solution:
-        title: 新建方案
+        title: "{title}"
         control_type: Button
       step_param_dock:
-        title: 步骤参数
+        title: "{title}"
         control_type: Window
 
   project_menu:
@@ -703,7 +677,7 @@ pages:
   project_list:
     locators:
       dock:
-        title: 工程列表
+        title: "{title}"
         class_name: mmind::tailor_impl::TDockWidget
         control_type: Window
       tree:
@@ -712,7 +686,7 @@ pages:
         class_name: mmind::TitleBarWithGroupBtn
         control_type: Group
       title_label:
-        title: 工程列表
+        title: "{title}"
         control_type: Text
       tree_item:
         title: "{title}"
@@ -727,7 +701,7 @@ pages:
   save_solution_as:
     locators:
       select_folder_button:
-        title: 选择文件夹
+        title: "{title}"
         class_name: Button
 
   step_context_menu:
@@ -739,7 +713,7 @@ pages:
   project_editor:
     locators:
       dock:
-        title: 工程编辑区
+        title: "{title}"
         class_name: mmind::tailor_impl::TDockWidget
         control_type: Window
       canvas:
@@ -758,7 +732,7 @@ pages:
   step_library:
     locators:
       dock:
-        title: 步骤库
+        title: "{title}"
         class_name: mmind::tailor_impl::TDockWidget
       search_box:
         control_type: Edit

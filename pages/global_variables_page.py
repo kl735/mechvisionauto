@@ -12,6 +12,7 @@ from pages.message_dialog import DeleteGlobalVariableDialog
 from pages.pose_input_dialog import set_clipboard_text
 from utils import ocr_service
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute, ui_label
 from utils.window_helper import (
     is_window_alive,
     process_id_from_window,
@@ -215,20 +216,10 @@ class DataTypeDropdown:
 class GlobalVariablesPage:
     """封装“全局变量管理器”窗口。"""
 
-    TITLE = "全局变量管理器"
+    TITLE = UiTextAttribute("global_variables.window_title")
     CLASS_NAME = "mmind::GlobalVariablesViewDialog"
     AUTOMATION_ID = "mmind__Dialog"
-    HEADERS = [
-        "编号",
-        "变量名称",
-        "备注",
-        "模式",
-        "数据类型",
-        "初始值",
-        "当前值",
-        "绑定参数",
-        "通信",
-    ]
+    HEADERS = UiTextAttribute("global_variables.headers", many=True)
     COL_NUMBER = 0
     COL_NAME = 1
     COL_REMARK = 2
@@ -237,19 +228,17 @@ class GlobalVariablesPage:
     COL_INITIAL = 5
     COL_BIND = 7
     COL_COMM = 8
-    DEFAULT_MODE = "单次结果"
-    DEFAULT_TYPE = "跟随数据流"
+    DEFAULT_MODE = UiTextAttribute("global_variables.default_mode")
+    DEFAULT_TYPE = UiTextAttribute("global_variables.default_type")
     MAX_VARIABLES = 100
     MAX_NAME_LENGTH = 128
     COMM_OFF = "false"
     INITIAL_NA = "N/A"
     TYPE_NAMES = {
-        "跟随数据流": "跟随数据流",
         "String": "String",
         "Number": "Number",
         "String []": "String []",
         "Number []": "Number []",
-        "0": "跟随数据流",
         "2": "Number",
         "13": "String",
     }
@@ -290,8 +279,7 @@ class GlobalVariablesPage:
                     window = app.window(handle=hwnd)
                     info = window.element_info
                     if (
-                        info.name == cls.TITLE
-                        and info.class_name == cls.CLASS_NAME
+                        info.class_name == cls.CLASS_NAME
                         and info.automation_id == cls.AUTOMATION_ID
                     ):
                         return cls(window, timeout)
@@ -330,19 +318,28 @@ class GlobalVariablesPage:
 
     def title_label(self):
         """定位标题文本。"""
-        label = self._locator("title_label")
+        label = self._locator(
+            "title_label",
+            title=ui_label("global_variables.window_title"),
+        )
         label.wait("exists visible", timeout=self.timeout)
         return label.wrapper_object()
 
     def reset_number_button(self):
         """定位“重置变量编号”按钮。"""
-        button = self._locator("reset_number_button")
+        button = self._locator(
+            "reset_number_button",
+            title=ui_label("global_variables.reset"),
+        )
         button.wait("exists visible enabled", timeout=self.timeout)
         return button.wrapper_object()
 
     def add_variable_button(self):
         """定位“添加变量”按钮。满 100 个后 IsEnabled 为 False，不能等 enabled。"""
-        button = self._locator("add_variable_button")
+        button = self._locator(
+            "add_variable_button",
+            title=ui_label("global_variables.add"),
+        )
         button.wait("exists visible", timeout=self.timeout)
         return button.wrapper_object()
 
@@ -446,6 +443,8 @@ class GlobalVariablesPage:
 
     def type_name(self, cell: str) -> str:
         """将数据类型单元格的 UIA 名称映射为界面显示文案。"""
+        if cell in {"跟随数据流", "0"}:
+            return ui_label("global_variables.default_type")
         return self.TYPE_NAMES.get(cell, cell)
 
     def variable_names(self) -> list[str]:

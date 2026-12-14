@@ -69,6 +69,23 @@ def normalize_docs_url(url: str) -> str:
     return urlunparse(("https", parsed.netloc.lower(), path, "", "", ""))
 
 
+_DOC_LANGS = {"zh", "en", "ja", "ko", "de", "fr", "es", "it", "pt", "vi"}
+
+
+def _canonical_doc(url: str) -> tuple[str, str]:
+    """忽略文档语言段，并把梅卡曼德国际站和中国站看成同一站点。"""
+    parsed = urlparse(normalize_docs_url(url))
+    host = parsed.netloc.lower().removesuffix(".cn")
+    if host.startswith("docs.mech-mind."):
+        host = "docs.mech-mind"
+    elif host.startswith("community.mech-mind."):
+        host = "community.mech-mind"
+    parts = [part for part in parsed.path.split("/") if part]
+    if parts and parts[0] in _DOC_LANGS:
+        parts = parts[1:]
+    return host, "/".join(parts)
+
+
 def urls_match(actual: str, expected: str) -> bool:
     """判断实际 URL 是否与期望文档地址指向同一页面。"""
     actual_norm = normalize_docs_url(actual)
@@ -76,6 +93,8 @@ def urls_match(actual: str, expected: str) -> bool:
     if not actual_norm or not expected_norm:
         return False
     if actual_norm == expected_norm:
+        return True
+    if _canonical_doc(actual_norm) == _canonical_doc(expected_norm):
         return True
     if not urlparse(expected_norm).path:
         return False
@@ -89,7 +108,7 @@ def wait_for_docs_url(
     timeout: float = 20,
 ) -> tuple[int, str, str]:
     """等待任一浏览器打开期望的文档 URL。"""
-    expected_host = urlparse(expected_url).netloc
+    expected_host = "mech-mind"
     deadline = time.monotonic() + timeout
     last_titles: list[str] = []
     while time.monotonic() < deadline:

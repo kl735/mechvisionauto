@@ -2,7 +2,7 @@
 
 ## 文件约定
 
-全仓库只使用 `config/ui_locators.yaml` 保存静态 UIA 定位属性。
+全仓库只使用 `config/locators/ui_locators.yaml` 保存静态 UIA 定位属性。
 
 - YAML 保存稳定的窗口和控件属性。
 - Page Object 保存等待、点击、业务流程和动态控件处理。
@@ -44,7 +44,7 @@ pages:
 
 - `${vars.name}` 引用根级共享变量。
 - `${page.vars.name}` 引用当前页面变量。
-- `{name}` 是 Page 调用 Resolver 时传入的运行时变量。
+- `{name}` 是 Page 调用 `LocatorConfig` 时传入的运行时变量。
 
 变量缺失、循环引用或运行时值缺失都会抛出 `LocatorConfigurationError`。
 
@@ -61,7 +61,7 @@ confirm_button:
       control_type: Button
 ```
 
-Resolver 按声明顺序探测候选定位。全部失败时抛出 `LocatorNotFoundError`，异常中包含页面、定位器 ID 与候选条件。
+`LocatorConfig` 按声明顺序探测候选定位。全部失败时抛出 `LocatorNotFoundError`，异常中包含页面、定位器 ID 与候选条件。
 
 ## 适用范围
 
@@ -82,8 +82,8 @@ Resolver 按声明顺序探测候选定位。全部失败时抛出 `LocatorNotFo
 ```python
 from core.locator_config import LocatorConfig
 
-resolver = LocatorConfig()
-button = resolver.resolve(window, "welcome", "open_solution")
+locators = LocatorConfig()
+button = locators.resolve(window, "welcome", "open_solution")
 button.wait("exists visible enabled", timeout=10)
 button.invoke()
 ```

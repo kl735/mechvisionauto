@@ -9,6 +9,7 @@ from pywinauto import Application
 from pywinauto.mouse import keyboard
 
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute
 from utils.window_helper import (
     is_window_visible,
     process_id_from_window,
@@ -133,7 +134,7 @@ class InvalidFolderNameDialog:
     """输入文件路径后，Windows 文件夹选择框弹出的“文件夹名无效”提示。"""
 
     CLASS_NAME = "#32770"
-    EXPECTED_TEXT = "文件夹名无效"
+    EXPECTED_TEXT = UiTextAttribute("welcome.invalid_folder")
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window

@@ -11,6 +11,7 @@ import pywinauto.uia_defines as uia_defines
 
 from utils import ocr_service
 from core.locator_config import LocatorConfig
+from core.ui_text import ui_label
 from utils.window_helper import (
     is_window_alive,
     is_window_visible,
@@ -24,12 +25,14 @@ from utils.window_helper import (
 class LightSourceManagerPage:
     """封装“光源管理”窗口。"""
 
-    TITLE = "光源管理"
     CLASS_NAME = "mmind::LightSourceManagerDialog"
     AUTOMATION_ID = "mmind__Dialog"
     CONTROL_TYPE = "Window"
-    EMPTY_DEVICE_TEXT = "暂无设备"
-    EMPTY_PROPERTY_TEXT = "暂无内容"
+
+    @classmethod
+    def window_title(cls) -> str:
+        """返回当前语言下的窗口名称，只用于断言。"""
+        return ui_label("light_source.window_title")
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -62,37 +65,31 @@ class LightSourceManagerPage:
                     app = Application(backend="uia").connect(handle=hwnd)
                     window = app.window(handle=hwnd)
                     info = window.element_info
-                    if (
-                        info.name == cls.TITLE
-                        and info.class_name == cls.CLASS_NAME
-                        and info.automation_id == cls.AUTOMATION_ID
-                        and info.control_type == cls.CONTROL_TYPE
-                    ):
+                    if cls._is_manager_window(info):
                         return cls(window, timeout)
                 except Exception:
                     continue
             time.sleep(0.1)
-        raise TimeoutError(f"未出现窗口：{cls.TITLE}")
+        raise TimeoutError(f"未出现窗口：{cls.window_title()}")
+
+    @classmethod
+    def _is_manager_window(cls, info) -> bool:
+        """用语言无关的类名和 AutomationId 认窗口。"""
+        return (
+            info.class_name == cls.CLASS_NAME
+            and info.automation_id == cls.AUTOMATION_ID
+            and info.control_type == cls.CONTROL_TYPE
+        )
 
     def _validate_window(self) -> None:
         """校验传入窗口是光源管理窗口。"""
         info = self.window.element_info
-        actual = (
-            info.name,
-            info.class_name,
-            info.automation_id,
-            info.control_type,
-        )
-        expected = (
-            self.TITLE,
-            self.CLASS_NAME,
-            self.AUTOMATION_ID,
-            self.CONTROL_TYPE,
-        )
-        if actual != expected:
+        if not self._is_manager_window(info):
             raise ValueError(
                 "传入窗口不是光源管理窗口："
-                f"期望 {expected!r}，实际 {actual!r}"
+                f"类名 {info.class_name!r}，"
+                f"AutomationId {info.automation_id!r}，"
+                f"Name {info.name!r}"
             )
 
     @property
@@ -249,7 +246,10 @@ class LightSourceManagerPage:
 
     def empty_device_text(self) -> str:
         """返回设备列表空态文案，无空态时返回空串。"""
-        return self._empty_text_in(self.device_list(), self.EMPTY_DEVICE_TEXT)
+        return self._empty_text_in(
+            self.device_list(),
+            ui_label("light_source.empty_device"),
+        )
 
     def empty_property_text(self) -> str:
         """返回右侧属性区空态文案，无空态时返回空串。"""
@@ -257,7 +257,7 @@ class LightSourceManagerPage:
         group.wait("exists visible", timeout=self.timeout)
         return self._empty_text_in(
             group.wrapper_object(),
-            self.EMPTY_PROPERTY_TEXT,
+            ui_label("light_source.empty_property"),
         )
 
     def property_panel(self):
@@ -300,10 +300,15 @@ class LightSourceManagerPage:
 class AddLightSourceDialog:
     """封装点击“添加设备”后弹出的“添加设备”窗口。"""
 
-    TITLE = "添加设备"
     CLASS_NAME = "mmind::AddLightSourceDialog"
     AUTOMATION_ID = "mmind__Dialog"
     CONTROL_TYPE = "Window"
+    _TITLE_KEY = "light_source.add_window_title"
+
+    @classmethod
+    def window_title(cls) -> str:
+        """返回当前语言下的窗口名称。"""
+        return ui_label(cls._TITLE_KEY)
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -312,8 +317,13 @@ class AddLightSourceDialog:
         self._locators = LocatorConfig()
         self._validate_window()
 
-    def _locator(self, locator_id: str, page_id: str = "add_light_source"):
-        return self._locators.resolve(self.window, page_id, locator_id)
+    def _locator(self, locator_id: str, page_id: str = "add_light_source", **values):
+        return self._locators.resolve(
+            self.window,
+            page_id,
+            locator_id,
+            **values,
+        )
 
     @classmethod
     def wait_for_open(cls, reference_hwnd: int, timeout: float = 10) -> "AddLightSourceDialog":
@@ -329,7 +339,7 @@ class AddLightSourceDialog:
                     window = app.window(handle=hwnd)
                     info = window.element_info
                     if (
-                        info.name == cls.TITLE
+                        info.name == cls.window_title()
                         and info.class_name == cls.CLASS_NAME
                         and info.automation_id == cls.AUTOMATION_ID
                         and info.control_type == cls.CONTROL_TYPE
@@ -338,10 +348,10 @@ class AddLightSourceDialog:
                 except Exception:
                     continue
             time.sleep(0.1)
-        raise TimeoutError(f"未出现窗口：{cls.TITLE}")
+        raise TimeoutError(f"未出现窗口：{cls.window_title()}")
 
     def _validate_window(self) -> None:
-        """校验传入窗口是“添加设备”窗口。"""
+        """校验传入窗口是添加设备或重命名窗口。"""
         info = self.window.element_info
         actual = (
             info.name,
@@ -350,14 +360,14 @@ class AddLightSourceDialog:
             info.control_type,
         )
         expected = (
-            self.TITLE,
+            type(self).window_title(),
             self.CLASS_NAME,
             self.AUTOMATION_ID,
             self.CONTROL_TYPE,
         )
         if actual != expected:
             raise ValueError(
-                "传入窗口不是“添加设备”窗口："
+                "传入窗口不是添加设备或重命名窗口："
                 f"期望 {expected!r}，实际 {actual!r}"
             )
 
@@ -456,14 +466,20 @@ class AddLightSourceDialog:
         return self.name_tip_control().window_text().strip()
 
     def confirm_button(self):
-        """定位“确认”按钮（无 AutomationId，按 title）。"""
-        button = self._locator("confirm_button")
+        """定位“确认”按钮（无 AutomationId，按当前语言标题）。"""
+        button = self._locator(
+            "confirm_button",
+            title=ui_label("light_source.confirm"),
+        )
         button.wait("exists visible enabled", timeout=self.timeout)
         return button.wrapper_object()
 
     def cancel_button(self):
-        """定位“取消”按钮（无 AutomationId，按 title）。"""
-        button = self._locator("cancel_button")
+        """定位“取消”按钮（无 AutomationId，按当前语言标题）。"""
+        button = self._locator(
+            "cancel_button",
+            title=ui_label("light_source.cancel"),
+        )
         button.wait("exists visible enabled", timeout=self.timeout)
         return button.wrapper_object()
 
@@ -493,7 +509,7 @@ class AddLightSourceDialog:
 class RenameLightSourceDialog(AddLightSourceDialog):
     """封装重命名光源设备窗口。"""
 
-    TITLE = "重命名"
+    _TITLE_KEY = "light_source.rename_window_title"
 
     @classmethod
     def wait_for_open(
@@ -506,7 +522,11 @@ class RenameLightSourceDialog(AddLightSourceDialog):
 
     def confirm_button(self):
         """按名称和控件类型定位重命名窗口的“确认”按钮。"""
-        button = self._locator("confirm_button", "rename_light_source")
+        button = self._locator(
+            "confirm_button",
+            "rename_light_source",
+            title=ui_label("light_source.confirm"),
+        )
         button.wait("exists visible", timeout=self.timeout)
         return button.wrapper_object()
 
@@ -520,7 +540,11 @@ class RenameLightSourceDialog(AddLightSourceDialog):
 
     def cancel_button(self):
         """按名称和控件类型定位重命名窗口的“取消”按钮。"""
-        button = self._locator("cancel_button", "rename_light_source")
+        button = self._locator(
+            "cancel_button",
+            "rename_light_source",
+            title=ui_label("light_source.cancel"),
+        )
         button.wait("exists visible enabled", timeout=self.timeout)
         return button.wrapper_object()
 
@@ -570,9 +594,16 @@ class LightSourceContextMenu:
     """封装光源设备列表项的右键菜单。"""
 
     CLASS_NAME = "QMenu"
-    RENAME_ITEM = "重命名"
-    DELETE_ITEM = "删除"
-    EXPECTED_ITEMS = (RENAME_ITEM, DELETE_ITEM)
+
+    @staticmethod
+    def rename_item_title() -> str:
+        """返回当前语言下的“重命名”菜单项。"""
+        return ui_label("light_source.menu.rename")
+
+    @staticmethod
+    def delete_item_title() -> str:
+        """返回当前语言下的“删除”菜单项。"""
+        return ui_label("light_source.menu.delete")
 
     def __init__(self, window, timeout: float = 5) -> None:
         self.window = window
@@ -580,11 +611,12 @@ class LightSourceContextMenu:
         self._handle = window.handle
         self._locators = LocatorConfig()
 
-    def _locator(self, locator_id: str):
+    def _locator(self, locator_id: str, **values):
         return self._locators.resolve(
             self.window,
             "light_source_menu",
             locator_id,
+            **values,
         )
 
     @classmethod
@@ -608,8 +640,14 @@ class LightSourceContextMenu:
                         and window.element_info.class_name == cls.CLASS_NAME
                     ):
                         menu = cls(window, timeout)
-                        rename_item = menu._locator("rename_item")
-                        delete_item = menu._locator("delete_item")
+                        rename_item = menu._locator(
+                            "rename_item",
+                            title=cls.rename_item_title(),
+                        )
+                        delete_item = menu._locator(
+                            "delete_item",
+                            title=cls.delete_item_title(),
+                        )
                         if (
                             rename_item.exists(timeout=0.2)
                             and delete_item.exists(timeout=0.2)
@@ -627,13 +665,19 @@ class LightSourceContextMenu:
 
     def rename_item(self):
         """按 Name=“重命名”、ClassName=QAction、ControlType=MenuItem 定位菜单项。"""
-        item = self._locator("rename_item")
+        item = self._locator(
+            "rename_item",
+            title=self.rename_item_title(),
+        )
         item.wait("exists visible enabled", timeout=self.timeout)
         return item.wrapper_object()
 
     def delete_item(self):
         """按 Name=“删除”、ClassName=QAction、ControlType=MenuItem 定位菜单项。"""
-        item = self._locator("delete_item")
+        item = self._locator(
+            "delete_item",
+            title=self.delete_item_title(),
+        )
         item.wait("exists visible enabled", timeout=self.timeout)
         return item.wrapper_object()
 
@@ -660,7 +704,11 @@ class DeleteLightSourceDialog:
 
     TITLE = "Mech-Vision"
     CLASS_NAME = "mmind::StyledMessageBox"
-    EXPECTED_MESSAGE = "确定要删除所选设备吗？"
+
+    @staticmethod
+    def expected_message() -> str:
+        """返回当前语言下的删除确认正文。"""
+        return ui_label("light_source.delete_message")
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -668,11 +716,12 @@ class DeleteLightSourceDialog:
         self._handle = window.handle
         self._locators = LocatorConfig()
 
-    def _locator(self, locator_id: str):
+    def _locator(self, locator_id: str, **values):
         return self._locators.resolve(
             self.window,
             "delete_light_source",
             locator_id,
+            **values,
         )
 
     @classmethod
@@ -697,7 +746,7 @@ class DeleteLightSourceDialog:
                         and window.element_info.name == cls.TITLE
                     ):
                         dialog = cls(window, timeout)
-                        if cls.EXPECTED_MESSAGE in dialog.message_text():
+                        if cls.expected_message() in dialog.message_text():
                             return dialog
                 except Exception:
                     continue
@@ -726,13 +775,19 @@ class DeleteLightSourceDialog:
 
     def confirm_button(self):
         """定位“是(Y)”确认按钮。"""
-        button = self._locator("confirm_button")
+        button = self._locator(
+            "confirm_button",
+            title=ui_label("light_source.delete_confirm"),
+        )
         button.wait("exists visible enabled", timeout=self.timeout)
         return button.wrapper_object()
 
     def cancel_button(self):
         """定位“否(N)”取消按钮。"""
-        button = self._locator("cancel_button")
+        button = self._locator(
+            "cancel_button",
+            title=ui_label("light_source.delete_cancel"),
+        )
         button.wait("exists visible enabled", timeout=self.timeout)
         return button.wrapper_object()
 
@@ -782,8 +837,16 @@ class MaxDeviceLimitDialog:
 
     TITLE = "Mech-Vision"
     CLASS_NAME = "mmind::TimedMessageBox"
-    EXPECTED_MESSAGE = "支持添加最多16个光源设备。"
-    CONFIRM_TITLE_PREFIX = "确定"
+
+    @staticmethod
+    def expected_message() -> str:
+        """返回当前语言下的数量上限提示。"""
+        return ui_label("light_source.max_message")
+
+    @staticmethod
+    def confirm_title_prefix() -> str:
+        """返回倒计时按钮名称的前缀。"""
+        return ui_label("light_source.max_confirm_prefix")
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -813,7 +876,7 @@ class MaxDeviceLimitDialog:
                         and window.element_info.name == cls.TITLE
                     ):
                         dialog = cls(window, timeout)
-                        if cls.EXPECTED_MESSAGE in dialog.message_text():
+                        if cls.expected_message() in dialog.message_text():
                             return dialog
                 except Exception:
                     continue
@@ -857,7 +920,7 @@ class MaxDeviceLimitDialog:
             if (
                 button.element_info.class_name == criteria["class_name"]
                 and (button.window_text() or "").strip().startswith(
-                    self.CONFIRM_TITLE_PREFIX
+                    self.confirm_title_prefix()
                 )
             )
         ]

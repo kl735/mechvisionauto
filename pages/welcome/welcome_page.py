@@ -3,24 +3,35 @@
 
 from __future__ import annotations
 
+import ctypes
 import time
 
 from pywinauto import Application
-from pywinauto.mouse import click, keyboard, scroll
+from pywinauto.mouse import keyboard
 from pywinauto.timings import wait_until
 
 from pages.folder_dialog import FolderDialog
 from pages.message_dialog import DownloadConfirmDialog
 from core.locator_config import LocatorConfig
+from core.ui_text import ui_label, ui_text
 from utils.window_helper import (
     is_window_alive,
     process_id_from_window,
     visible_process_windows,
+    wait_window_hidden,
 )
 
 # 欢迎窗口标题随界面语言变化：中文版为“欢迎使用Mech-Vision”，
 # 英文版为“Welcome to Mech-Vision”，两处查找都要兼容
 WELCOME_TITLES = ("欢迎使用Mech-Vision", "Welcome to Mech-Vision")
+
+
+def _click_screen(x: int, y: int) -> None:
+    """在屏幕坐标点击。这个切换按钮的 UIA Invoke 不会真正换页。"""
+    user32 = ctypes.windll.user32
+    user32.SetCursorPos(int(x), int(y))
+    user32.mouse_event(0x0002, 0, 0, 0, 0)
+    user32.mouse_event(0x0004, 0, 0, 0, 0)
 
 class RecentUsePanel:
     """封装首页“最近使用”区域的切换、定位和打开操作。"""
@@ -32,38 +43,30 @@ class RecentUsePanel:
         """定位“方案”切换按钮。"""
         return self.page._locator("recent_solution_switch")
 
-    def _select_switch(self, control) -> None:
-        """触发按钮点击并等待最近使用类型切换完成。"""
+    def _select_switch(self, control, selected) -> None:
+        """点击切换按钮，直到对应列表的表头出现。"""
         control.wait(
             "exists visible enabled ready",
             timeout=self.page.timeout,
         )
-        self.page.main_window.set_focus()
-        wrapper = control.wrapper_object()
-        if bool(wrapper.is_selected()):
-            return
-
-        wrapper.invoke()
-        point = wrapper.rectangle().mid_point()
-        click(button="left", coords=(point.x, point.y))
-        wait_until(
-            timeout=5,
-            retry_interval=0.1,
-            func=lambda: bool(
-                control.wrapper_object().is_selected()
-            ),
-            value=True,
-        )
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            if selected():
+                return
+            self.page.main_window.set_focus()
+            point = control.wrapper_object().rectangle().mid_point()
+            _click_screen(point.x, point.y)
+            time.sleep(0.3)
+        raise TimeoutError("最近使用列表没有切换过去")
 
     def show_solutions(self) -> None:
         """切换到最近使用的方案列表。"""
-        self._select_switch(self.solution_switch())
+        self._select_switch(self.solution_switch(), self.is_solutions_selected)
 
     def is_solutions_selected(self) -> bool:
-        """“方案”列表当前是否处于选中状态。"""
-        control = self.solution_switch()
-        control.wait("exists visible", timeout=self.page.timeout)
-        return bool(control.wrapper_object().is_selected())
+        """“方案”列表当前是否处于选中状态。工程列表多一列版本。"""
+        self.solution_switch().wait("exists visible", timeout=self.page.timeout)
+        return not self.is_projects_selected()
 
     def project_switch(self):
         """定位“工程”切换按钮。"""
@@ -81,13 +84,13 @@ class RecentUsePanel:
 
     def show_projects(self) -> None:
         """切换到最近使用的工程列表。"""
-        self._select_switch(self.project_switch())
+        self._select_switch(self.project_switch(), self.is_projects_selected)
 
     def is_projects_selected(self) -> bool:
-        """“工程”列表当前是否处于选中状态。"""
-        control = self.project_switch()
-        control.wait("exists visible", timeout=self.page.timeout)
-        return bool(control.wrapper_object().is_selected())
+        """“工程”列表当前是否处于选中状态。以版本列表头判断。"""
+        self.project_switch().wait("exists visible", timeout=self.page.timeout)
+        version = ui_text("welcome.headers.project")[1]
+        return version in self.column_headers()
 
     def table(self):
         """定位最近使用列表下的方案/工程列表。"""
@@ -243,9 +246,15 @@ class SolutionLibraryPanel:
     def search_named_card_in_categories(
         self,
         name: str,
-        categories: tuple[str, ...] = ("应用模板", "教学示例", "典型案例"),
+        categories: tuple[str, ...] | None = None,
     ) -> str:
         """依次切换一级分类并搜索，选中同名卡片后返回方案名。"""
+        if categories is None:
+            categories = (
+                ui_label("welcome.category.application"),
+                ui_label("welcome.category.hands_on"),
+                ui_label("welcome.category.typical"),
+            )
         missed: list[str] = []
         for category in categories:
             self.select_category(category)
@@ -374,12 +383,62 @@ class SolutionLibraryPanel:
                 return text
         return ""
 
+    def _message_boxes(self) -> list:
+        """返回同一进程中可见的 StyledMessageBox。"""
+        process_id = process_id_from_window(self.page.main_window.handle)
+        boxes = []
+        for hwnd in visible_process_windows(process_id):
+            if hwnd == self.page.main_window.handle:
+                continue
+            try:
+                app = Application(backend="uia").connect(handle=hwnd)
+                window = app.window(handle=hwnd)
+                class_name = window.element_info.class_name or ""
+            except Exception:
+                continue
+            if (
+                class_name == "mmind::StyledMessageBox"
+                or "MessageBox" in class_name
+            ):
+                boxes.append(window)
+        return boxes
+
+    def _dismiss_message_boxes(self) -> None:
+        """关闭挡住案例库的提示框。确认按钮沿用下载确认框已见过的标题。"""
+        for window in self._message_boxes():
+            dialog = DownloadConfirmDialog(window, timeout=5)
+            button = dialog.yes_button_control()
+            if button is None:
+                continue
+            hwnd = window.handle
+            try:
+                button.invoke()
+                wait_window_hidden(hwnd, timeout=5)
+            except Exception:
+                continue
+
+    def _download_busy(self) -> bool:
+        """下载提示框、进度条或百分比文案还在时，卡片数量不能当成下载结束。"""
+        if self._message_boxes():
+            return True
+        if self.download_progress_bars():
+            return True
+        if self.download_percent_texts():
+            return True
+        return self.download_overlay_visible()
+
     def wait_until_download_complete(self, timeout: float = 180) -> None:
         """等待案例库卡片出现且数量稳定，不读取本地测试资源目录。"""
         deadline = time.monotonic() + timeout
         last_card_count = -1
         stable_since: float | None = None
         while time.monotonic() < deadline:
+            self._dismiss_message_boxes()
+            if self._download_busy():
+                stable_since = None
+                last_card_count = -1
+                time.sleep(0.5)
+                continue
             try:
                 card_count = len(self.card_items())
             except Exception:
@@ -460,7 +519,7 @@ class SolutionLibraryPanel:
 
     def is_application_templates_selected(self) -> bool:
         """当前是否停留在“应用模板”一级分类。"""
-        tab = self.category_tab("应用模板")
+        tab = self.category_tab(ui_label("welcome.category.application"))
         wrapper = tab.wrapper_object()
         parent = wrapper.parent()
         try:
@@ -470,9 +529,22 @@ class SolutionLibraryPanel:
             pass
         return (
             tab.is_visible()
-            and not self.has_subcategory("预处理")
-            and not self.has_subcategory("有序工件拣选")
+            and not self.has_subcategory(ui_label("welcome.sub.preprocessing"))
+            and not self.has_subcategory(ui_label("welcome.sub.ordered_pick"))
         )
+
+    def _subcategory_visible(self, title: str) -> bool:
+        """二级分类文本是否已经显示。"""
+        tab = self.category_group().child_window(
+            title=title,
+            control_type="Text",
+        )
+        if not tab.exists(timeout=0.2):
+            return False
+        try:
+            return bool(tab.wrapper_object().is_visible())
+        except Exception:
+            return False
 
     def select_category(
         self,
@@ -480,18 +552,23 @@ class SolutionLibraryPanel:
         expected_subcategory: str | None = None,
     ) -> None:
         """点击切换一级分类标签，可选等待切换后出现的二级分类标签。"""
-        tab = self.category_tab(title)
-        self.page.main_window.set_focus()
-        tab.wrapper_object().parent().click_input()
-        if expected_subcategory is not None:
-            expected_tab = self.category_group().child_window(
-                title=expected_subcategory,
-                control_type="Text",
-            )
-            expected_tab.wait(
-                "exists visible",
-                timeout=self.page.timeout,
-            )
+        deadline = time.monotonic() + self.page.timeout
+        while True:
+            self._dismiss_message_boxes()
+            tab = self.category_tab(title)
+            self.page.main_window.set_focus()
+            point = tab.wrapper_object().rectangle().mid_point()
+            _click_screen(point.x, point.y)
+            if expected_subcategory is None:
+                return
+            if self._subcategory_visible(expected_subcategory):
+                return
+            if time.monotonic() >= deadline:
+                raise TimeoutError(
+                    f"切换到“{title}”后未出现二级分类“{expected_subcategory}”；"
+                    f"当前分类文本={self.tab_titles()}"
+                )
+            time.sleep(0.3)
 
     def subcategory_tab(self, title: str):
         """按名称定位二级分类标签（如“预处理”、“3D定位”、“2D定位”等）。"""
@@ -506,7 +583,8 @@ class SolutionLibraryPanel:
         """点击切换二级分类标签。"""
         tab = self.subcategory_tab(title)
         self.page.main_window.set_focus()
-        tab.wrapper_object().parent().click_input()
+        point = tab.wrapper_object().rectangle().mid_point()
+        _click_screen(point.x, point.y)
 
     def card_list(self):
         """定位中间案例卡片 List 容器。"""
@@ -665,7 +743,7 @@ class SolutionLibraryPanel:
         button.click_input()
         return FolderDialog.wait_for_open(
             self.page.main_window.handle,
-            "保存至",
+            ui_label("welcome.save_to_dialog"),
             timeout=self.page.timeout,
         )
 
@@ -812,7 +890,7 @@ class WelcomePage:
         button.invoke()
         return FolderDialog.wait_for_open(
             self.main_window.handle,
-            "打开方案",
+            ui_label("welcome.open_solution_dialog"),
             timeout=self.timeout,
         )
 
@@ -834,7 +912,7 @@ class WelcomePage:
         button.invoke()
         return FolderDialog.wait_for_open(
             self.main_window.handle,
-            "打开工程",
+            ui_label("welcome.open_project_dialog"),
             timeout=self.timeout,
         )
 

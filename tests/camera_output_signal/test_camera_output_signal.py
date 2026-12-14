@@ -218,13 +218,16 @@ def test_select_camera_enables_select_project(
             (
                 item
                 for item in items
-                if added_camera.serial_number
+                if added_camera.camera_name
+                in item.split(page.CAMERA_COMBOBOX_STATUS_SEPARATOR)[-1]
+                or added_camera.serial_number
                 in item.split(page.CAMERA_COMBOBOX_STATUS_SEPARATOR)[-1]
             ),
             None,
         )
         assert target is not None, (
-            f"下拉中未找到已添加相机 {added_camera.serial_number!r}，"
+            f"下拉中未找到已添加相机 {added_camera.camera_name!r}"
+            f"（序列号 {added_camera.serial_number!r}），"
             f"实际 {items!r}"
         )
         page.select_camera(target)
@@ -377,14 +380,19 @@ def test_supported_camera_models_opens_download_page(
     try:
         manager = page.open_camera_manager()
         manager.supported_model_label().click_input()
+        expected = urlparse(_SUPPORTED_CAMERA_MODELS_URL)
+        # downloads.mech-mind.com 同时匹配国际站和 .com.cn。
+        materials_host = "downloads.mech-mind.com"
         browser_hwnd, _, actual_url = wait_for_docs_url_containing(
             "tab=tab-aic-materials",
-            host="downloads.mech-mind.com.cn",
+            host=materials_host,
             timeout=30,
         )
-        expected = urlparse(_SUPPORTED_CAMERA_MODELS_URL)
         actual = urlparse(actual_url)
-        assert actual.netloc.lower() == expected.netloc.lower(), (
+        assert actual.netloc.lower() in {
+            expected.netloc.lower(),
+            materials_host,
+        }, (
             f"下载页域名不符：期望 {expected.netloc!r}，实际 {actual_url!r}"
         )
         assert actual.path.rstrip("/") == expected.path.rstrip("/"), (

@@ -8,7 +8,7 @@ import time
 from pywinauto import Application
 
 from core.locator_config import LocatorConfig
-from core.ui_text import ui_label
+from core.ui_text import UiTextAttribute, ui_label
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -102,7 +102,7 @@ class StyledMessageDialog:
 class InvalidSolutionDialog(StyledMessageDialog):
     """封装选择非方案文件夹后弹出的提示框。"""
 
-    EXPECTED_TEXT = "无效方案文件夹"
+    EXPECTED_TEXT = UiTextAttribute("welcome.invalid_solution")
 
 
 class LatestLibraryResourceDialog(StyledMessageDialog):
@@ -136,8 +136,8 @@ class InvalidDriftSolutionDialog(StyledMessageDialog):
 class DeleteGlobalVariableDialog(StyledMessageDialog):
     """封装删除全局变量时的确认提示框。"""
 
-    EXPECTED_TEXT = "确定要删除全局变量"
-    YES_TITLES = ("是(Y)", "是(&Y)", "是（Y）", "是")
+    EXPECTED_TEXT = UiTextAttribute("global_variables.delete_prefix")
+    YES_TITLES = ("是(Y)", "是(&Y)", "是（Y）", "是", "Yes")
 
     def confirm(self) -> None:
         """点击“是”并等待提示框关闭。"""
@@ -166,6 +166,9 @@ class DownloadConfirmDialog:
         "是",
         "Yes",
         "Yes(Y)",
+        "Confirm",
+        "OK",
+        "Ok",
     )
     NO_TITLES = (
         "取消",
@@ -176,8 +179,9 @@ class DownloadConfirmDialog:
         "否(&N)",
         "否（N）",
         "No",
+        "Cancel",
     )
-    EXPECTED_TEXT = "即将从网络服务器更新资源信息，请确保网络连接通畅"
+    EXPECTED_TEXT = UiTextAttribute("welcome.download_message")
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window

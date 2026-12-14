@@ -85,6 +85,24 @@ def _group_parts(group: str) -> tuple[str, ...]:
     )
 
 
+def _display_name_key() -> str:
+    """案例库分组在当前界面语言下使用的名称字段。"""
+    return "name_en" if load_settings().ui_language == "en" else "name_zh"
+
+
+def _display_name(item: dict) -> str:
+    return str(item.get(_display_name_key()) or "").strip()
+
+
+def _config_file(resource_dir: Path) -> Path:
+    """卡片文案文件。当前语言没有对应文件时仍读中文配置。"""
+    language = load_settings().ui_language
+    preferred = resource_dir / "config" / f"config_{language}.json"
+    if preferred.is_file():
+        return preferred
+    return resource_dir / "config" / "config_zh.json"
+
+
 def library_categories() -> list[dict]:
     """读取 library_group.json，返回当前版本可见的一级/二级分类。"""
     data = _load_json(LIBRARY_GROUP_PATH)
@@ -99,13 +117,13 @@ def library_categories() -> list[dict]:
             subgroups.append(
                 {
                     "id": sub["id"],
-                    "name": str(sub.get("name_zh") or "").strip(),
+                    "name": _display_name(sub),
                 }
             )
         categories.append(
             {
                 "id": group["id"],
-                "name": str(group.get("name_zh") or "").strip(),
+                "name": _display_name(group),
                 "subgroups": subgroups,
             }
         )
@@ -117,7 +135,7 @@ def remove_library_group(name: str) -> dict | None:
     data = _load_json(LIBRARY_GROUP_PATH)
     groups = data.get("group") or []
     for index, group in enumerate(groups):
-        if str(group.get("name_zh") or "").strip() != name:
+        if _display_name(group) != name:
             continue
         removed = groups.pop(index)
         LIBRARY_GROUP_PATH.write_text(
@@ -132,9 +150,9 @@ def rename_library_group(old_name: str, new_name: str) -> bool:
     """修改 library_group.json 中指定分组的中文名称。"""
     data = _load_json(LIBRARY_GROUP_PATH)
     for group in data.get("group") or []:
-        if str(group.get("name_zh") or "").strip() != old_name:
+        if _display_name(group) != old_name:
             continue
-        group["name_zh"] = new_name
+        group[_display_name_key()] = new_name
         LIBRARY_GROUP_PATH.write_text(
             json.dumps(data, ensure_ascii=False, indent=4),
             encoding="utf-8",
@@ -151,12 +169,12 @@ def rename_library_subgroup(
     """修改指定一级分组下子分组的中文名称。"""
     data = _load_json(LIBRARY_GROUP_PATH)
     for group in data.get("group") or []:
-        if str(group.get("name_zh") or "").strip() != group_name:
+        if _display_name(group) != group_name:
             continue
         for subgroup in group.get("subgroup") or []:
-            if str(subgroup.get("name_zh") or "").strip() != old_name:
+            if _display_name(subgroup) != old_name:
                 continue
-            subgroup["name_zh"] = new_name
+            subgroup[_display_name_key()] = new_name
             LIBRARY_GROUP_PATH.write_text(
                 json.dumps(data, ensure_ascii=False, indent=4),
                 encoding="utf-8",
@@ -173,13 +191,10 @@ def add_library_subgroup(
     """在指定一级分组下新增子分组，返回新分组 UUID。"""
     data = _load_json(LIBRARY_GROUP_PATH)
     for group in data.get("group") or []:
-        if str(group.get("name_zh") or "").strip() != group_name:
+        if _display_name(group) != group_name:
             continue
         subgroups = group.setdefault("subgroup", [])
-        if any(
-            str(item.get("name_zh") or "").strip() == subgroup_name
-            for item in subgroups
-        ):
+        if any(_display_name(item) == subgroup_name for item in subgroups):
             return None
         subgroup_id = str(uuid.uuid4())
         subgroups.append(
@@ -225,14 +240,11 @@ def remove_library_subgroup(
     """从指定一级分组中删除子分组，并返回被删除的数据。"""
     data = _load_json(LIBRARY_GROUP_PATH)
     for group in data.get("group") or []:
-        if str(group.get("name_zh") or "").strip() != group_name:
+        if _display_name(group) != group_name:
             continue
         subgroups = group.get("subgroup") or []
         for index, subgroup in enumerate(subgroups):
-            if (
-                str(subgroup.get("name_zh") or "").strip()
-                != subgroup_name
-            ):
+            if _display_name(subgroup) != subgroup_name:
                 continue
             removed = subgroups.pop(index)
             LIBRARY_GROUP_PATH.write_text(
@@ -247,7 +259,7 @@ def remove_library_subgroup(
 def _visible_online_cards() -> list[dict]:
     cards: list[dict] = []
     for resource_dir in online_resource_dirs():
-        config_path = resource_dir / "config" / "config_zh.json"
+        config_path = _config_file(resource_dir)
         package_path = resource_dir / "package.json"
         if not config_path.is_file() or not package_path.is_file():
             continue
@@ -291,7 +303,7 @@ def online_category_catalog() -> list[dict]:
 
     catalog: list[dict] = []
     for category in library_categories():
-        by_difficulty = category["name"] == "教学示例"
+        by_difficulty = category["id"] == "0ef25f24-c3ff-4a2e-8f62-1dd63e192ff8"
         if category["subgroups"]:
             subgroups = []
             for sub in category["subgroups"]:
@@ -338,7 +350,7 @@ def application_template_names_from_online() -> list[str]:
 
 
 def _card_name(resource_dir: Path) -> str:
-    config_path = resource_dir / "config" / "config_zh.json"
+    config_path = _config_file(resource_dir)
     if not config_path.is_file():
         return ""
     return str(
@@ -346,10 +358,47 @@ def _card_name(resource_dir: Path) -> str:
     ).strip()
 
 
-def remove_online_card(name: str) -> str | None:
-    """从 online 删除指定卡片，找不到则返回 None。"""
+def card_display_name(name: str) -> str:
+    """把任意语言的卡片名换成当前界面上显示的名称。"""
     for resource_dir in online_resource_dirs():
-        if _card_name(resource_dir) != name:
+        config_dir = resource_dir / "config"
+        if not config_dir.is_dir():
+            continue
+        known: set[str] = set()
+        for path in config_dir.glob("config_*.json"):
+            try:
+                translated = str(
+                    _load_json(path).get("project_resource_translate_name") or ""
+                ).strip()
+            except (OSError, json.JSONDecodeError):
+                continue
+            if translated:
+                known.add(translated)
+        if name in known:
+            return _card_name(resource_dir) or name
+    return name
+
+
+def remove_online_card(name: str) -> str | None:
+    """从 online 删除指定卡片，找不到则返回 None。
+
+    名称可以是任意语言配置里的卡片名，删除的是同一份资源。
+    """
+    for resource_dir in online_resource_dirs():
+        names = {_card_name(resource_dir)}
+        config_dir = resource_dir / "config"
+        if config_dir.is_dir():
+            for path in config_dir.glob("config_*.json"):
+                try:
+                    translated = str(
+                        _load_json(path).get("project_resource_translate_name")
+                        or ""
+                    ).strip()
+                except (OSError, json.JSONDecodeError):
+                    continue
+                if translated:
+                    names.add(translated)
+        if name not in names:
             continue
         shutil.rmtree(resource_dir, onexc=_remove_readonly)
         return resource_dir.name

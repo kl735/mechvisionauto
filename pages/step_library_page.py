@@ -8,6 +8,7 @@ import time
 from pywinauto import keyboard, mouse
 
 from core.locator_config import LocatorConfig
+from core.ui_text import ui_label
 
 
 DRAG_MOVE_STEPS = 40
@@ -30,7 +31,9 @@ class StepLibraryPage:
 
     def dock(self):
         """定位步骤库停靠窗口。"""
-        library = self.main_window.child_window(**self._criteria("dock"))
+        library = self.main_window.child_window(
+            **self._criteria("dock", title=ui_label("main.step_library"))
+        )
         library.wait("exists", timeout=self.timeout)
         return library
 

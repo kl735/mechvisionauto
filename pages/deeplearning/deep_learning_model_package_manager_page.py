@@ -9,6 +9,7 @@ from pathlib import Path
 from pywinauto import Application
 
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute
 from core.path_config import load_paths
 from core.settings_config import load_links
 from utils.window_helper import (
@@ -23,7 +24,7 @@ TOOLTIP_CLASS = "QTipLabel"
 class ModelPackageFileDialog:
     """封装导入模型包时打开的 Windows 文件选择窗口。"""
 
-    TITLE = "选择文件"
+    TITLE = UiTextAttribute("deep_learning.file_dialog")
     CLASS_NAME = "#32770"
 
     def __init__(self, window, timeout: float = 10) -> None:
@@ -446,40 +447,67 @@ class DeepLearningModelPackageManagerPage:
         raise TimeoutError(f"悬停后未出现 tooltip：{control.window_text()!r}")
 
     def header_tip(self, header_name: str, x_ratio: float = 0.7) -> str:
-        """悬停表格表头（问号图标位于表头右侧约 70% 处）并返回提示文案。"""
+        """悬停表头问号并返回提示文案。
+
+        问号在中文短表头上大约在 70% 处，英文长表头会更靠右，
+        因此多试几个位置，取比表头名更长的提示。
+        """
         table = self.model_package_table().wrapper_object()
-        for header in table.descendants(control_type="Header"):
-            if header.is_visible() and header.window_text().strip() == header_name:
-                return self.hover_tooltip(header, x_ratio)
-        raise RuntimeError(f"表格中不存在表头：{header_name}")
+        header = next(
+            (
+                item
+                for item in table.descendants(control_type="Header")
+                if item.is_visible() and item.window_text().strip() == header_name
+            ),
+            None,
+        )
+        if header is None:
+            raise RuntimeError(f"表格中不存在表头：{header_name}")
+        texts: list[str] = []
+        for ratio in (x_ratio, 0.86, 0.94, 0.98):
+            try:
+                texts.append(self.hover_tooltip(header, ratio, timeout=1.2))
+            except TimeoutError:
+                continue
+        help_texts = [
+            text for text in texts if text.strip() and text.strip() != header_name
+        ]
+        if help_texts:
+            return max(help_texts, key=len)
+        if texts:
+            return texts[0]
+        raise TimeoutError(f"悬停后未出现 tooltip：{header_name!r}")
 
     DOWNLOAD_CENTER_URL = load_links().download_center
 
     def click_download_center(self, timeout: float = 20) -> str:
         """点击提示文字中的“下载中心”链接，返回浏览器实际打开的地址。"""
-        from urllib.parse import urlparse
-
         from pywinauto import mouse
         from utils.browser_helper import browser_url, visible_browser_windows
 
         label = self.download_tip_label()
         rect = label.rectangle()
-        # 链接为手形光标区域，位于整段文字约 42% 处
-        mouse.click(
-            button="left",
-            coords=(
-                rect.left + round(rect.width() * 0.42),
-                rect.top + rect.height() // 2,
-            ),
-        )
-        host = urlparse(self.DOWNLOAD_CENTER_URL).netloc
+        # 中文链接大约在 42%，英文 “Download Center” 更靠后。
+        # downloads.mech-mind.com 同时匹配国际站和 .com.cn。
+        host = "downloads.mech-mind.com"
         deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            for hwnd in visible_browser_windows():
-                url = browser_url(hwnd, host=host)
-                if url:
-                    return url
-            time.sleep(0.3)
+        for ratio in (0.42, 0.55, 0.68):
+            mouse.click(
+                button="left",
+                coords=(
+                    rect.left + round(rect.width() * ratio),
+                    rect.top + rect.height() // 2,
+                ),
+            )
+            attempt_deadline = min(deadline, time.monotonic() + 4)
+            while time.monotonic() < attempt_deadline:
+                for hwnd in visible_browser_windows():
+                    url = browser_url(hwnd, host=host)
+                    if url and "tab=" in url:
+                        return url
+                time.sleep(0.3)
+            if time.monotonic() >= deadline:
+                break
         raise TimeoutError(f"浏览器未打开下载中心：{self.DOWNLOAD_CENTER_URL}")
 
     EXPECTED_CACHE_FOLDER = str(load_paths().dl_model_cache)

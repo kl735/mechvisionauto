@@ -16,6 +16,7 @@ from pages.camera.add_camera_page import AddCameraPage
 from pages.camera.manager_page import CameraManagerPage
 from pages.camera.menus import CameraMoreMenu
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute, ui_label
 from utils.window_helper import (
     is_window_alive,
     is_window_visible,
@@ -29,45 +30,42 @@ from utils.window_helper import (
 class CameraOutputSignalConfigPage:
     """封装“2D相机输出信号配置”模态窗口。"""
 
-    TITLE = "2D相机输出信号配置"
+    TITLE = UiTextAttribute("camera.output.window_title")
     CLASS_NAME = "mmind::CameraProjectManagerDialog"
     AUTOMATION_ID = "mmind__CameraProjectManagerDialog"
     CONTROL_TYPE = "Window"
     _FRAME_ID = f"{AUTOMATION_ID}.frame"
     CAMERA_LABEL_ID = f"{_FRAME_ID}.label"
     CAMERA_HELP_ICON_ID = f"{_FRAME_ID}.label_chooseCamera"
-    CAMERA_HELP_TOOLTIP_TEXT = "不支持配置未连接相机的参数。"
+    CAMERA_HELP_TOOLTIP_TEXT = UiTextAttribute("camera.output.tooltip")
     CAMERA_COMBOBOX_ID = f"{_FRAME_ID}.cameraComboBox"
     CAMERA_COMBOBOX_STATUS_SEPARATOR = " | "
     CAMERA_COMBOBOX_POPUP_CLASS_NAME = "QComboBoxPrivateContainer"
     CAMERA_MANAGER_BUTTON_ID = f"{_FRAME_ID}.cameraManagerButton"
-    CAMERA_MANAGER_BUTTON_TITLE = "相机管理"
+    CAMERA_MANAGER_BUTTON_TITLE = UiTextAttribute("camera.output.camera_management")
     TAB_WIDGET_ID = f"{_FRAME_ID}.tabWidget"
     TAB_BAR_ID = f"{TAB_WIDGET_ID}.qt_tabwidget_tabbar"
-    TRIGGER_ORDER_TAB_TITLE = "工程触发顺序"
-    OUTPUT_CHANNEL_TAB_TITLE = "输出通道配置"
+    TRIGGER_ORDER_TAB_TITLE = UiTextAttribute("camera.output.trigger_order_tab")
+    OUTPUT_CHANNEL_TAB_TITLE = UiTextAttribute("camera.output.output_tab")
     _TRIGGER_FRAME_ID = (
         f"{TAB_WIDGET_ID}.qt_tabwidget_stackedwidget."
         "ImageTriggerTab.ImageTriggerFrame"
     )
     TRIGGER_PROJECT_LABEL_ID = f"{_TRIGGER_FRAME_ID}.label_3"
     SELECT_PROJECT_BUTTON_ID = f"{_TRIGGER_FRAME_ID}.selectProjectButton"
-    SELECT_PROJECT_BUTTON_TITLE = "选择工程"
+    SELECT_PROJECT_BUTTON_TITLE = UiTextAttribute("camera.output.select_project")
     TRIGGER_CONTENT_ID = f"{_TRIGGER_FRAME_ID}.ImageTriggerWidget"
-    EMPTY_CONTENT_TEXT = "暂无内容，请先选择相机"
+    EMPTY_CONTENT_TEXT = UiTextAttribute("camera.output.empty")
     _DO_CONFIG_FRAME_ID = (
         f"{TAB_WIDGET_ID}.qt_tabwidget_stackedwidget."
         "DOConfigTab.DOConfigFrame"
     )
     OUTPUT_CHANNEL_HINT_ID = f"{_DO_CONFIG_FRAME_ID}.label_5"
-    OUTPUT_CHANNEL_HINT_TEXT = (
-        "此处只显示手动配置的输出通道。如需修改输出通道模式，"
-        "可单击上方的“相机管理”按钮，在2D相机管理工具中进行修改。"
-    )
+    OUTPUT_CHANNEL_HINT_TEXT = UiTextAttribute("camera.output.hint")
     CONFIRM_BUTTON_ID = f"{_FRAME_ID}.pushButton_confirm"
-    CONFIRM_BUTTON_TITLE = "确认"
+    CONFIRM_BUTTON_TITLE = UiTextAttribute("camera.output.confirm")
     CANCEL_BUTTON_ID = f"{_FRAME_ID}.pushButton_cancel"
-    CANCEL_BUTTON_TITLE = "取消"
+    CANCEL_BUTTON_TITLE = UiTextAttribute("camera.output.cancel")
     CLOSE_BUTTON_TITLE = "关闭"
 
     def __init__(self, window, timeout: float = 10) -> None:
@@ -77,11 +75,12 @@ class CameraOutputSignalConfigPage:
         self._locators = LocatorConfig()
         self._validate_window()
 
-    def _locator(self, locator_id: str):
+    def _locator(self, locator_id: str, **values):
         return self._locators.resolve(
             self.window,
             "camera_output_signal",
             locator_id,
+            **values,
         )
 
     @classmethod
@@ -103,8 +102,7 @@ class CameraOutputSignalConfigPage:
                     )
                     info = window.element_info
                     if (
-                        info.name == cls.TITLE
-                        and info.class_name == cls.CLASS_NAME
+                        info.class_name == cls.CLASS_NAME
                         and info.automation_id == cls.AUTOMATION_ID
                         and info.control_type == cls.CONTROL_TYPE
                     ):
@@ -304,13 +302,19 @@ class CameraOutputSignalConfigPage:
 
     def trigger_order_tab(self):
         """定位“工程触发顺序”页签。"""
-        item = self._locator("trigger_order_tab")
+        item = self._locator(
+            "trigger_order_tab",
+            title=ui_label("camera.output.trigger_order_tab"),
+        )
         item.wait("exists visible enabled", timeout=self.timeout)
         return item.wrapper_object()
 
     def output_channel_tab(self):
         """定位“输出通道配置”页签。"""
-        item = self._locator("output_channel_tab")
+        item = self._locator(
+            "output_channel_tab",
+            title=ui_label("camera.output.output_tab"),
+        )
         item.wait("exists visible enabled", timeout=self.timeout)
         return item.wrapper_object()
 

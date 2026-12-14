@@ -63,6 +63,22 @@ def ui_label(key: str, *, texts_path: str | Path | None = None) -> str:
     return value
 
 
+class UiTextAttribute:
+    """类属性：读取时才按当前语言取值，避免在类体里冻结文案。"""
+
+    def __init__(self, key: str, *, many: bool = False) -> None:
+        self.key = key
+        self.many = many
+
+    def __get__(self, obj: object, objtype: type | None = None):
+        if self.many:
+            value = ui_text(self.key)
+            if isinstance(value, list):
+                return list(value)
+            return value
+        return ui_label(self.key)
+
+
 def _load(path: Path) -> dict[str, dict[str, Any]]:
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))

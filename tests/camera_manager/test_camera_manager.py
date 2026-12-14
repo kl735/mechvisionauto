@@ -13,7 +13,7 @@ from pages.light_source_manager_page import LightSourceManagerPage
 from pages.main_window_page import MainWindowPage
 from utils.window_helper import wait_window_hidden
 
-from .data import EMPTY_CAMERA_LIST_TEXT
+from core.ui_text import ui_label
 from .support import (
     create_blank_solution,
     discard_current_solution,
@@ -33,7 +33,7 @@ def assert_camera_manager_open(page: CameraManagerPage) -> None:
 def test_VIS_016761(camera_page: CameraManagerPage) -> None:
     """未添加相机时，从“相机助手(C) → 2D相机管理”打开界面。"""
     assert_camera_manager_open(camera_page)
-    assert camera_page.empty_camera_list_text() == EMPTY_CAMERA_LIST_TEXT
+    assert camera_page.empty_camera_list_text() == camera_page.EMPTY_CAMERA_LIST_TEXT
 
 
 def test_VIS_016763(
@@ -44,7 +44,7 @@ def test_VIS_016763(
 
     新建的空白方案未保存到磁盘，即为临时方案。
     """
-    assert main_page.project_list.solution_name() == "新建方案"
+    assert main_page.project_list.solution_name() == ui_label("main.new_solution")
     assert_camera_manager_open(camera_page)
 
 
@@ -68,7 +68,10 @@ def test_VIS_016778(
     )
 
     try:
-        main_page.title_bar.click_popup_menu_item("相机助手(C)", "光源管理")
+        main_page.title_bar.click_popup_menu_item(
+            ui_label("light_source.menu.camera"),
+            ui_label("light_source.menu.tool"),
+        )
     except TimeoutError:
         pass
 
@@ -115,66 +118,102 @@ def test_camera_manager_ui_displays_correctly(
         )
         assert camera_page.close_button().is_visible(), "关闭按钮不可见"
 
-        assert camera_page.camera_list_label().window_text() == "相机列表", (
+        assert (
+            camera_page.camera_list_label().window_text()
+            == camera_page.CAMERA_LIST_LABEL_TITLE
+        ), (
             "“相机列表”标签不正确"
         )
         assert camera_page.add_camera_button().is_visible(), "“添加”按钮不可见"
         assert camera_page.add_camera_button().is_enabled(), "“添加”按钮不可用"
-        assert camera_page.empty_camera_list_text() == EMPTY_CAMERA_LIST_TEXT, (
+        assert (
+            camera_page.empty_camera_list_text()
+            == camera_page.EMPTY_CAMERA_LIST_TEXT
+        ), (
             "无相机时列表提示文本不正确"
         )
 
-        assert camera_page.camera_info_label().window_text() == "相机信息", (
+        assert (
+            camera_page.camera_info_label().window_text()
+            == camera_page.CAMERA_INFO_LABEL_TITLE
+        ), (
             "“相机信息”标签不正确"
         )
-        assert camera_page.supported_model_label().window_text() == "支持的相机型号", (
+        assert (
+            camera_page.supported_model_label().window_text()
+            == camera_page.SUPPORTED_MODEL_LABEL_TITLE
+        ), (
             "“支持的相机型号”标签不正确"
         )
-        assert camera_page.serial_number_label().window_text() == "序列号", (
+        assert (
+            camera_page.serial_number_label().window_text()
+            == camera_page.SERIAL_NUMBER_LABEL_TITLE
+        ), (
             "“序列号”标签不正确"
         )
         assert camera_page.serial_number_value().window_text() == "-", (
             "未连接相机时序列号应显示“-”"
         )
-        assert camera_page.ip_address_label().window_text() == "IP地址", (
+        assert (
+            camera_page.ip_address_label().window_text()
+            == camera_page.IP_ADDRESS_LABEL_TITLE
+        ), (
             "“IP地址”标签不正确"
         )
         assert camera_page.ip_address_value().window_text() == "-", (
             "未连接相机时 IP 应显示“-”"
         )
-        assert camera_page.camera_model_label().window_text() == "类型", (
+        assert (
+            camera_page.camera_model_label().window_text()
+            == camera_page.TYPE_LABEL_TITLE
+        ), (
             "“类型”标签不正确"
         )
         assert camera_page.camera_model_value().window_text() == "-", (
             "未连接相机时类型应显示“-”"
         )
-        assert camera_page.firmware_version_label().window_text() == "固件版本", (
+        assert (
+            camera_page.firmware_version_label().window_text()
+            == camera_page.FIRMWARE_LABEL_TITLE
+        ), (
             "“固件版本”标签不正确"
         )
         assert camera_page.firmware_version_value().window_text() == "-", (
             "未连接相机时固件版本应显示“-”"
         )
 
-        assert camera_page.image_preview_label().window_text() == "实时图像预览", (
+        assert (
+            camera_page.image_preview_label().window_text()
+            == camera_page.PREVIEW_LABEL_TITLE
+        ), (
             "“实时图像预览”标签不正确"
         )
-        assert camera_page.empty_image_text() == "暂无图像", (
+        assert camera_page.empty_image_text() == camera_page.NO_IMAGE_TEXT, (
             "无图像时预览区提示文本不正确"
         )
 
-        assert camera_page.message_label().window_text() == "消息框", (
+        assert (
+            camera_page.message_label().window_text()
+            == camera_page.MESSAGE_LABEL_TITLE
+        ), (
             "“消息框”标签不正确"
         )
         assert camera_page.message_edit().is_visible(), "消息输出框不可见"
 
-        assert camera_page.camera_params_label().window_text() == "相机参数", (
+        assert (
+            camera_page.camera_params_label().window_text()
+            == camera_page.CAMERA_PARAMETER_LABEL_TITLE
+        ), (
             "“相机参数”标签不正确"
         )
         assert camera_page.parameters_combo_box().is_visible(), "参数模式下拉框不可见"
-        assert camera_page.parameters_options() == ["常用参数", "全部参数"], (
+        assert camera_page.parameters_options() == [
+            camera_page.COMMON_PARAMETERS_TEXT,
+            camera_page.ALL_PARAMETERS_TEXT,
+        ], (
             "参数模式下拉框选项不正确"
         )
-        assert camera_page.empty_property_text() == "暂未连接相机", (
+        assert camera_page.empty_property_text() == camera_page.NO_CAMERA_TEXT, (
             "未连接相机时参数区提示文本不正确"
         )
         assert camera_page.acquisition_button().is_visible(), "“连续采集”按钮不可见"

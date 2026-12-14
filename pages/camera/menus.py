@@ -9,6 +9,7 @@ import win32gui  # pyright: ignore[reportMissingModuleSource]
 from pywinauto import Application
 
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -22,8 +23,8 @@ POPUP_MENU_CLASSES = ("QMenu", "Qt5152QWindowPopupDropShadowSaveBits")
 class CameraRowMenu:
     """封装相机行“更多”按钮弹出的菜单（重命名 / 删除）。"""
 
-    ITEM_RENAME = "重命名"
-    ITEM_DELETE = "删除"
+    ITEM_RENAME = UiTextAttribute("camera.menu.rename")
+    ITEM_DELETE = UiTextAttribute("camera.menu.delete")
     CLASS_NAME = "QMenu"
     ITEM_CONTROL_TYPE = "MenuItem"
 
@@ -43,14 +44,13 @@ class CameraRowMenu:
     @classmethod
     def _find_popup(cls, reference_hwnd: int):
         process_id = process_id_from_window(reference_hwnd)
-        app = Application(backend="uia").connect(process=process_id)
         for hwnd in visible_process_windows(process_id):
             if hwnd == reference_hwnd:
                 continue
             try:
                 if win32gui.GetClassName(hwnd) not in POPUP_MENU_CLASSES:
                     continue
-                window = app.window(handle=hwnd)
+                window = Application(backend="uia").connect(handle=hwnd).window(handle=hwnd)
                 items = window.descendants(control_type="MenuItem")
                 names = [item.window_text().strip() for item in items]
                 if cls.ITEM_RENAME in names and cls.ITEM_DELETE in names:

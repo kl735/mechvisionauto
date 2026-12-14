@@ -968,3 +968,574 @@ texts:
       - Check robot absolute accuracy
       - Adjust vision project logic or parameters
       - Check robot repeatability
+
+  light_source.menu.camera:
+    zh: 相机助手(C)
+    en: Camera(C)
+  light_source.menu.tool:
+    zh: 光源管理
+    en: Light Source Management
+  light_source.window_title:
+    zh: 光源管理
+    en: Light Source Management
+  light_source.add_window_title:
+    zh: 添加设备
+    en: Add a Device
+  light_source.rename_window_title:
+    zh: 重命名
+    en: Rename
+  light_source.empty_device:
+    zh: 暂无设备
+    en: No device added yet
+  light_source.empty_property:
+    zh: 暂无内容
+    en: No content yet
+  light_source.brand_label:
+    zh: 设备品牌
+    en: Device brand
+  light_source.name_label:
+    zh: 设备名称
+    en: Device name
+  light_source.confirm:
+    zh: 确认
+    en: OK
+  light_source.cancel:
+    zh: 取消
+    en: Cancel
+  light_source.menu.rename:
+    zh: 重命名
+    en: Rename
+  light_source.menu.delete:
+    zh: 删除
+    en: Delete
+  light_source.delete_confirm:
+    zh: 是(Y)
+    en: "Yes"
+  light_source.delete_cancel:
+    zh: 否(N)
+    en: "No"
+  light_source.delete_message:
+    zh: 确定要删除所选设备吗？
+    en: Are you sure you want to delete the selected device?
+  light_source.max_message:
+    zh: 支持添加最多16个光源设备。
+    en: Supports adding up to 16 light source devices.
+  light_source.max_confirm_prefix:
+    zh: 确定
+    en: Ok
+  light_source.name_exists:
+    zh: 名称已存在。
+    en: Name already exists.
+  light_source.name_empty:
+    zh: 名称不得为空。
+    en: Name cannot be empty.
+  light_source.name_too_long:
+    zh: 名称不得超过30个字符。
+    en: The name length must not exceed 30 characters.
+
+  main.new_solution:
+    zh: 新建方案
+    en: New Solution
+  main.new_solution_button:
+    zh: 新建方案
+    en: New solution
+  main.project_list:
+    zh: 工程列表
+    en: Project List
+  project_list.menu.new_project:
+    zh: 新建工程
+    en: New Project
+  project_list.menu.close_solution:
+    zh: 关闭方案
+    en: Close Solution
+  project_list.menu.open_solution_folder:
+    zh: 打开方案文件夹
+    en: Open Solution in Explorer
+  project_list.menu.autoload:
+    zh: 自动加载当前方案
+    en: Autoload Solution
+  project_list.menu.rename_solution:
+    zh: 重命名方案
+    en: Rename Solution
+  project_list.menu.access_control:
+    zh: 管理方案权限
+    en: Solution Access Control
+  project_list.menu.backup:
+    zh: 备份方案
+    en: Back up Solution
+  project_list.menu.reset_project_ids:
+    zh: 重置工程编号
+    en: Reset Project IDs
+  solution.unsaved.temporary:
+    zh: 方案存储在临时目录
+    en: The solution is stored in a temporary directory. Do you want to save all the changes made to the solution and then close?
+  solution.unsaved.save:
+    zh: 保存
+    en: Save
+  solution.unsaved.cancel:
+    zh: 取消
+    en: Cancel
+  solution.unsaved.discard:
+    zh: 丢弃
+    en: Discard
+  global_variables.menu:
+    zh: 全局变量管理器
+    en: Global Variable Management
+  global_variables.window_title:
+    zh: 全局变量管理器
+    en: Global Variable Management
+  global_variables.reset:
+    zh: 重置变量编号
+    en: Reset variable IDs
+  global_variables.add:
+    zh: 添加变量
+    en: Add a variable
+  global_variables.default_mode:
+    zh: 单次结果
+    en: Single result
+  global_variables.default_type:
+    zh: 跟随数据流
+    en: Matches data flow
+  global_variables.delete_prefix:
+    zh: 确定要删除全局变量
+    en: Are you sure you want to delete global variable
+  main.step_library:
+    zh: 步骤库
+    en: Step Library
+  main.step_parameters:
+    zh: 步骤参数
+    en: Step Parameters
+  main.graphical_workspace:
+    zh: 工程编辑区
+    en: Graphical Programming Workspace
+  main.default_project:
+    zh: 工程1
+    en: Project1
+  welcome.solution:
+    zh: 方案
+    en: Solution
+  welcome.project:
+    zh: 工程
+    en: Project
+  welcome.library_title:
+    zh: 案例库
+    en: Solution Library
+  welcome.open_solution:
+    zh: 打开方案
+    en: Open solution
+  welcome.open_project:
+    zh: 打开工程
+    en: Open project
+  welcome.open_solution_dialog:
+    zh: 打开方案
+    en: Open Solution
+  welcome.open_project_dialog:
+    zh: 打开工程
+    en: Open Project
+  welcome.save_to_dialog:
+    zh: 保存至
+    en: Save To
+  welcome.toolbar_library:
+    zh: 从案例库新建
+    en: Create from Solution Library
+  welcome.create_from_library:
+    zh: 从案例库新建
+    en: "Create from \nsolution library"
+  welcome.select_folder:
+    zh: 选择文件夹
+    en: 选择文件夹
+  welcome.folder_type:
+    zh: 文件夹
+    en: 文件夹
+  welcome.invalid_folder:
+    zh: 文件夹名无效
+    en: 文件夹名无效
+  welcome.invalid_solution:
+    zh: 无效方案文件夹
+    en: Not a valid solution folder.
+  welcome.download_confirm:
+    zh: 确定
+    en: Confirm
+  welcome.download_cancel:
+    zh: 取消
+    en: Cancel
+  welcome.download_message:
+    zh: 即将从网络服务器更新资源信息，请确保网络连接通畅
+    en: The resource information will be updated from the web server. Please ensure the network is connected.
+  welcome.category.application:
+    zh: 应用模板
+    en: Application templates
+  welcome.category.hands_on:
+    zh: 教学示例
+    en: Hands-on examples
+  welcome.category.typical:
+    zh: 典型案例
+    en: Typical cases
+  welcome.sub.preprocessing:
+    zh: 预处理
+    en: Preprocessing
+  welcome.sub.locating_3d:
+    zh: 3D定位
+    en: 3D locating
+  welcome.sub.ordered_pick:
+    zh: 有序工件拣选
+    en: Neatly-arranged part picking
+  welcome.headers.solution:
+    zh:
+      - 名称
+      - 最近修改
+      - 打开文件夹
+    en:
+      - Name
+      - Time modified
+      - Open in explorer
+  welcome.headers.project:
+    zh:
+      - 名称
+      - 版本号
+      - 最近修改
+      - 打开文件夹
+    en:
+      - Name
+      - Version
+      - Time modified
+      - Open in explorer
+  welcome.subgroups.hands_on:
+    zh:
+      - 预处理
+      - 3D定位
+      - 2D定位
+      - 深度学习
+      - 3D位姿调整
+      - 路径规划
+      - 防错过滤
+      - 逻辑判断
+      - 功能
+      - 其他
+    en:
+      - Preprocessing
+      - 3D locating
+      - 2D locating
+      - Deep learning
+      - 3D pose adjustment
+      - Path planning
+      - Error-prevention and filtering
+      - Logical judgment
+      - Feature
+      - Others
+  welcome.subgroups.typical:
+    zh:
+      - 有序工件拣选
+      - 无序工件拣选
+      - 定位装配
+      - 拆码垛
+      - 其他
+    en:
+      - Neatly-arranged part picking
+      - Randomly-stacked part picking
+      - Locating and assembly
+      - Palletizing and depalletizing
+      - Others
+  deep_learning.menu:
+    zh: 深度学习(D)
+    en: Deep Learning(D)
+  deep_learning.tool:
+    zh: 深度学习模型包管理工具
+    en: Deep Learning Model Package Management Tool
+  deep_learning.window_title:
+    zh: 深度学习模型包管理
+    en: Deep Learning Model Package Management
+  deep_learning.step:
+    zh: 深度学习模型包推理
+    en: Deep Learning Model Package Inference
+  deep_learning.parameter:
+    zh: 模型包管理工具
+    en: Model Manager Tool
+  deep_learning.file_dialog:
+    zh: 选择文件
+    en: Select Files
+  deep_learning.download_tip:
+    zh: 如需使用梅卡曼德通用模型，请前往下载中心下载相应深度学习模型包。
+    en: To use Mech-Mind general models, go to the Download Center to download the corresponding deep learning model packages.
+  deep_learning.memory_pattern:
+    zh: '显存占用率：\s*\d+%\s*\([\d.]+GB/[\d.]+GB\)'
+    en: 'Memory usage:\s*\d+%\s*\([\d.]+GB/[\d.]+GB\)'
+  deep_learning.operation_mode:
+    zh: 运行模式
+    en: Operation mode
+  deep_learning.hardware_type:
+    zh: 硬件类型
+    en: Hardware type
+  deep_learning.model_efficiency:
+    zh: 模型效率
+    en: Model efficiency
+  deep_learning.operation_mode_phrases:
+    zh:
+      - 共享模式
+      - 排队推理
+      - 节省更多的运行资源
+      - 性能模式
+      - 并行推理
+      - 提高运行速度
+      - 消耗更多的运行资源
+    en:
+      - Sharing mode
+      - queued for inference
+      - saves runtime resources
+      - Performance mode
+      - inferences in parallel
+      - improves the running speed
+      - consumes more runtime resources
+  deep_learning.hardware_phrases:
+    zh:
+      - CPU
+      - GPU（默认）
+      - GPU（优化）
+      - 推理时间会增加
+      - 识别精度会有所降低
+    en:
+      - CPU
+      - GPU (default)
+      - GPU (optimization)
+      - increase
+      - inference time
+      - reduce recognition accuracy
+  deep_learning.hardware_duration:
+    zh: '预计需要\s*5\s*~\s*15\s*分钟'
+    en: 'expected to\s*take\s*5\s*to\s*15\s*minutes'
+  deep_learning.efficiency_phrase:
+    zh: 仅Mech-DLK 2.4.0之后导出的模型可进行效率配置
+    en: only supports models exported by Mech-DLK 2.4.0 or above
+  deep_learning.headers:
+    zh:
+      - 缓存模型包名称
+      - 使用工程
+      - 模型包类型
+      - 运行模式
+      - 硬件类型
+      - 模型效率
+      - 模型包状态
+      - 操作
+    en:
+      - Available model package
+      - Project name
+      - Model package type
+      - Operation mode
+      - Hardware type
+      - Model efficiency
+      - Model package status
+      - Operation
+  global_variables.headers:
+    zh:
+      - 编号
+      - 变量名称
+      - 备注
+      - 模式
+      - 数据类型
+      - 初始值
+      - 当前值
+      - 绑定参数
+      - 通信
+    en:
+      - ID
+      - Variable name
+      - Comment
+      - Mode
+      - Data type
+      - Initial value
+      - Current value
+      - Bound parameters
+      - Communication
+  camera.menu.manager:
+    zh: 2D相机管理
+    en: 2D Camera Management
+  camera.menu.output:
+    zh: 2D相机输出信号配置
+    en: 2D Camera Output Signal Configuration
+  camera.menu.rename:
+    zh: 重命名
+    en: Rename
+  camera.menu.delete:
+    zh: 删除
+    en: Delete
+  camera.message.yes:
+    zh: 是(Y)
+    en: "Yes"
+  camera.message.no:
+    zh: 否(N)
+    en: "No"
+  camera.quit_title:
+    zh: 设置未完成
+    en: Configuration not completed
+  camera.quit_message:
+    zh: 退出后，所有操作将不会被保存，是否确认退出？
+    en: All configurations will not be saved after you exit. Are you sure you want to exit?
+  camera.delete_prefix:
+    zh: 确定要删除相机
+    en: ""
+  camera.connect_prefix:
+    zh: 连接相机
+    en: "Camera "
+  camera.connect_suffix:
+    zh: 成功。
+    en: " connected successfully."
+  camera.resolution_prefix:
+    zh: 相机分辨率：
+    en: "Camera resolution: "
+  camera.log.connected:
+    zh: 已连接
+    en: ""
+  camera.log.disconnected:
+    zh: 已断开
+    en: ""
+  camera.log.connect_success:
+    zh: 连接成功
+    en: ""
+  camera.log.disconnect_success:
+    zh: 断开成功
+    en: ""
+  camera.log.start_capture:
+    zh: 开始采集图像
+    en: ""
+  camera.log.stop_capture:
+    zh: 停止采集图像
+    en: ""
+  camera.manager.window_title:
+    zh: 2D相机管理
+    en: 2D Camera Management
+  camera.manager.list_label:
+    zh: 相机列表
+    en: Camera List
+  camera.manager.add:
+    zh: 添加
+    en: Add
+  camera.manager.empty_list:
+    zh: 暂无相机，请添加
+    en: "No camera added yet\nPlease add a camera first"
+  camera.manager.info_label:
+    zh: 相机信息
+    en: Camera Info
+  camera.manager.supported_models:
+    zh: 支持的相机型号
+    en: Supported camera models
+  camera.manager.serial_number:
+    zh: 序列号
+    en: Serial number
+  camera.manager.ip_address:
+    zh: IP地址
+    en: IP address
+  camera.manager.type:
+    zh: 类型
+    en: Type
+  camera.manager.firmware:
+    zh: 固件版本
+    en: Firmware version
+  camera.manager.empty_info:
+    zh:
+      - 序列号
+      - "-"
+      - IP地址
+      - "-"
+      - 类型
+      - "-"
+      - 固件版本
+      - "-"
+    en:
+      - Serial number
+      - "-"
+      - IP address
+      - "-"
+      - Type
+      - "-"
+      - Firmware version
+      - "-"
+  camera.manager.preview_label:
+    zh: 实时图像预览
+    en: Live Image Preview
+  camera.manager.no_image:
+    zh: 暂无图像
+    en: No image to display
+  camera.manager.message_label:
+    zh: 消息框
+    en: Messages
+  camera.manager.parameter_label:
+    zh: 相机参数
+    en: Camera Parameters
+  camera.manager.common_parameters:
+    zh: 常用参数
+    en: Common parameters
+  camera.manager.all_parameters:
+    zh: 全部参数
+    en: All parameters
+  camera.manager.no_camera:
+    zh: 暂未连接相机
+    en: No camera connected
+  camera.manager.acquire:
+    zh: 连续采集
+    en: Acquire continuously
+  camera.manager.acquiring_tip:
+    zh: 如有相机正在采集图像，不支持在相机列表中进行连接、断开连接等操作
+    en: When a camera is acquiring images, operations such as connecting or disconnecting in the camera list are not allowed.
+  camera.manager.stop:
+    zh: 停止采集
+    en: ""
+  camera.add.window_title:
+    zh: 添加相机
+    en: Add Camera
+  camera.add.confirm:
+    zh: 确定
+    en: OK
+  camera.add.cancel:
+    zh: 取消
+    en: Cancel
+  camera.add.search_method:
+    zh: 相机搜索方式
+    en: Camera search method
+  camera.add.auto_search:
+    zh: 自动搜索
+    en: Automatic search
+  camera.add.ip_search:
+    zh: 通过IP地址搜索
+    en: Search by IP address
+  camera.add.search_results:
+    zh: 搜索结果
+    en: Search results
+  camera.add.message_label:
+    zh: 提示
+    en: Information
+  camera.output.window_title:
+    zh: 2D相机输出信号配置
+    en: 2D Camera Output Signal Configuration
+  camera.output.select_camera:
+    zh: 选择相机
+    en: Select camera
+  camera.output.tooltip:
+    zh: 不支持配置未连接相机的参数。
+    en: Parameters cannot be configured for disconnected cameras.
+  camera.output.camera_management:
+    zh: 相机管理
+    en: Camera management
+  camera.output.trigger_order_tab:
+    zh: 工程触发顺序
+    en: Project trigger order
+  camera.output.output_tab:
+    zh: 输出通道配置
+    en: Output line configuration
+  camera.output.select_projects:
+    zh: 选择需触发的工程
+    en: Select the projects to trigger
+  camera.output.select_project:
+    zh: 选择工程
+    en: Select project
+  camera.output.empty:
+    zh: 暂无内容，请先选择相机
+    en: "No content yet\nPlease select a camera first"
+  camera.output.hint:
+    zh: 此处只显示手动配置的输出通道。如需修改输出通道模式，可单击上方的“相机管理”按钮，在2D相机管理工具中进行修改。
+    en: Only output lines configured in “Manual control” mode are shown here. To modify the output mode, click the "Camera management" button above and make changes in the 2D Camera Management tool.
+  camera.output.confirm:
+    zh: 确认
+    en: OK
+  camera.output.cancel:
+    zh: 取消
+    en: Cancel

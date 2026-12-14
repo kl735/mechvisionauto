@@ -9,6 +9,7 @@ from typing import TypeVar
 from pywinauto import Application, keyboard
 
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute, ui_label
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -152,39 +153,39 @@ class QMenuPopup:
 class SolutionContextMenu(QMenuPopup):
     """封装工程列表中方案节点的右键菜单。"""
 
-    EXPECTED_ITEM = "新建工程"
+    EXPECTED_ITEM = UiTextAttribute("project_list.menu.new_project")
 
     def close_solution_item(self):
         """定位“关闭方案”菜单项。"""
-        return self.item("关闭方案")
+        return self.item(ui_label("project_list.menu.close_solution"))
 
     def open_solution_folder_item(self):
         """定位“打开方案文件夹”菜单项。"""
-        return self.item("打开方案文件夹")
+        return self.item(ui_label("project_list.menu.open_solution_folder"))
 
     def create_project_item(self):
         """定位“新建工程”菜单项。"""
-        return self.item("新建工程")
+        return self.item(ui_label("project_list.menu.new_project"))
 
     def autoload_solution_item(self):
         """定位“自动加载当前方案”菜单项。"""
-        return self.item("自动加载当前方案")
+        return self.item(ui_label("project_list.menu.autoload"))
 
     def rename_solution_item(self):
         """定位“重命名方案”菜单项。"""
-        return self.item("重命名方案")
+        return self.item(ui_label("project_list.menu.rename_solution"))
 
     def manage_permission_item(self):
         """定位“管理方案权限”菜单项。"""
-        return self.item("管理方案权限")
+        return self.item(ui_label("project_list.menu.access_control"))
 
     def backup_solution_item(self):
         """定位“备份方案”菜单项。"""
-        return self.item("备份方案")
+        return self.item(ui_label("project_list.menu.backup"))
 
     def reset_project_id_item(self):
         """定位“重置工程编号”菜单项。"""
-        return self.item("重置工程编号")
+        return self.item(ui_label("project_list.menu.reset_project_ids"))
 
 
 class ProjectContextMenu(QMenuPopup):
@@ -352,7 +353,10 @@ class ProjectListPage:
 
     def dock(self):
         """定位工程列表停靠窗口。"""
-        project_list = self._locator("dock")
+        project_list = self._locator(
+            "dock",
+            title=ui_label("main.project_list"),
+        )
         project_list.wait("exists", timeout=self.timeout)
         return project_list
 
@@ -370,7 +374,11 @@ class ProjectListPage:
 
     def title_label(self):
         """定位标题栏中的“工程列表”文本。"""
-        title = self._locator("title_label", root=self.title_bar())
+        title = self._locator(
+            "title_label",
+            root=self.title_bar(),
+            title=ui_label("main.project_list"),
+        )
         title.wait("exists", timeout=self.timeout)
         return title
 
@@ -466,11 +474,23 @@ class ProjectListPage:
         """右键点击方案节点并返回方案右键菜单对象。"""
         self.main_window.set_focus()
         solution = self.locate(solution_name)
-        solution.click_input(button="right")
-        return SolutionContextMenu.wait_for_open(
-            self.main_window.handle,
-            timeout=timeout,
-        )
+        deadline = time.monotonic() + timeout
+        last_error: Exception | None = None
+        while time.monotonic() < deadline:
+            solution.click_input(button="right")
+            remaining = max(deadline - time.monotonic(), 0.5)
+            try:
+                return SolutionContextMenu.wait_for_open(
+                    self.main_window.handle,
+                    timeout=min(2, remaining),
+                )
+            except TimeoutError as exc:
+                last_error = exc
+                keyboard.send_keys("{ESC}")
+                time.sleep(0.2)
+        raise TimeoutError(
+            f"未出现包含 {SolutionContextMenu.EXPECTED_ITEM!r} 的 QMenu 右键菜单"
+        ) from last_error
 
     def autoload_enabled(self) -> bool:
         """读取“自动加载当前方案”菜单项是否已勾选。"""
@@ -485,7 +505,7 @@ class ProjectListPage:
         if self.autoload_enabled() == enabled:
             return
         menu = self.open_solution_menu(self.solution_name())
-        menu.click_item("自动加载当前方案")
+        menu.click_item(ui_label("project_list.menu.autoload"))
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             if self.autoload_enabled() == enabled:
@@ -495,7 +515,9 @@ class ProjectListPage:
 
     def close_solution(self) -> None:
         """右键方案节点选择“关闭方案”。"""
-        self.open_solution_menu(self.solution_name()).click_item("关闭方案")
+        self.open_solution_menu(self.solution_name()).click_item(
+            ui_label("project_list.menu.close_solution")
+        )
 
     def open_project_menu(
         self,

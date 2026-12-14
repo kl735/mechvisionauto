@@ -9,18 +9,9 @@ from pages.light_source_manager_page import (
     RenameLightSourceDialog,
 )
 from pages.main_window_page import MainWindowPage
-from utils import ocr_service
+from core.ui_text import ui_label
 from utils.window_helper import wait_window_hidden
 
-
-@pytest.fixture
-def light_source_page(main_page: MainWindowPage):
-    """打开光源管理窗口，并在测试结束后关闭。"""
-    page = main_page.title_bar.open_light_source_manager()
-    try:
-        yield page
-    finally:
-        page.close()
 
 def test_add_light_source_dialog_structure(
     light_source_page: LightSourceManagerPage,
@@ -30,8 +21,8 @@ def test_add_light_source_dialog_structure(
     dialog = page.click_add_device()
     try:
         info = dialog.element_info
-        assert info.name == dialog.TITLE, (
-            f"弹窗标题应为 {dialog.TITLE!r}，实际 {info.name!r}"
+        assert info.name == dialog.window_title(), (
+            f"弹窗标题应为 {dialog.window_title()!r}，实际 {info.name!r}"
         )
         assert info.class_name == dialog.CLASS_NAME, (
             f"ClassName 应为 {dialog.CLASS_NAME!r}，实际 {info.class_name!r}"
@@ -43,12 +34,14 @@ def test_add_light_source_dialog_structure(
             f"ControlType 应为 {dialog.CONTROL_TYPE!r}，实际 {info.control_type!r}"
         )
         assert dialog.is_modal(), "“添加设备”弹窗应为模态窗口"
-        assert page.empty_device_text() == page.EMPTY_DEVICE_TEXT, (
-            f"设备栏应显示 {page.EMPTY_DEVICE_TEXT!r}，"
+        assert page.empty_device_text() == ui_label("light_source.empty_device"), (
+            f"设备栏应显示 {ui_label('light_source.empty_device')!r}，"
             f"实际 {page.empty_device_text()!r}"
         )
-        assert page.empty_property_text() == page.EMPTY_PROPERTY_TEXT, (
-            f"参数栏应显示 {page.EMPTY_PROPERTY_TEXT!r}，"
+        assert page.empty_property_text() == ui_label(
+            "light_source.empty_property"
+        ), (
+            f"参数栏应显示 {ui_label('light_source.empty_property')!r}，"
             f"实际 {page.empty_property_text()!r}"
         )
 
@@ -65,11 +58,11 @@ def test_add_light_source_dialog_shows_brand_and_name(
     dialog = page.click_add_device()
     try:
         assert dialog.is_open(), "应正常弹出添加设备界面"
-        assert dialog.brand_label_text() == "设备品牌", (
+        assert dialog.brand_label_text() == ui_label("light_source.brand_label"), (
             f"应显示“设备品牌”，实际 {dialog.brand_label_text()!r}"
         )
         assert dialog.brand_combobox().is_visible(), "“设备品牌”下拉框应可见"
-        assert dialog.name_label_text() == "设备名称", (
+        assert dialog.name_label_text() == ui_label("light_source.name_label"), (
             f"应显示“设备名称”，实际 {dialog.name_label_text()!r}"
         )
         assert dialog.name_edit().is_visible(), "“设备名称”输入框应可见"
@@ -115,7 +108,7 @@ def test_light_source_add_device(
         assert page.device_count() == 1, (
             f"应显示 1 台已添加的设备，实际 {page.device_count()}"
         )
-        assert page.device_latest_name() == ocr_service.normalize_text(device_name), (
+        assert _ocr_name(page.device_latest_name()) == _ocr_name(device_name), (
             "最新设备名称应与添加的设备名称一致"
         )
 
@@ -126,6 +119,18 @@ def test_light_source_add_device(
     finally:
         page.close()
 
+
+
+def _ocr_name(text: str) -> str:
+    """比较设备名时去掉空白和连字符。
+
+    设备列表是自绘的，英文默认名 “Light - 1” 的分隔符会被 OCR 读掉。
+    """
+    return "".join(
+        character
+        for character in text
+        if not character.isspace() and character not in "-–—"
+    )
 
 
 def _add_test_device(page: LightSourceManagerPage) -> None:
@@ -154,8 +159,8 @@ def test_delete_light_source(
     try:
         rename_item = menu.rename_item()
         delete_item = menu.delete_item()
-        assert rename_item.window_text() == menu.RENAME_ITEM
-        assert delete_item.window_text() == menu.DELETE_ITEM
+        assert rename_item.window_text() == menu.rename_item_title()
+        assert delete_item.window_text() == menu.delete_item_title()
         assert rename_item.is_enabled() and delete_item.is_enabled()
         menu.click_delete()
     finally:
@@ -166,7 +171,7 @@ def test_delete_light_source(
         timeout=page.timeout,
     )
     try:
-        assert dialog.EXPECTED_MESSAGE in dialog.message_text(), (
+        assert dialog.expected_message() in dialog.message_text(), (
             f"删除确认框提示不正确：{dialog.message_text()!r}"
         )
         assert dialog.confirm_button().is_enabled(), "确认按钮应可用"
@@ -254,8 +259,8 @@ def test_rename_light_source(
     try:
         rename_item = menu.rename_item()
         delete_item = menu.delete_item()
-        assert rename_item.window_text() == menu.RENAME_ITEM
-        assert delete_item.window_text() == menu.DELETE_ITEM
+        assert rename_item.window_text() == menu.rename_item_title()
+        assert delete_item.window_text() == menu.delete_item_title()
         assert rename_item.is_enabled() and delete_item.is_enabled()
         menu.click_rename()
     finally:
@@ -394,7 +399,7 @@ def test_rename_light_source_name_validation(
         page,
         existing_name,
         original_name,
-        "名称已存在。",
+        ui_label("light_source.name_exists"),
     )
     assert page.device_count() == 2, "重复名称不应改变设备数量"
 
@@ -428,13 +433,13 @@ def test_rename_light_source_name_validation(
         page,
         "   ",
         current_name,
-        "名称不得为空。",
+        ui_label("light_source.name_empty"),
     )
     _assert_invalid_rename(
         page,
         "B" * 31,
         current_name,
-        "名称不得超过30个字符。",
+        ui_label("light_source.name_too_long"),
     )
     assert _read_device_name_in_rename_dialog(page) == current_name, (
         "拒绝 31 字符名称后应保留最近一次有效名称"
@@ -460,7 +465,7 @@ def test_light_source_max_device_limit(
 
     limit_dialog = page.open_max_device_limit_dialog()
     try:
-        assert limit_dialog.EXPECTED_MESSAGE in limit_dialog.message_text(), (
+        assert limit_dialog.expected_message() in limit_dialog.message_text(), (
             f"上限提示不正确：{limit_dialog.message_text()!r}"
         )
         limit_dialog.confirm()
