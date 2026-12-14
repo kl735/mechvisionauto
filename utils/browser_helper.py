@@ -72,6 +72,17 @@ def normalize_docs_url(url: str) -> str:
 _DOC_LANGS = {"zh", "en", "ja", "ko", "de", "fr", "es", "it", "pt", "vi"}
 
 
+def _canonical_community_parts(parts: list[str]) -> list[str]:
+    """Discourse 主题/分类短链与重定向后的 slug 路径视为同一页。"""
+    if len(parts) >= 2 and parts[0] == "t":
+        topic_id = next((part for part in parts[1:] if part.isdigit()), "")
+        if topic_id:
+            return ["t", topic_id]
+    if len(parts) >= 3 and parts[0] == "c" and parts[2].isdigit():
+        return ["c", parts[2]]
+    return parts
+
+
 def _canonical_doc(url: str) -> tuple[str, str]:
     """忽略文档语言段，并把梅卡曼德国际站和中国站看成同一站点。"""
     parsed = urlparse(normalize_docs_url(url))
@@ -83,6 +94,8 @@ def _canonical_doc(url: str) -> tuple[str, str]:
     parts = [part for part in parsed.path.split("/") if part]
     if parts and parts[0] in _DOC_LANGS:
         parts = parts[1:]
+    if host == "community.mech-mind":
+        parts = _canonical_community_parts(parts)
     return host, "/".join(parts)
 
 
@@ -111,18 +124,22 @@ def wait_for_docs_url(
     expected_host = "mech-mind"
     deadline = time.monotonic() + timeout
     last_titles: list[str] = []
+    last_urls: list[str] = []
     while time.monotonic() < deadline:
         last_titles = []
+        last_urls = []
         for hwnd in visible_browser_windows():
             title = win32gui.GetWindowText(hwnd)
             last_titles.append(title)
             url = browser_url(hwnd, host=expected_host)
+            last_urls.append(url)
             if urls_match(url, expected_url):
                 return hwnd, title, url
         time.sleep(0.2)
     raise TimeoutError(
         f"{timeout} 秒内未打开期望文档：{expected_url}；"
-        f"当前浏览器标题：{last_titles}"
+        f"当前浏览器标题：{last_titles}；"
+        f"当前浏览器 URL：{last_urls}"
     )
 
 

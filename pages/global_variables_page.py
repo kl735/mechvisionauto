@@ -24,7 +24,7 @@ from utils.window_helper import (
 class SelectStepAndParameterDialog:
     """封装点击绑定参数后弹出的“选择步骤和参数”窗口。"""
 
-    TITLE = "选择步骤和参数"
+    TITLE = UiTextAttribute("global_variables.select_step_and_parameters")
     CLASS_NAME = "QDialog"
 
     def __init__(self, window, timeout: float = 10) -> None:

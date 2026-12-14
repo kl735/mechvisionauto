@@ -1096,6 +1096,9 @@ texts:
   global_variables.default_type:
     zh: 跟随数据流
     en: Matches data flow
+  global_variables.select_step_and_parameters:
+    zh: 选择步骤和参数
+    en: Select Step and Parameters
   global_variables.delete_prefix:
     zh: 确定要删除全局变量
     en: Are you sure you want to delete global variable
@@ -1372,7 +1375,7 @@ texts:
     en: All configurations will not be saved after you exit. Are you sure you want to exit?
   camera.delete_prefix:
     zh: 确定要删除相机
-    en: ""
+    en: Are you sure you want to delete camera
   camera.connect_prefix:
     zh: 连接相机
     en: "Camera "
@@ -1539,3 +1542,12 @@ texts:
   camera.output.cancel:
     zh: 取消
     en: Cancel
+  camera.output.close:
+    zh: 关闭
+    en: Close
+  camera.output.connected:
+    zh: 已连接
+    en: Connected
+  camera.output.not_connected:
+    zh: 未连接
+    en: Not connected

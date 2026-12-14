@@ -36,10 +36,13 @@ class CameraOutputSignalConfigPage:
     CONTROL_TYPE = "Window"
     _FRAME_ID = f"{AUTOMATION_ID}.frame"
     CAMERA_LABEL_ID = f"{_FRAME_ID}.label"
+    CAMERA_LABEL_TITLE = UiTextAttribute("camera.output.select_camera")
     CAMERA_HELP_ICON_ID = f"{_FRAME_ID}.label_chooseCamera"
     CAMERA_HELP_TOOLTIP_TEXT = UiTextAttribute("camera.output.tooltip")
     CAMERA_COMBOBOX_ID = f"{_FRAME_ID}.cameraComboBox"
     CAMERA_COMBOBOX_STATUS_SEPARATOR = " | "
+    CONNECTED_STATUS_TEXT = UiTextAttribute("camera.output.connected")
+    NOT_CONNECTED_STATUS_TEXT = UiTextAttribute("camera.output.not_connected")
     CAMERA_COMBOBOX_POPUP_CLASS_NAME = "QComboBoxPrivateContainer"
     CAMERA_MANAGER_BUTTON_ID = f"{_FRAME_ID}.cameraManagerButton"
     CAMERA_MANAGER_BUTTON_TITLE = UiTextAttribute("camera.output.camera_management")
@@ -52,6 +55,7 @@ class CameraOutputSignalConfigPage:
         "ImageTriggerTab.ImageTriggerFrame"
     )
     TRIGGER_PROJECT_LABEL_ID = f"{_TRIGGER_FRAME_ID}.label_3"
+    TRIGGER_PROJECT_LABEL_TITLE = UiTextAttribute("camera.output.select_projects")
     SELECT_PROJECT_BUTTON_ID = f"{_TRIGGER_FRAME_ID}.selectProjectButton"
     SELECT_PROJECT_BUTTON_TITLE = UiTextAttribute("camera.output.select_project")
     TRIGGER_CONTENT_ID = f"{_TRIGGER_FRAME_ID}.ImageTriggerWidget"
@@ -66,7 +70,7 @@ class CameraOutputSignalConfigPage:
     CONFIRM_BUTTON_TITLE = UiTextAttribute("camera.output.confirm")
     CANCEL_BUTTON_ID = f"{_FRAME_ID}.pushButton_cancel"
     CANCEL_BUTTON_TITLE = UiTextAttribute("camera.output.cancel")
-    CLOSE_BUTTON_TITLE = "关闭"
+    CLOSE_BUTTON_TITLE = UiTextAttribute("camera.output.close")
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -171,10 +175,16 @@ class CameraOutputSignalConfigPage:
         self.window.print_control_identifiers()
 
     def close_button(self):
-        """定位标题栏“关闭”按钮（无 AutomationId，按 title）。"""
+        
+        """定位标题栏关闭按钮（无 AutomationId；英文界面 UIA Name 仍为「关闭」）。"""
         button = self._locator("close_button")
         button.wait("exists visible enabled", timeout=self.timeout)
         return button.wrapper_object()
+
+    def close_by_button(self) -> None:
+        """点击标题栏“关闭”，等待窗口关闭。"""
+        self.close_button().click_input()
+        wait_window_closed(self._handle, timeout=self.timeout)
 
     def camera_label(self):
         """定位“选择相机”标签。"""
@@ -372,11 +382,6 @@ class CameraOutputSignalConfigPage:
     def cancel(self) -> None:
         """点击“取消”，等待窗口关闭。"""
         self.cancel_button().click_input()
-        wait_window_closed(self._handle, timeout=self.timeout)
-
-    def close_by_button(self) -> None:
-        """点击标题栏“关闭”，等待窗口关闭。"""
-        self.close_button().click_input()
         wait_window_closed(self._handle, timeout=self.timeout)
 
     def close(self) -> None:

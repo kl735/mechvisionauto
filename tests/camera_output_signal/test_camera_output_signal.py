@@ -262,7 +262,13 @@ def test_camera_combobox_shows_added_cameras(
                 f"下拉项应显示相机状态，实际 {text!r}"
             )
             status, name = text.split(page.CAMERA_COMBOBOX_STATUS_SEPARATOR, 1)
-            assert status, f"下拉项应包含状态，实际 {text!r}"
+            assert status in {
+                page.CONNECTED_STATUS_TEXT,
+                page.NOT_CONNECTED_STATUS_TEXT,
+            }, (
+                f"下拉项状态应为 {page.CONNECTED_STATUS_TEXT!r} 或 "
+                f"{page.NOT_CONNECTED_STATUS_TEXT!r}，实际 {text!r}"
+            )
             assert name, f"下拉项应包含相机名称，实际 {text!r}"
 
         list_items[0].click_input()

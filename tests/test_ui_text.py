@@ -3,7 +3,11 @@
 
 import pytest
 
-from core.settings_config import SettingsConfig, SettingsConfigurationError
+from core.settings_config import (
+    SettingsConfig,
+    SettingsConfigurationError,
+    load_links,
+)
 from core.ui_text import UiTextConfig, UiTextError, ui_label, ui_text
 from pages.accuracy.accuracy_error_analysis_page import AccuracyErrorAnalysisPage
 
@@ -35,6 +39,15 @@ def test_env_selects_chinese(monkeypatch) -> None:
     assert ui_label("light_source.window_title") == "光源管理"
     assert ui_label("light_source.menu.camera") == "相机助手(C)"
     assert ui_label("light_source.menu.tool") == "光源管理"
+    assert ui_label("camera.menu.output") == "2D相机输出信号配置"
+    assert ui_label("camera.output.window_title") == "2D相机输出信号配置"
+    assert ui_label("camera.output.empty") == "暂无内容，请先选择相机"
+    assert ui_label("camera.output.close") == "关闭"
+    assert ui_label("camera.output.confirm") == "确认"
+    assert ui_label("camera.delete_prefix") == "确定要删除相机"
+    assert ui_label("global_variables.select_step_and_parameters") == (
+        "选择步骤和参数"
+    )
     assert ui_label("light_source.delete_message") == "确定要删除所选设备吗？"
     assert ui_label("light_source.max_message") == "支持添加最多16个光源设备。"
     recommendations = ui_text("accuracy.absolute_recommendations")
@@ -99,6 +112,25 @@ def test_env_selects_confirmed_english(monkeypatch) -> None:
     assert ui_label("camera.output.empty") == (
         "No content yet\nPlease select a camera first"
     )
+    assert ui_label("camera.output.select_camera") == "Select camera"
+    assert ui_label("camera.output.tooltip") == (
+        "Parameters cannot be configured for disconnected cameras."
+    )
+    assert ui_label("camera.output.camera_management") == "Camera management"
+    assert ui_label("camera.output.trigger_order_tab") == "Project trigger order"
+    assert ui_label("camera.output.output_tab") == "Output line configuration"
+    assert ui_label("camera.output.select_projects") == (
+        "Select the projects to trigger"
+    )
+    assert ui_label("camera.output.select_project") == "Select project"
+    assert ui_label("camera.output.confirm") == "OK"
+    assert ui_label("camera.output.cancel") == "Cancel"
+    assert ui_label("camera.output.close") == "Close"
+    assert ui_label("camera.output.connected") == "Connected"
+    assert ui_label("camera.output.not_connected") == "Not connected"
+    assert ui_label("camera.delete_prefix") == (
+        "Are you sure you want to delete camera"
+    )
     assert ui_label("main.project_list") == "Project List"
     assert ui_label("main.new_solution") == "New Solution"
     assert ui_label("main.new_solution_button") == "New solution"
@@ -107,6 +139,9 @@ def test_env_selects_confirmed_english(monkeypatch) -> None:
     assert ui_label("global_variables.add") == "Add a variable"
     assert ui_label("global_variables.default_mode") == "Single result"
     assert ui_label("global_variables.default_type") == "Matches data flow"
+    assert ui_label("global_variables.select_step_and_parameters") == (
+        "Select Step and Parameters"
+    )
     assert ui_label("global_variables.delete_prefix") == (
         "Are you sure you want to delete global variable"
     )
@@ -184,3 +219,23 @@ def test_invalid_language_rejected(monkeypatch) -> None:
     SettingsConfig.clear_cache()
     with pytest.raises(SettingsConfigurationError, match="ui_language"):
         ui_text("accuracy.window_title")
+
+
+def test_docs_links_follow_english_language() -> None:
+    links = load_links()
+    assert "/en/" in links.step_help
+    assert "/zh/" not in links.step_help
+    assert "/en/" in links.help_links["有什么新功能？"]
+    assert "{version}" in links.help_links["用户手册"]
+    assert "/en/" in links.application_templates["有序工件上料"]
+    assert "community.mech-mind.com.cn" in links.help_links["在线社区"]
+
+
+def test_docs_links_follow_chinese_language(monkeypatch) -> None:
+    monkeypatch.setenv("MECH_UI_LANGUAGE", "zh")
+    SettingsConfig.clear_cache()
+    links = load_links()
+    assert "/zh/" in links.step_help
+    assert "/en/" not in links.step_help
+    assert "/zh/" in links.help_links["步骤参考指南"]
+    assert "/zh/" in links.application_templates["单品类拆垛"]
