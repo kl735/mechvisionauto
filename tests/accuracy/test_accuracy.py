@@ -2,6 +2,7 @@
 """误差分析窗口打开、关闭与左侧导航可见性。"""
 
 from pathlib import Path
+import time
 
 import pytest
 
@@ -78,6 +79,7 @@ def _assert_main_window_operable(main_page: MainWindowPage) -> None:
             reopened.close()
 
 
+@pytest.mark.ui_smoke
 def test_open_window(main_page: MainWindowPage) -> None:
     """从工具箱打开误差分析窗口并校验窗口标识后关闭。"""
     try:
@@ -106,10 +108,11 @@ def test_open_window(main_page: MainWindowPage) -> None:
             analysis_page.close()
     assert not analysis_page.is_visible(), "关闭后误差分析窗口仍可见"
 
+@pytest.mark.ui_smoke
 def test_navigation_panels_visible(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
-    """切换五个导航入口，校验卡片标题与关键按钮可见。"""
+    """切换四个导航入口（视觉系统漂移自校正目前功能暂不支持），校验卡片标题与关键按钮可见。"""
     assert analysis_page.is_tool_introduction_open()
     intro_panel = analysis_page.click_tool_introduction()
     assert intro_panel.is_open()
@@ -138,16 +141,17 @@ def test_navigation_panels_visible(
     assert extrinsic_panel.eih_extrinsic_analysis_button().is_visible()
     assert extrinsic_panel.eth_extrinsic_analysis_button().is_visible()
 
-    drift_panel = analysis_page.click_drift_correction()
-    assert drift_panel.is_open()
-    assert drift_panel.card_titles() == [
-        card[0] for card in ui_text("accuracy.drift_home_cards")
-    ], f"误差分析-视觉系统漂移自校正首页卡片不符：{drift_panel.card_titles()}"
+    # drift_panel = analysis_page.click_drift_correction()
+    # assert drift_panel.is_open()
+    # assert drift_panel.card_titles() == [
+    #     card[0] for card in ui_text("accuracy.drift_home_cards")
+    # ], f"误差分析-视觉系统漂移自校正首页卡片不符：{drift_panel.card_titles()}"
 
-    assert drift_panel.eih_drift_correction_button().is_visible()
-    assert drift_panel.eth_drift_correction_button().is_visible()
+    # assert drift_panel.eih_drift_correction_button().is_visible()
+    # assert drift_panel.eth_drift_correction_button().is_visible()
 
 
+@pytest.mark.skip(reason="视觉系统漂移自校正页面功能暂不支持")
 def test_drift_correction_home_from_tool_intro(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
@@ -176,6 +180,7 @@ def test_drift_correction_home_from_tool_intro(
         assert texts == card, f"{title} 卡片文案不符：{texts}"
 
 
+@pytest.mark.skip(reason="视觉系统漂移自校正页面功能暂不支持")
 def test_eih_drift_introduction_from_home(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
@@ -223,6 +228,7 @@ def test_eih_drift_introduction_from_home(
     )
 
 
+@pytest.mark.skip(reason="视觉系统漂移自校正页面功能暂不支持")
 def test_eih_start_making_unsaved_solution(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
@@ -250,6 +256,7 @@ def test_eih_start_making_unsaved_solution(
     assert intro.start_making_button().is_enabled(), "关闭提示后开始制作不可点"
 
 
+@pytest.mark.skip(reason="视觉系统漂移自校正页面功能暂不支持")
 def test_eth_drift_introduction_from_home(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
@@ -301,6 +308,7 @@ def test_eth_drift_introduction_from_home(
     )
 
 
+@pytest.mark.skip(reason="视觉系统漂移自校正页面功能暂不支持")
 def test_eth_start_making_invalid_solution(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
@@ -328,6 +336,7 @@ def test_eth_start_making_invalid_solution(
     assert intro.start_making_button().is_enabled(), "关闭提示后开始制作不可点"
 
 
+@pytest.mark.skip(reason="视觉系统漂移自校正页面功能暂不支持")
 def test_eih_and_eth_start_making_blocked(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
@@ -378,6 +387,7 @@ def test_eih_and_eth_start_making_blocked(
     assert eth.start_making_button().is_enabled(), "关闭提示后 ETH 开始制作不可点"
 
 
+@pytest.mark.ui_regression
 @pytest.mark.parametrize(
     "step_name",
     ["工具介绍", "相机内参", "EIH操作提示"],
@@ -396,6 +406,7 @@ def test_close_analysis_from_any_step(
     _assert_main_window_operable(main_page)
 
 
+@pytest.mark.ui_regression
 def test_close_stacked_tool_windows(
     main_page: MainWindowPage,
     analysis_page: AccuracyErrorAnalysisPage,
@@ -418,6 +429,7 @@ def test_close_stacked_tool_windows(
     _assert_main_window_operable(main_page)
 
 
+@pytest.mark.ui_regression
 def test_close_stacked_windows_analysis_first(
     main_page: MainWindowPage,
     analysis_page: AccuracyErrorAnalysisPage,
@@ -440,6 +452,7 @@ def test_close_stacked_windows_analysis_first(
     _assert_main_window_operable(main_page)
 
 
+@pytest.mark.ui_regression
 def test_frequent_close_windows(
     main_page: MainWindowPage,
     analysis_page: AccuracyErrorAnalysisPage,
@@ -477,6 +490,7 @@ def test_frequent_close_windows(
 
 
 
+@pytest.mark.ui_regression
 def test_tool_introduction_title_and_banner(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
@@ -504,6 +518,7 @@ def test_tool_introduction_title_and_banner(
     )
 
 
+@pytest.mark.ui_regression
 def test_tool_introduction_questionnaire(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
@@ -604,6 +619,7 @@ def _assert_robot_home(robot_panel) -> None:
         assert button.is_enabled(), f"{title} 卡片不可点"
 
 
+@pytest.mark.ui_smoke
 def test_robot_home_navigation(
     analysis_page: AccuracyErrorAnalysisPage,
 ) -> None:
@@ -644,6 +660,7 @@ _VIS_013728_CASES = (
 )
 
 
+@pytest.mark.ui_regression
 def test_VIS_013728(
     analysis_page: AccuracyErrorAnalysisPage
 ) -> None:
@@ -757,6 +774,7 @@ def _select_intro_choices(panel, selections: list[tuple[str, str]]) -> None:
             panel.select_point_cloud_quality(label)
 
 
+@pytest.mark.ui_regression
 def test_VIS_013729(analysis_page: AccuracyErrorAnalysisPage) -> None:
     """选择两项后检查评估结果。"""
     panel = analysis_page.click_tool_introduction()
@@ -867,6 +885,7 @@ _VIS_013730_CASES = (
 )
 
 
+@pytest.mark.ui_regression
 def test_VIS_013730(analysis_page: AccuracyErrorAnalysisPage) -> None:
     """选择三项后检查评估结果。"""
     panel = analysis_page.click_tool_introduction()
@@ -932,6 +951,7 @@ _VIS_013731_CASES = (
 )
 
 
+@pytest.mark.ui_regression
 def test_VIS_013731(analysis_page: AccuracyErrorAnalysisPage) -> None:
     """选择四项后检查评估结果。"""
     panel = analysis_page.click_tool_introduction()
@@ -958,62 +978,7 @@ def test_VIS_013731(analysis_page: AccuracyErrorAnalysisPage) -> None:
     )
 
 
-def test_VIS_013732(analysis_page: AccuracyErrorAnalysisPage) -> None:
-    """相机首页、内参引导页结构、返回重进及步骤文案。"""
-    expected_steps = ui_text("accuracy.intrinsic_steps")
-
-    camera = analysis_page.click_camera()
-    assert camera.is_open(), "未进入相机首页"
-    assert camera.card_titles() == ui_text("accuracy.camera_home_cards"), (
-        f"相机首页卡片不符：{camera.card_titles()}"
-    )
-    assert camera.intrinsic_check_label().is_visible()
-    assert camera.intrinsic_check_button().is_visible()
-
-    intrinsic = camera.click_intrinsic_check()
-    assert intrinsic.is_open(), "未进入相机内参引导页"
-    assert intrinsic.card_titles() == expected_steps, (
-        f"内参引导步骤不符：{intrinsic.card_titles()}"
-    )
-    assert intrinsic.previous_button().is_visible(), "上一步按钮不可见"
-    assert intrinsic.detailed_document_label().is_visible(), (
-        "详细文档不可见"
-    )
-
-    camera = intrinsic.click_previous()
-    assert camera.is_open(), "点击上一步后未回到相机首页"
-    assert camera.intrinsic_check_button().is_visible()
-
-    intrinsic = camera.click_intrinsic_check()
-    assert intrinsic.is_open(), "再次点击卡片未进入相机内参引导页"
-
-    descriptions = intrinsic.step_descriptions()
-    assert list(descriptions) == expected_steps, (
-        f"步骤标题顺序不符：{list(descriptions)}"
-    )
-    for title, description in descriptions.items():
-        assert description, f"{title!r} 的说明为空"
-        assert "…" not in description and "..." not in description, (
-            f"{title!r} 的说明被折叠：{description!r}"
-        )
-
-    connect_title, tool_title, check_title, result_title = expected_steps
-    connect_description = descriptions[connect_title]
-    assert (
-        "Viewer" in connect_description
-        or ui_text("accuracy.intrinsic_camera_word") in connect_description
-    ), f"连接相机说明不符：{connect_description!r}"
-    assert ui_text("accuracy.intrinsic_tool_word") in descriptions[tool_title], (
-        f"打开内参工具说明不符：{descriptions[tool_title]!r}"
-    )
-    assert ui_text("accuracy.intrinsic_check_word") in descriptions[check_title], (
-        f"检查相机内参说明不符：{descriptions[check_title]!r}"
-    )
-    assert ui_text("accuracy.intrinsic_result_word") in descriptions[result_title], (
-        f"查看检查结果说明不符：{descriptions[result_title]!r}"
-    )
-
-
+@pytest.mark.ui_smoke
 def test_VIS_013733(analysis_page: AccuracyErrorAnalysisPage) -> None:
     """连接相机卡片、Viewer 图标及打开按钮状态。"""
     camera = analysis_page.click_camera()
@@ -1041,6 +1006,515 @@ def test_VIS_013733(analysis_page: AccuracyErrorAnalysisPage) -> None:
     assert intrinsic.is_open_viewer_enabled(), "打开按钮不可点击"
 
 
+_BASELINE_DIR = Path(__file__).parent / "baselines"
+_INTRINSIC_STEP_BASELINES = (
+    ("camera_intrinsic_step_01.png", "camera_intrinsic_viewer.png"),
+    ("camera_intrinsic_step_02.png", "camera_intrinsic_open_tool.png"),
+    ("camera_intrinsic_step_03.png", "camera_intrinsic_check_steps.png"),
+    ("camera_intrinsic_step_04.png", "camera_intrinsic_check_result.png"),
+)
+_ROBOT_REPEATABILITY_STEP_BASELINES = (
+    ("robot_repeatability_image_01.png", "robot_repeatability_image_02.png"),
+    ("robot_repeatability_image_03.png", "robot_repeatability_image_04.png"),
+    ("robot_repeatability_image_05.png", "robot_repeatability_image_06.png"),
+    ("robot_repeatability_image_07.png", "robot_repeatability_image_08.png"),
+)
+_ROBOT_FIXED_GRASP_OPERATION_BASELINE = "robot_fixed_grasp_operation.png"
+_ROBOT_HOME_IMAGE_BASELINES = (
+    "robot_home_image_01.png",
+    "robot_home_image_02.png",
+    "robot_home_image_03.png",
+)
+_EXTRINSIC_HOME_IMAGE_BASELINES = (
+    "extrinsic_home_image_01.png",
+    "extrinsic_home_image_02.png",
+)
+_EIH_EXTRINSIC_STEP_BASELINES = tuple(
+    (
+        f"eih_extrinsic_image_{index:02d}.png",
+        f"eih_extrinsic_image_{index + 1:02d}.png",
+    )
+    for index in range(1, 11, 2)
+)
+_ETH_EXTRINSIC_STEP_BASELINES = tuple(
+    (
+        f"eth_extrinsic_image_{index:02d}.png",
+        f"eth_extrinsic_image_{index + 1:02d}.png",
+    )
+    for index in range(1, 9, 2)
+)
+_SSIM_ARTIFACT_DIR = Path("artifacts") / "ssim-mismatches"
+_SSIM_THRESHOLD = 0.95
+
+
+def _capture_control_image(panel, control):
+    """截取完整渲染控件；滚动页面会先将控件完整移入内容视口。"""
+    for _ in range(3):
+        image = panel.capture_complete_control_image(control)
+        if image is not None:
+            return image
+        time.sleep(0.2)
+    raise RuntimeError("控件截图失败：连续 3 次未返回图片")
+
+
+def _assert_image_matches_baseline(live, filename: str) -> None:
+    """实机截图应与基线图片具有足够高的 SSIM 相似度。"""
+    from PIL import Image
+
+    from utils.image_similarity import (
+        save_mismatch_artifacts,
+        structural_similarity,
+    )
+
+    with Image.open(_BASELINE_DIR / filename) as baseline:
+        score, difference = structural_similarity(live, baseline)
+    if score >= _SSIM_THRESHOLD:
+        return
+    actual_path, difference_path = save_mismatch_artifacts(
+        live,
+        difference,
+        _SSIM_ARTIFACT_DIR,
+        filename,
+    )
+    raise AssertionError(
+        f"{filename} 与实机控件截图 SSIM={score:.4f}，"
+        f"阈值={_SSIM_THRESHOLD:.2f}；"
+        f"实机截图={actual_path}，差异图={difference_path}"
+    )
+
+
+def _assert_control_matches_baseline(panel, control, filename: str) -> None:
+    """完整截取实机控件并与基线图片进行 SSIM 比对。"""
+    _assert_image_matches_baseline(
+        _capture_control_image(panel, control),
+        filename,
+    )
+
+
+def _capture_table_body_image(panel, table):
+    """截取位姿表除表头外的内容区域。"""
+    image = _capture_control_image(panel, table)
+    table_rect = table.rectangle()
+    header_bottoms = [
+        header.rectangle().bottom
+        for header in table.descendants(control_type="Header")
+        if header.is_visible()
+    ]
+    if not header_bottoms:
+        raise RuntimeError("位姿表未找到可见表头")
+    body_top = max(header_bottoms) - table_rect.top
+    if not 0 < body_top < image.height:
+        raise RuntimeError(
+            f"位姿表内容区域高度异常：body_top={body_top}, image={image.size}"
+        )
+    return image.crop((0, body_top, image.width, image.height))
+
+
+@pytest.mark.ui_regression
+def test_camera_intrinsic_control_texts(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """校验相机内参首页及引导页的控件标题和说明文字。"""
+    camera = analysis_page.click_camera()
+    assert camera.is_open(), "未进入相机首页"
+    home_title = ui_text("accuracy.camera_home_cards")[0]
+    home_texts = camera.card_texts(home_title)
+    assert home_texts[0] == home_title, f"首页卡片标题不符：{home_texts!r}"
+    assert home_texts[1] == ui_text("accuracy.camera_home_card_description"), (
+        f"首页卡片说明不符：{home_texts!r}"
+    )
+
+    intrinsic = camera.click_intrinsic_check()
+    assert intrinsic.is_open(), "未进入相机内参引导页"
+    assert intrinsic.title_label().window_text().strip() == home_title, (
+        "相机内参引导页顶部标题不符"
+    )
+    steps = ui_text("accuracy.intrinsic_steps")
+    descriptions = ui_text("accuracy.intrinsic_step_descriptions")
+    for title, description in zip(steps, descriptions, strict=True):
+        texts = intrinsic.step_texts(title)
+        assert texts[0] == title, f"步骤标题不符：{texts!r}"
+        assert texts[1] == description, f"{title} 说明不符：{texts[1]!r}"
+
+
+@pytest.mark.ui_regression
+@pytest.mark.image_template
+def test_camera_intrinsic_images_match_baselines(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """以 SSIM 比对相机内参页面的实机控件截图与基线图片比对。"""
+    camera = analysis_page.click_camera()
+    assert camera.is_open(), "未进入相机首页"
+    _assert_control_matches_baseline(
+        camera,
+        camera.intrinsic_check_icon(),
+        "camera_intrinsic_check.png",
+    )
+
+    intrinsic = camera.click_intrinsic_check()
+    assert intrinsic.is_open(), "未进入相机内参引导页"
+    pairs = intrinsic.step_image_pairs()
+    assert len(pairs) == len(_INTRINSIC_STEP_BASELINES), (
+        f"内参步骤图片数量不符：{len(pairs)}"
+    )
+    for (index_icon, illustration), (index_name, illustration_name) in zip(
+        pairs,
+        _INTRINSIC_STEP_BASELINES,
+        strict=True,
+    ):
+        _assert_control_matches_baseline(intrinsic, index_icon, index_name)
+        _assert_control_matches_baseline(
+            intrinsic,
+            illustration,
+            illustration_name,
+        )
+
+
+@pytest.mark.ui_regression
+@pytest.mark.image_template
+def test_robot_repeatability_images_match_baselines(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """以 SSIM 比对机器人重复精度流程中的完整图片与基线图片比对。"""
+    repeatability = analysis_page.click_robot().click_repeatability_check()
+    pairs = repeatability.step_image_pairs()
+    assert len(pairs) == len(_ROBOT_REPEATABILITY_STEP_BASELINES), (
+        f"机器人重复精度步骤图片数量不符：{len(pairs)}"
+    )
+    for (index_icon, illustration), (index_name, illustration_name) in zip(
+        pairs,
+        _ROBOT_REPEATABILITY_STEP_BASELINES,
+        strict=True,
+    ):
+        _assert_control_matches_baseline(
+            repeatability,
+            index_icon,
+            index_name,
+        )
+        _assert_control_matches_baseline(
+            repeatability,
+            illustration,
+            illustration_name,
+        )
+
+    repeatability.eih_option_button().click_input()
+    operation = repeatability.click_next()
+    _assert_control_matches_baseline(
+        operation,
+        operation.illustration(),
+        "robot_repeat_operation.png",
+    )
+
+    fixed_grasp_home = operation.click_previous()
+    fixed_grasp_home.fixed_grasp_option_button().click_input()
+    fixed_grasp_operation = fixed_grasp_home.click_fixed_grasp_next()
+    _assert_control_matches_baseline(
+        fixed_grasp_operation,
+        fixed_grasp_operation.illustration(),
+        _ROBOT_FIXED_GRASP_OPERATION_BASELINE,
+    )
+
+    fixed_grasp_evaluation = fixed_grasp_operation.click_next()
+    large_images = fixed_grasp_evaluation.unconfigured_main_images()
+    assert not large_images, "固定抓取点检测评估页出现未配置基线的主图片"
+
+
+@pytest.mark.ui_regression
+@pytest.mark.image_template
+def test_robot_home_images_match_baselines(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """以 SSIM 比对机器人一级检查页的全部图片与基线。"""
+    robot = analysis_page.click_robot()
+    images = robot.home_images()
+    assert len(images) == len(_ROBOT_HOME_IMAGE_BASELINES), (
+        f"机器人一级页面图片数量不符：{len(images)}"
+    )
+    for image, filename in zip(
+        images,
+        _ROBOT_HOME_IMAGE_BASELINES,
+        strict=True,
+    ):
+        _assert_control_matches_baseline(robot, image, filename)
+
+
+@pytest.mark.ui_regression
+@pytest.mark.image_template
+def test_extrinsic_home_images_match_baselines(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """以 SSIM 比对外参一级检查页的全部图片与基线。"""
+    extrinsic = analysis_page.click_extrinsic_parameters()
+    images = extrinsic.home_images()
+    assert len(images) == len(_EXTRINSIC_HOME_IMAGE_BASELINES), (
+        f"外参一级页面图片数量不符：{len(images)}"
+    )
+    for image, filename in zip(
+        images,
+        _EXTRINSIC_HOME_IMAGE_BASELINES,
+        strict=True,
+    ):
+        _assert_control_matches_baseline(extrinsic, image, filename)
+
+
+@pytest.mark.ui_regression
+@pytest.mark.image_template
+def test_dh_parameter_image_matches_baseline(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """以 SSIM 比对 DH 参数检查页的机器人示意图。"""
+    dh = analysis_page.click_robot().click_dh_parameter_check()
+    _assert_control_matches_baseline(
+        dh,
+        dh.illustration(),
+        "dh_parameters.png",
+    )
+
+
+@pytest.mark.ui_regression
+@pytest.mark.image_template
+def test_robot_absolute_accuracy_images_match_baselines(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """以 SSIM 比对机器人绝对精度检查流程中的全部图片与基线。"""
+    robot = analysis_page.click_robot()
+    zero = robot.click_absolute_accuracy_check()
+    _assert_control_matches_baseline(
+        zero,
+        zero.illustration(),
+        "robot_zero_point.png",
+    )
+
+    move = zero.click_next()
+    _assert_control_matches_baseline(
+        move,
+        move.illustration(),
+        "robot_move_distance.png",
+    )
+
+    rotate = move.click_next()
+    _assert_control_matches_baseline(
+        rotate,
+        rotate.illustration(),
+        "robot_point_rotation.png",
+    )
+
+    recommend = rotate.click_next()
+    images = [
+        control
+        for control in recommend.root().descendants(control_type="Image")
+        if control.is_visible()
+    ]
+    assert not images, "绝对精度建议页出现未配置基线的图片"
+
+
+@pytest.mark.ui_regression
+@pytest.mark.image_template
+def test_extrinsic_images_match_baselines(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """以 SSIM 比对 EIH、ETH 外参分析流程中的全部图片和位姿表区域。"""
+    home = analysis_page.click_extrinsic_parameters()
+
+    eih_project = home.click_eih_extrinsic_analysis()
+    eih_pairs = eih_project.step_image_pairs()
+    assert len(eih_pairs) == len(_EIH_EXTRINSIC_STEP_BASELINES), (
+        f"EIH 工程搭建图片数量不符：{len(eih_pairs)}"
+    )
+    for (index_icon, illustration), (index_name, illustration_name) in zip(
+        eih_pairs,
+        _EIH_EXTRINSIC_STEP_BASELINES,
+        strict=True,
+    ):
+        _assert_control_matches_baseline(eih_project, index_icon, index_name)
+        _assert_control_matches_baseline(
+            eih_project,
+            illustration,
+            illustration_name,
+        )
+
+    eih_operation = eih_project.click_next()
+    _assert_control_matches_baseline(
+        eih_operation,
+        eih_operation.illustration(),
+        "eih_operation.png",
+    )
+
+    eih_evaluation = eih_operation.click_next()
+    pose_table = eih_evaluation.pose_table()
+    _assert_control_matches_baseline(
+        eih_evaluation,
+        pose_table,
+        "eih_pose_table_empty_full.png",
+    )
+    _assert_image_matches_baseline(
+        _capture_table_body_image(eih_evaluation, pose_table),
+        "eih_pose_table_empty.png",
+    )
+
+    home = (
+        eih_evaluation.click_previous()
+        .click_previous()
+        .click_previous()
+    )
+    eth_project = home.click_eth_extrinsic_analysis()
+    eth_pairs = eth_project.step_image_pairs()
+    assert len(eth_pairs) == len(_ETH_EXTRINSIC_STEP_BASELINES), (
+        f"ETH 工程搭建图片数量不符：{len(eth_pairs)}"
+    )
+    for (index_icon, illustration), (index_name, illustration_name) in zip(
+        eth_pairs,
+        _ETH_EXTRINSIC_STEP_BASELINES,
+        strict=True,
+    ):
+        _assert_control_matches_baseline(eth_project, index_icon, index_name)
+        _assert_control_matches_baseline(
+            eth_project,
+            illustration,
+            illustration_name,
+        )
+
+    point_cloud = eth_project.click_next()
+    _assert_control_matches_baseline(
+        point_cloud,
+        point_cloud.illustration(),
+        "eth_point_cloud.png",
+    )
+
+    virtual_tcp = point_cloud.click_next()
+    _assert_control_matches_baseline(
+        virtual_tcp,
+        virtual_tcp.illustration(),
+        "eth_virtual_tcp.png",
+    )
+
+    other_area = virtual_tcp.click_next()
+    _assert_control_matches_baseline(
+        other_area,
+        other_area.illustration(),
+        "eth_other_area.png",
+    )
+
+    recommend = other_area.click_next()
+    images = [
+        control
+        for control in recommend.root().descendants(control_type="Image")
+        if control.is_visible()
+    ]
+    assert not images, "ETH 建议页出现未配置基线的图片"
+
+
+@pytest.mark.ui_regression
+def test_extrinsic_control_texts(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """逐字校验外参下的 EIH、ETH 外参分析流程的实机文案。"""
+    home = analysis_page.click_extrinsic_parameters()
+    expected_home_sets = ui_text("accuracy.extrinsic_home_cards")
+    assert home.card_titles() in expected_home_sets, (
+        f"外参首页卡片文案不符：{home.card_titles()!r}"
+    )
+
+    eih_project = home.click_eih_extrinsic_analysis()
+    assert eih_project.title_label().window_text().strip() == ui_label(
+        "accuracy.eih_extrinsic_page_title"
+    )
+    assert eih_project.project_setup_label().window_text().strip() == ui_label(
+        "accuracy.build_project"
+    )
+    eih_project.scroll_to_bottom()
+    assert tuple(eih_project.step_descriptions().items()) == tuple(
+        tuple(item) for item in ui_text("accuracy.eih_project_steps")
+    )
+
+    eih_operation = eih_project.click_next()
+    assert eih_operation.title_label().window_text().strip() == ui_label(
+        "accuracy.eih_extrinsic_page_title"
+    )
+    eih_operation.scroll_to_bottom()
+    assert eih_operation.instruction() == ui_text(
+        "accuracy.eih_operation_steps"
+    )
+
+    eih_evaluation = eih_operation.click_next()
+    assert eih_evaluation.title_label().window_text().strip() == ui_label(
+        "accuracy.eih_extrinsic_page_title"
+    )
+    assert eih_evaluation.pose_data_label().window_text().strip() == ui_label(
+        "accuracy.pose_data"
+    )
+    assert eih_evaluation.result_label().window_text().strip() == ui_label(
+        "accuracy.evaluation_result"
+    )
+    assert (
+        eih_evaluation.evaluate_error_button().window_text().strip()
+        == ui_label("accuracy.evaluate_error")
+    )
+    eih_evaluation.scroll_to_bottom()
+    assert eih_evaluation.table_header_names() == ui_text(
+        "accuracy.eih_table_headers"
+    )
+
+    home = (
+        eih_evaluation.click_previous()
+        .click_previous()
+        .click_previous()
+    )
+    eth_project = home.click_eth_extrinsic_analysis()
+    assert eth_project.title_label().window_text().strip() == ui_label(
+        "accuracy.eth_extrinsic_page_title"
+    )
+    assert eth_project.text_label(
+        ui_label("accuracy.build_project")
+    ).window_text().strip() == ui_label("accuracy.build_project")
+    eth_project.scroll_to_bottom()
+    assert tuple(eth_project.step_descriptions().items()) == tuple(
+        tuple(item) for item in ui_text("accuracy.eth_project_steps")
+    )
+
+    def assert_eth_operation_texts(panel, index: int, title_key: str) -> None:
+        assert panel.title_label().window_text().strip() == ui_label(
+            "accuracy.eth_extrinsic_page_title"
+        )
+        assert panel.operation_title() == ui_label(title_key)
+        assert panel.operation_method_label().window_text().strip() == ui_label(
+            "accuracy.operation_method"
+        )
+        panel.scroll_to_bottom()
+        assert panel.operation_steps() == ui_text("accuracy.eth_operation_steps")[
+            index
+        ]
+
+    point_cloud = eth_project.click_next()
+    assert_eth_operation_texts(
+        point_cloud,
+        0,
+        "accuracy.eth_operation_point_cloud",
+    )
+    virtual_tcp = point_cloud.click_next()
+    assert_eth_operation_texts(
+        virtual_tcp,
+        1,
+        "accuracy.eth_operation_virtual_tcp",
+    )
+    other_area = virtual_tcp.click_next()
+    assert_eth_operation_texts(
+        other_area,
+        2,
+        "accuracy.eth_operation_other_area",
+    )
+
+    recommendations = other_area.click_next()
+    assert recommendations.title_label().window_text().strip() == ui_label(
+        "accuracy.eth_extrinsic_page_title"
+    )
+    recommendations.scroll_to_bottom()
+    assert recommendations.recommendation_texts() == ui_text(
+        "accuracy.eth_recommendations"
+    )
+
+
+@pytest.mark.ui_smoke
 def test_VIS_013735(analysis_page: AccuracyErrorAnalysisPage) -> None:
     """机器人精度首页卡片进入与上一步返回。"""
     robot = analysis_page.click_robot()
@@ -1103,6 +1577,7 @@ def _open_absolute_docs_and_back(analysis_page, panel) -> str:
     return url
 
 
+@pytest.mark.ui_regression
 def test_VIS_013736(analysis_page: AccuracyErrorAnalysisPage) -> None:
     """机械臂绝对精度检查全部页面及跳转检查。"""
     robot = analysis_page.click_robot()
@@ -1213,6 +1688,127 @@ def _assert_repeatability_operation(operation) -> None:
         operation.scroll_down()
 
 
+@pytest.mark.ui_regression
+def test_robot_control_texts(
+    analysis_page: AccuracyErrorAnalysisPage,
+) -> None:
+    """逐字校验当前语言下机器人页面的实机文案。"""
+    robot = analysis_page.click_robot()
+    assert robot.card_titles() == ui_text("accuracy.robot_home_cards")
+
+    dh = robot.click_dh_parameter_check()
+    assert dh.title_label().window_text().strip() == ui_label(
+        "accuracy.dh_page_title"
+    )
+    assert dh.explanation() == ui_text("accuracy.dh_explanation")
+
+    robot = dh.click_previous()
+    zero = robot.click_absolute_accuracy_check()
+    assert zero.title_label().window_text().strip() == ui_label(
+        "accuracy.absolute_accuracy_page_title"
+    )
+    assert zero.instruction() == ui_text("accuracy.absolute_zero_instruction")
+
+    move = zero.click_next()
+    assert move.title_label().window_text().strip() == ui_label(
+        "accuracy.absolute_accuracy_page_title"
+    )
+    assert move.instruction() == ui_text("accuracy.absolute_move_instruction")
+
+    rotate = move.click_next()
+    assert rotate.title_label().window_text().strip() == ui_label(
+        "accuracy.absolute_accuracy_page_title"
+    )
+    assert rotate.check_method_label().window_text().strip() == ui_label(
+        "accuracy.point_rotation_method"
+    )
+    assert rotate.operation_method_label().window_text().strip() == ui_label(
+        "accuracy.operation_method"
+    )
+    assert rotate.operation_steps() == ui_text("accuracy.absolute_rotate_steps")
+
+    recommend = rotate.click_next()
+    assert recommend.title_label().window_text().strip() == ui_label(
+        "accuracy.absolute_accuracy_page_title"
+    )
+    assert recommend.recommendation_texts() == ui_text(
+        "accuracy.absolute_recommendations"
+    )
+
+    robot = (
+        recommend.click_previous()
+        .click_previous()
+        .click_previous()
+        .click_previous()
+    )
+    repeatability = robot.click_repeatability_check()
+    assert repeatability.title_label().window_text().strip() == ui_label(
+        "accuracy.repeatability_page_title"
+    )
+    assert tuple(repeatability.step_descriptions().items()) == tuple(
+        tuple(item) for item in ui_text("accuracy.repeatability_home_steps")
+    )
+    assert repeatability.eih_photo_position_label().window_text().strip() == ui_label(
+        "accuracy.eih_photo_position"
+    )
+    assert (
+        repeatability.fixed_grasp_point_label().window_text().strip()
+        == ui_label("accuracy.fixed_grasp_point")
+    )
+
+    operation = repeatability.click_next()
+    assert operation.title_label().window_text().strip() == ui_label(
+        "accuracy.repeatability_page_title"
+    )
+    assert operation.method_title_label().window_text().strip() == ui_label(
+        "accuracy.repeatability_method"
+    )
+    assert operation.operation_method_label().window_text().strip() == ui_label(
+        "accuracy.operation_method"
+    )
+    assert operation.operation_steps() == ui_text(
+        "accuracy.repeatability_operation_steps"
+    )
+
+    evaluation = operation.click_next()
+    assert evaluation.title_label().window_text().strip() == ui_label(
+        "accuracy.repeatability_page_title"
+    )
+    assert evaluation.pose_data_label().window_text().strip() == ui_label(
+        "accuracy.pose_data"
+    )
+    assert evaluation.result_label().window_text().strip() == ui_label(
+        "accuracy.evaluation_result"
+    )
+    assert evaluation.evaluate_error_button().window_text().strip() == ui_label(
+        "accuracy.evaluate_error"
+    )
+    assert evaluation.table_header_names() == ui_text(
+        "accuracy.repeatability_table_headers"
+    )
+
+    fixed_grasp_home = evaluation.click_previous().click_previous()
+    fixed_grasp_home.fixed_grasp_option_button().click_input()
+    fixed_grasp_operation = fixed_grasp_home.click_fixed_grasp_next()
+    assert fixed_grasp_operation.title_label().window_text().strip() == ui_label(
+        "accuracy.repeatability_page_title"
+    )
+    assert (
+        fixed_grasp_operation.fixed_grasp_method_title_label()
+        .window_text()
+        .strip()
+        == ui_label("accuracy.fixed_grasp_repeatability_method")
+    )
+    assert (
+        fixed_grasp_operation.operation_method_label().window_text().strip()
+        == ui_label("accuracy.operation_method")
+    )
+    assert fixed_grasp_operation.operation_steps() == ui_text(
+        "accuracy.fixed_grasp_repeatability_operation_steps"
+    )
+
+
+@pytest.mark.ui_regression
 def test_VIS_013737(analysis_page: AccuracyErrorAnalysisPage) -> None:
     """EIH安装方式机械臂重复精度页面及跳转检查。"""
     robot = analysis_page.click_robot()
@@ -1252,57 +1848,30 @@ def test_VIS_013737(analysis_page: AccuracyErrorAnalysisPage) -> None:
 
 def _assert_extrinsic_home(home) -> None:
     assert home.is_open(), "未进入外参首页"
-    titles = home.card_titles()
-    assert titles in ui_text("accuracy.extrinsic_home_cards"), (
-        f"外参首页卡片不符：{titles}"
-    )
-    for title in titles:
-        _assert_text_complete(title, "外参卡片标题")
-        assert home.card_button(title).is_visible()
-        assert home.card_button(title).is_enabled()
     assert home.eih_extrinsic_analysis_button().is_visible()
     assert home.eth_extrinsic_analysis_button().is_visible()
 
 
 def _assert_eth_project(project) -> None:
     assert project.is_open(), "未进入 ETH 外参引导页"
-    assert ui_text("accuracy.eth_title_prefix") in project.title_label().window_text()
-    descriptions = project.step_descriptions()
-    assert descriptions, "ETH 引导步骤为空"
-    for title, description in descriptions.items():
-        _assert_text_complete(title, "ETH 步骤标题")
-        _assert_text_complete(description, f"{title} 说明")
     assert project.previous_button().is_visible()
     assert project.next_button().is_visible()
-    if project.can_scroll_vertically():
-        project.scroll_down()
 
 
-def _assert_eth_operation(panel, expected_title: str) -> None:
-    assert panel.is_open(), f"未进入：{expected_title}"
-    assert panel.operation_title() == expected_title, (
-        f"操作页标题不符：{panel.operation_title()!r}"
-    )
-    assert panel.operation_method_label().is_visible()
-    _assert_text_complete(panel.operation_steps(), expected_title)
+def _assert_eth_operation(panel) -> None:
+    """只校验 ETH 操作页的流程结构；文案由专用文案用例覆盖。"""
+    assert panel.is_open(), "未进入 ETH 操作页"
     assert panel.previous_button().is_visible()
     assert panel.next_button().is_visible()
 
 
 def _assert_eth_recommendations(recommend) -> None:
     assert recommend.is_open(), "未进入 ETH 建议页"
-    texts = recommend.recommendation_texts()
-    assert texts, "ETH 建议页说明为空"
-    for text in texts:
-        _assert_text_complete(text, "ETH 建议页说明")
-    joined = "\n".join(texts)
-    assert ui_text("accuracy.eth_recommendation_heading") in joined, (
-        f"建议页标题不符：{joined!r}"
-    )
     assert recommend.previous_button().is_visible()
     assert not recommend.has_next_button(), "ETH 建议页不应有下一步"
 
 
+@pytest.mark.ui_smoke
 def test_VIS_013740(analysis_page: AccuracyErrorAnalysisPage) -> None:
     """ETH 外参误差评估页面及跳转检查。"""
     home = analysis_page.click_extrinsic_parameters()
@@ -1312,43 +1881,25 @@ def test_VIS_013740(analysis_page: AccuracyErrorAnalysisPage) -> None:
     _assert_eth_project(project)
 
     point_cloud = project.click_next()
-    _assert_eth_operation(
-        point_cloud,
-        ui_text("accuracy.eth_operation_point_cloud"),
-    )
+    _assert_eth_operation(point_cloud)
 
     virtual_tcp = point_cloud.click_next()
-    _assert_eth_operation(
-        virtual_tcp,
-        ui_text("accuracy.eth_operation_virtual_tcp"),
-    )
+    _assert_eth_operation(virtual_tcp)
 
     other_area = virtual_tcp.click_next()
-    _assert_eth_operation(
-        other_area,
-        ui_text("accuracy.eth_operation_other_area"),
-    )
+    _assert_eth_operation(other_area)
 
     recommend = other_area.click_next()
     _assert_eth_recommendations(recommend)
 
     other_area = recommend.click_previous()
-    _assert_eth_operation(
-        other_area,
-        ui_text("accuracy.eth_operation_other_area"),
-    )
+    _assert_eth_operation(other_area)
 
     virtual_tcp = other_area.click_previous()
-    _assert_eth_operation(
-        virtual_tcp,
-        ui_text("accuracy.eth_operation_virtual_tcp"),
-    )
+    _assert_eth_operation(virtual_tcp)
 
     point_cloud = virtual_tcp.click_previous()
-    _assert_eth_operation(
-        point_cloud,
-        ui_text("accuracy.eth_operation_point_cloud"),
-    )
+    _assert_eth_operation(point_cloud)
 
     project = point_cloud.click_previous()
     _assert_eth_project(project)
@@ -1420,6 +1971,7 @@ def _quat_norm(pose_text: str) -> float:
     return (qw * qw + qx * qx + qy * qy + qz * qz) ** 0.5
 
 
+@pytest.mark.ui_regression
 def test_VIS_013741(analysis_page: AccuracyErrorAnalysisPage) -> None:
     """精度检查中评估误差功能测试"""
     evaluation = _goto_repeatability_evaluation(analysis_page)

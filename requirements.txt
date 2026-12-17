@@ -1,3 +1,21 @@
+# 测试运行（pytest.ini 默认启用 allure / html）
+pytest==9.1.1
+allure-pytest==2.13.5
+pytest-html==4.2.0
+pytest-metadata==3.1.1
+pytest-mock==3.15.1
+
+# UI 自动化
+pywinauto==0.6.9
+pywin32==312
+comtypes==1.4.17
+
+# 配置
+PyYAML==6.0.3
+
+# OCR / 截图匹配
 rapidocr==3.10.0
 onnxruntime==1.32.0
-PyYAML==6.0.2
+Pillow==12.3.0
+opencv-python-headless==4.10.0.84
+numpy==1.26.4

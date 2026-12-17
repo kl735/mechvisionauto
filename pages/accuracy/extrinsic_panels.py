@@ -127,6 +127,19 @@ class _ExtrinsicDetailPanel(_AnalysisSubPanel):
             for title in self.card_titles()
         }
 
+    def step_image_pairs(self) -> list[tuple]:
+        """按从上到下返回每个工程搭建卡片的序号图和示意图。"""
+        cards = self.card_buttons()
+        cards.sort(key=lambda card: card.rectangle().top)
+        pairs: list[tuple] = []
+        for card in cards:
+            images = list(card.descendants(control_type="Image"))
+            images.sort(key=lambda image: image.rectangle().left)
+            if len(images) < 2:
+                raise RuntimeError("外参工程搭建步骤卡片中未找到两张图片")
+            pairs.append((images[0], images[-1]))
+        return pairs
+
     def page_elements(self) -> dict:
         """汇总当前页面的文本和导航按钮。"""
         elements = {
@@ -197,6 +210,10 @@ class EihOperationPanel(_ExtrinsicDetailPanel):
             if hint in text.replace(" ", ""):
                 return text
         return descriptions[-1]
+
+    def illustration(self):
+        """定位 EIH 位姿采集操作页的 QLabel 图像控件。"""
+        return self._configured_visible("illustration_image")
 
     def click_previous(self) -> EihProjectPanel:
         """返回 EIH 工程搭建页面。"""
@@ -318,6 +335,10 @@ class _EthOperationPanel(_ExtrinsicDetailPanel):
             "accuracy.operation_method",
         )
 
+    def illustration(self):
+        """定位 ETH 操作页面的 QLabel 图像控件。"""
+        return self._configured_visible("illustration_image")
+
     def operation_steps(self) -> str:
         """返回当前页面的完整操作步骤。"""
         descriptions = [
@@ -425,6 +446,18 @@ class ExtrinsicParametersPanel(_AnalysisSubPanel):
     """封装“外参”右侧入口页面。"""
 
     ROOT_CLASS = "mmind::ExtriPage"
+    CHECK_TYPE_CLASS = "mmind::ExtriCheckTypePage"
+
+    def home_images(self) -> list:
+        """返回外参一级检查页从上到下排列的图片控件。"""
+        root = self.page.wait_for_visible_class(self.CHECK_TYPE_CLASS)
+        images = [
+            control
+            for control in root.descendants(control_type="Image")
+            if control.is_visible()
+        ]
+        images.sort(key=lambda image: image.rectangle().top)
+        return images
 
     def _card_button_named(self, *titles: str):
         """按候选标题定位入口卡片，兼容“分析/评估”两种文案。"""

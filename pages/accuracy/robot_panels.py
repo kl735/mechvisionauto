@@ -138,6 +138,10 @@ class DhParametersCheckPanel(_RobotDetailPanel):
             raise RuntimeError("DH参数检查页面未找到说明文字")
         return descriptions[0]
 
+    def illustration(self):
+        """定位 DH 参数检查页面的 QLabel 图像控件。"""
+        return self._configured_visible("illustration_image")
+
 
 class RobotAbsoluteAccuracyCheckPanel(_RobotDetailPanel):
     """封装“机器人绝对精度检查”二级页面。"""
@@ -151,6 +155,10 @@ class RobotAbsoluteAccuracyCheckPanel(_RobotDetailPanel):
         if not descriptions:
             raise RuntimeError("机器人绝对精度检查页面未找到说明文字")
         return descriptions[0]
+
+    def illustration(self):
+        """定位零点检查页面的 QLabel 图像控件。"""
+        return self._configured_visible("illustration_image")
 
     def click_next(self) -> "RobotMoveDistanceCheckPanel":
         """点击“下一步”进入移动距离检查页面。"""
@@ -173,6 +181,10 @@ class RobotMoveDistanceCheckPanel(_RobotDetailPanel):
         if not descriptions:
             raise RuntimeError("移动距离检查页面未找到说明文字")
         return descriptions[0]
+
+    def illustration(self):
+        """定位移动距离检查页面的 QLabel 图像控件。"""
+        return self._configured_visible("illustration_image")
 
     def click_previous(
         self,
@@ -227,6 +239,10 @@ class RobotPointRotationCheckPanel(_RobotDetailPanel):
         if not descriptions:
             raise RuntimeError("围绕尖点旋转页面未找到操作步骤")
         return descriptions[0]
+
+    def illustration(self):
+        """定位围绕尖点旋转检查页面的 QLabel 图像控件。"""
+        return self._configured_visible("illustration_image")
 
     def click_previous(self) -> RobotMoveDistanceCheckPanel:
         """返回移动距离检查页面。"""
@@ -294,6 +310,22 @@ class RobotRepeatabilityCheckPanel(_RobotDetailPanel):
             title: self.step_description(title)
             for title in self.card_titles()
         }
+
+    def step_image_pairs(self) -> list[tuple]:
+        """按从上到下返回每个工程搭建卡片的序号图和示意图。"""
+        cards = self.card_buttons()
+        cards.sort(key=lambda card: card.rectangle().top)
+        pairs: list[tuple] = []
+        for card in cards:
+            images = [
+                control
+                for control in card.descendants(control_type="Image")
+            ]
+            images.sort(key=lambda image: image.rectangle().left)
+            if len(images) < 2:
+                raise RuntimeError("机器人重复精度步骤卡片中未找到两张图片")
+            pairs.append((images[0], images[-1]))
+        return pairs
 
     def eih_photo_position_label(self):
         """定位“EIH拍照点位置检测”选项。"""
@@ -364,18 +396,105 @@ class RobotRepeatabilityCheckPanel(_RobotDetailPanel):
         panel.root()
         return panel
 
+    def click_fixed_grasp_next(
+        self,
+    ) -> "RobotRepeatabilityOperationStepsPanel":
+        """进入固定抓取点检测的操作说明页面。"""
+        self.page.focus()
+        self.next_button().click_input()
+        panel = RobotRepeatabilityOperationStepsPanel(self.page)
+        panel.root()
+        return panel
+
+
+class RobotFixedGraspProjectBuildingPanel(_RobotDetailPanel):
+    """封装固定抓取点检测的“搭建工程获取标定板位姿”页面。"""
+
+    ROOT_CLASS = "mmind::ProjectBuildingPage"
+    PAGE_TITLE_KEY = "accuracy.repeatability_page_title"
+    # IMAGE_SIZE_FILTER：实机当前序号图约 50×50、示意图约 142×131；
+    # UI 改版导致图片尺寸变化时，调整以下边界值。
+    STEP_INDEX_ICON_MAX_SIZE = 60
+    STEP_ILLUSTRATION_MIN_SIZE = 100
+
+    def project_setup_label(self):
+        """定位“搭建工程获取标定板位姿”标题。"""
+        return self._visible_label("build_project", "accuracy.build_project")
+
+    def step_descriptions(self) -> dict[str, str]:
+        """返回固定抓取点工程搭建页的全部步骤及说明。"""
+        descriptions: dict[str, str] = {}
+        for title in self.card_titles():
+            texts = self.card_texts(title)
+            if len(texts) < 2:
+                raise RuntimeError(
+                    f"固定抓取点工程搭建卡片未找到说明文字：{title!r}"
+                )
+            descriptions[title] = texts[1]
+        return descriptions
+
+    def step_image_pairs(self) -> list[tuple]:
+        """按页面步骤顺序返回序号图和示意图。"""
+        images = [
+            control
+            for control in self.root().descendants(control_type="Image")
+            if control.is_visible()
+        ]
+        index_icons = sorted(
+            (
+                image
+                for image in images
+                if image.rectangle().width() <= self.STEP_INDEX_ICON_MAX_SIZE
+                and image.rectangle().height() <= self.STEP_INDEX_ICON_MAX_SIZE
+            ),
+            key=lambda image: image.rectangle().top,
+        )
+        illustrations = sorted(
+            (
+                image
+                for image in images
+                if image.rectangle().width() > self.STEP_ILLUSTRATION_MIN_SIZE
+                and image.rectangle().height() > self.STEP_ILLUSTRATION_MIN_SIZE
+            ),
+            key=lambda image: image.rectangle().top,
+        )
+        if len(index_icons) != len(illustrations):
+            raise RuntimeError(
+                "固定抓取点工程搭建页步骤图数量不匹配："
+                f"序号图={len(index_icons)}，示意图={len(illustrations)}"
+            )
+        return list(zip(index_icons, illustrations, strict=True))
+
+    def click_next(self) -> "RobotRepeatabilityOperationStepsPanel":
+        """进入固定抓取点检测的操作说明页面。"""
+        self.page.focus()
+        self.next_button().click_input()
+        panel = RobotRepeatabilityOperationStepsPanel(self.page)
+        panel.root()
+        return panel
+
 
 class RobotRepeatabilityOperationStepsPanel(_RobotDetailPanel):
     """封装重复精度检查的拍照操作步骤页面。"""
 
     ROOT_CLASS = "mmind::OperationStepsPage"
     PAGE_TITLE_KEY = "accuracy.repeatability_page_title"
+    # IMAGE_SIZE_FILTER：用于排除当前页面约 20×20 的小图标。
+    # UI 改版导致主示意图尺寸变化时，调整此边界值。
+    MAIN_ILLUSTRATION_MIN_SIZE = 100
 
     def method_title_label(self):
         """定位“机器人携带相机从不同位置拍摄标定板”。"""
         return self._visible_label(
             "repeatability_method",
             "accuracy.repeatability_method",
+        )
+
+    def fixed_grasp_method_title_label(self):
+        """定位固定抓取点检测的操作方法标题。"""
+        return self._visible_label(
+            "repeatability_method",
+            "accuracy.fixed_grasp_repeatability_method",
         )
 
     def operation_method_label(self):
@@ -386,16 +505,29 @@ class RobotRepeatabilityOperationStepsPanel(_RobotDetailPanel):
         )
 
     def illustration(self):
-        """定位操作说明页示意图。"""
-        try:
-            return self._configured_visible("illustration")
-        except TimeoutError:
-            return self._configured_visible("illustration_image")
+        """定位操作说明页的 QLabel 图像控件。"""
+        images = [
+            control
+            for control in self.root().descendants(control_type="Image")
+            if (
+                control.is_visible()
+                and control.rectangle().width()
+                > self.MAIN_ILLUSTRATION_MIN_SIZE
+                and control.rectangle().height()
+                > self.MAIN_ILLUSTRATION_MIN_SIZE
+            )
+        ]
+        if len(images) != 1:
+            raise RuntimeError(
+                f"操作说明页主示意图数量异常：{len(images)}"
+            )
+        return images[0]
 
     def operation_steps(self) -> str:
-        """返回移动、拍照及记录标定板位姿的操作步骤。"""
+        """返回当前重复精度检测分支的完整操作步骤。"""
         excluded = {
             ui_label("accuracy.repeatability_method"),
+            ui_label("accuracy.fixed_grasp_repeatability_method"),
             ui_label("accuracy.operation_method"),
             ui_label("accuracy.eih_photo_position"),
             ui_label("accuracy.fixed_grasp_point"),
@@ -431,6 +563,22 @@ class RobotRepeatabilityEvaluationPanel(_RobotDetailPanel):
 
     ROOT_CLASS = "mmind::EvaluationErrorPage"
     PAGE_TITLE_KEY = "accuracy.repeatability_page_title"
+    # IMAGE_SIZE_FILTER：评估页如出现该尺寸以上图片，需补充对应基线。
+    UNCONFIGURED_IMAGE_MIN_SIZE = 100
+
+    def unconfigured_main_images(self) -> list:
+        """返回评估页中需要配置基线的大尺寸图片。"""
+        return [
+            control
+            for control in self.root().descendants(control_type="Image")
+            if (
+                control.is_visible()
+                and control.rectangle().width()
+                > self.UNCONFIGURED_IMAGE_MIN_SIZE
+                and control.rectangle().height()
+                > self.UNCONFIGURED_IMAGE_MIN_SIZE
+            )
+        ]
 
     def pose_data_label(self):
         """定位“位姿数据”文本。"""
@@ -657,6 +805,18 @@ class RobotAnalysisPanel(_AnalysisSubPanel):
     """封装“机器人”右侧子页面。"""
 
     ROOT_CLASS = "mmind::RobotPage"
+    CHECK_TYPE_CLASS = "mmind::RobotCheckTypePage"
+
+    def home_images(self) -> list:
+        """返回机器人一级检查页从上到下排列的图片控件。"""
+        root = self.page.wait_for_visible_class(self.CHECK_TYPE_CLASS)
+        images = [
+            control
+            for control in root.descendants(control_type="Image")
+            if control.is_visible()
+        ]
+        images.sort(key=lambda image: image.rectangle().top)
+        return images
 
     def dh_parameter_check_button(self):
         """定位“DH参数检查”卡片按钮。"""

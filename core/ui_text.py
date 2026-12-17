@@ -17,7 +17,7 @@ DEFAULT_UI_TEXTS_FILE = (
     / "expectations"
     / "ui_texts.yaml"
 )
-_LANGUAGES = ("zh", "en")
+_LANGUAGES = ("zh", "en", "ja", "ko")
 
 
 class UiTextError(LookupError):
@@ -98,7 +98,7 @@ def _load(path: Path) -> dict[str, dict[str, Any]]:
         if not isinstance(key, str) or not key.strip():
             raise UiTextError("文案键必须是非空字符串")
         if not isinstance(entry, dict) or set(entry) != set(_LANGUAGES):
-            raise UiTextError(f"{key} 必须只包含 zh 和 en")
+            raise UiTextError(f"{key} 必须只包含 zh、en、ja 和 ko")
         for language in _LANGUAGES:
             _check_shape(entry[language], f"{key}.{language}")
         catalog[key] = entry

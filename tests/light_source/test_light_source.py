@@ -13,6 +13,7 @@ from core.ui_text import ui_label
 from utils.window_helper import wait_window_hidden
 
 
+@pytest.mark.ui_smoke
 def test_add_light_source_dialog_structure(
     light_source_page: LightSourceManagerPage,
 ) -> None:
@@ -50,6 +51,7 @@ def test_add_light_source_dialog_structure(
             dialog.close()
 
 
+@pytest.mark.ui_smoke
 def test_add_light_source_dialog_shows_brand_and_name(
     light_source_page: LightSourceManagerPage,
 ) -> None:
@@ -71,6 +73,7 @@ def test_add_light_source_dialog_shows_brand_and_name(
             dialog.close()
 
 
+@pytest.mark.ui_smoke
 @pytest.mark.parametrize(
     ("close_method", "action"),
     [
@@ -93,6 +96,7 @@ def test_light_source_close_window(
     assert main_page.exists(), "关闭后应回到主界面"
 
 
+@pytest.mark.ui_regression
 @pytest.mark.ocr
 def test_light_source_add_device(
     light_source_page: LightSourceManagerPage,
@@ -148,6 +152,7 @@ def _add_test_device(page: LightSourceManagerPage) -> None:
     )
 
 
+@pytest.mark.ui_regression
 def test_delete_light_source(
     light_source_page: LightSourceManagerPage,
 ) -> None:
@@ -246,6 +251,7 @@ def _read_device_name_in_rename_dialog(
             dialog.cancel()
 
 
+@pytest.mark.ui_regression
 @pytest.mark.ocr
 def test_rename_light_source(
     light_source_page: LightSourceManagerPage,
@@ -380,6 +386,7 @@ def _assert_valid_rename(
     return proposed_name
 
 
+@pytest.mark.ui_regression
 def test_rename_light_source_name_validation(
     light_source_page: LightSourceManagerPage,
 ) -> None:
@@ -446,6 +453,7 @@ def test_rename_light_source_name_validation(
     )
 
 
+@pytest.mark.ui_regression
 def test_light_source_max_device_limit(
     light_source_page: LightSourceManagerPage,
 ) -> None:

@@ -17,11 +17,7 @@ from core.settings_config import load_settings
 SOLUTION_LIBRARY_DIR = load_paths().solution_library_dir
 ONLINE_DIR = SOLUTION_LIBRARY_DIR / "online"
 LIBRARY_GROUP_PATH = SOLUTION_LIBRARY_DIR / "library_group.json"
-_LIBRARY_SETTINGS = load_settings().solution_library
-APPLICATION_TEMPLATE_GROUP_ID = (
-    _LIBRARY_SETTINGS.application_template_group_id
-)
-CURRENT_VERSION = _LIBRARY_SETTINGS.version
+CURRENT_VERSION = load_settings().solution_library.version
 # 教学示例卡片的难度排序权重
 DIFFICULTY_ORDER = {
     "beginner": 0,
@@ -339,14 +335,6 @@ def online_category_catalog() -> list[dict]:
             }
         )
     return catalog
-
-
-def application_template_names_from_online() -> list[str]:
-    """按 card_resource_pack_id 排序，返回应用模板中文方案名。"""
-    for category in online_category_catalog():
-        if category["id"] == APPLICATION_TEMPLATE_GROUP_ID:
-            return list(category["cards"])
-    return []
 
 
 def _card_name(resource_dir: Path) -> str:

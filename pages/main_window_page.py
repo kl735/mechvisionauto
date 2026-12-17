@@ -323,7 +323,10 @@ class MainWindowPage:
         )
 
     def open_config_wizard(self, timeout: float = 10) -> None:
-        """通过 UIA 定位“步骤参数”中“模型名称”右侧单元格并点击“配置向导”按钮。"""
+        """通过 UIA 定位“步骤参数”中“模型名称”右侧单元格并点击“配置向导”按钮。
+
+        定位风险：配置向导未暴露为独立控件，依赖值单元格下方的相对热区。
+        """
         value_item = self.step_param_value_item("模型名称", timeout=timeout)
         rect = value_item.rectangle()
         click_offset_x = round(rect.width() * 0.5)

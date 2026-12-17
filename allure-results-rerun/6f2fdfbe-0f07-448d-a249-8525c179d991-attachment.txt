@@ -1,0 +1,73 @@
+handle=51649546
+name='Mech-Vision'
+class_name='mmind::DLModelPackManagementDialog'
+automation_id='mmind__DLModelPackManagementDialog'
+control_type='Window'
+native_class_name='Qt5152QWindowIcon'
+native_title='Mech-Vision'
+
+Control Identifiers:
+
+Dialog - 'Mech-Vision'    (L528, T337, R2028, B1024)
+['Mech-Vision', 'Mech-VisionDialog', 'Dialog']
+child_window(title="Mech-Vision", auto_id="mmind__DLModelPackManagementDialog", control_type="Window")
+   | 
+   | GroupBox - ''    (L528, T362, R2028, B402)
+   | ['GroupBox', '深度学习模型包管理GroupBox', 'GroupBox0', 'GroupBox1', '深度学习模型包管理GroupBox0', '深度学习模型包管理GroupBox1']
+   | child_window(auto_id="mmind__DLModelPackManagementDialog.titleBar", control_type="Group")
+   |    | 
+   |    | Custom - ''    (L528, T362, R2028, B402)
+   |    | ['Custom', '深度学习模型包管理Custom', 'Custom0', 'Custom1', '深度学习模型包管理Custom0', '深度学习模型包管理Custom1']
+   |    | child_window(auto_id="mmind__DLModelPackManagementDialog.titleBar.frame_titleBackground", control_type="Custom")
+   |    |    | 
+   |    |    | Image - ''    (L540, T372, R560, B392)
+   |    |    | ['Image', 'Image0', 'Image1']
+   |    |    | child_window(auto_id="mmind__DLModelPackManagementDialog.titleBar.frame_titleBackground.icon", control_type="Image")
+   |    |    | 
+   |    |    | Static - '深度学习模型包管理'    (L567, T362, R702, B402)
+   |    |    | ['深度学习模型包管理', '深度学习模型包管理Static', 'Static', 'Static0', 'Static1']
+   |    |    | child_window(title="深度学习模型包管理", auto_id="mmind__DLModelPackManagementDialog.titleBar.frame_titleBackground.title", control_type="Text")
+   |    |    | 
+   |    |    | Button - ''    (L1988, T362, R2028, B402)
+   |    |    | ['深度学习模型包管理Button', 'Button', 'Button0', 'Button1']
+   |    |    | child_window(auto_id="mmind__DLModelPackManagementDialog.titleBar.frame_titleBackground.btn_close", control_type="Button")
+   | 
+   | Custom - ''    (L528, T402, R2028, B1012)
+   | ['Custom2', '深度学习模型包管理Custom2']
+   | child_window(auto_id="mmind__DLModelPackManagementDialog.frame_background", control_type="Custom")
+   |    | 
+   |    | GroupBox - ''    (L538, T412, R1155, B452)
+   |    | ['GroupBox2', '深度学习模型包管理GroupBox2']
+   |    | child_window(auto_id="mmind__DLModelPackManagementDialog.frame_background.downloadTipWidget", control_type="Group")
+   |    |    | 
+   |    |    | Image - ''    (L538, T420, R563, B445)
+   |    |    | ['Image2']
+   |    |    | child_window(auto_id="mmind__DLModelPackManagementDialog.frame_background.downloadTipWidget.tipIcon", control_type="Image")
+   |    |    | 
+   |    |    | Static - '如需使用梅卡曼德通用模型，请前往下载中心下载相应深度学习模型包。'    (L571, T412, R1156, B452)
+   |    |    | ['如需使用梅卡曼德通用模型，请前往下载中心下载相应深度学习模型包。', '如需使用梅卡曼德通用模型，请前往下载中心下载相应深度学习模型包。Static', 'Static2']
+   |    |    | child_window(title="如需使用梅卡曼德通用模型，请前往下载中心下载相应深度学习模型包。", auto_id="mmind__DLModelPackManagementDialog.frame_background.downloadTipWidget.tipMessage", control_type="Text")
+   |    | 
+   |    | Button - '打开缓存文件夹'    (L1781, T412, R1918, B452)
+   |    | ['Button2', '打开缓存文件夹Button', '打开缓存文件夹']
+   |    | child_window(title="打开缓存文件夹", auto_id="mmind__DLModelPackManagementDialog.frame_background.btn_openCachedModelFolder", control_type="Button")
+   |    | 
+   |    | Button - '导入模型包'    (L1926, T412, R2018, B452)
+   |    | ['导入模型包', 'Button3', '导入模型包Button']
+   |    | child_window(title="导入模型包", auto_id="mmind__DLModelPackManagementDialog.frame_background.btn_importModel", control_type="Button")
+   |    | 
+   |    | GroupBox - ''    (L538, T460, R2018, B973)
+   |    | ['如需使用梅卡曼德通用模型，请前往下载中心下载相应深度学习模型包。GroupBox', 'GroupBox3']
+   |    | child_window(auto_id="mmind__DLModelPackManagementDialog.frame_background.tablewidget", control_type="Group")
+   |    |    | 
+   |    |    | GroupBox - ''    (L0, T0, R0, B0)
+   |    |    | ['GroupBox4']
+   |    |    | child_window(auto_id="mmind__DLModelPackManagementDialog.frame_background.tablewidget.licence_tipwidget", control_type="Group")
+   |    |    | 
+   |    |    | Table - ''    (L548, T470, R2008, B968)
+   |    |    | ['如需使用梅卡曼德通用模型，请前往下载中心下载相应深度学习模型包。Table', 'Table']
+   |    |    | child_window(auto_id="mmind__DLModelPackManagementDialog.frame_background.tablewidget.tableView_modelPackInfo", control_type="Table")
+   |    | 
+   |    | Static - '显存占用率： 61% (3.6GB/6GB)'    (L1813, T981, R2018, B1002)
+   |    | ['Static3', '显存占用率： 61% (3.6GB/6GB)', '显存占用率： 61% (3.6GB/6GB)Static']
+   |    | child_window(title="显存占用率： 61% (3.6GB/6GB)", control_type="Text")

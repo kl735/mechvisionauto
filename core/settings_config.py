@@ -17,7 +17,7 @@ DEFAULT_LINKS_FILE = _CONFIG_DIR / "links.yaml"
 DEFAULT_SETTINGS_FILE = _CONFIG_DIR / "settings.yaml"
 _CAMERA_SN_ENV = "CAMERA_SN"
 _UI_LANGUAGE_ENV = "MECH_UI_LANGUAGE"
-_UI_LANGUAGES = {"zh", "en"}
+_UI_LANGUAGES = {"zh", "en", "ja", "ko"}
 
 
 class SettingsConfigurationError(ValueError):
@@ -38,10 +38,9 @@ class AppLinks:
 
 @dataclass(frozen=True)
 class SolutionLibrarySettings:
-    """案例库版本和固定分组。"""
+    """案例库版本。"""
 
     version: tuple[int, ...]
-    application_template_group_id: str
 
 
 @dataclass(frozen=True)
@@ -137,9 +136,12 @@ def _validate_links(
     _check_keys(raw, allowed, f"链接配置 {path.name}")
     return AppLinks(
         docs_host=_text(raw, "docs_host"),
-        download_center=_apply_language(_text(raw, "download_center"), language),
+        download_center=_apply_language(
+            _localized_text(raw.get("download_center"), language, "download_center"),
+            language,
+        ),
         camera_materials=_apply_language(
-            _text(raw, "camera_materials"),
+            _localized_text(raw.get("camera_materials"), language, "camera_materials"),
             language,
         ),
         step_help=_apply_language(_text(raw, "step_help"), language),
@@ -148,7 +150,12 @@ def _validate_links(
             "application_templates",
             language=language,
         ),
-        help_links=_text_map(raw, "help_links", language=language),
+        help_links=_text_map(
+            raw,
+            "help_links",
+            language=language,
+            skip_missing_language=True,
+        ),
     )
 
 
@@ -166,11 +173,11 @@ def _validate_settings(raw: Mapping[str, Any], path: Path) -> AppSettings:
     )
     ui_language = _text(raw, "ui_language", env_name=_UI_LANGUAGE_ENV)
     if ui_language not in _UI_LANGUAGES:
-        raise SettingsConfigurationError("ui_language 只能是 zh 或 en")
+        raise SettingsConfigurationError("ui_language 只能是 zh、en、ja 或 ko")
     library = _group(
         raw,
         "solution_library",
-        {"version", "application_template_group_id"},
+        {"version"},
     )
     camera = _group(raw, "camera", {"serial_number"})
     deep_learning = _group(
@@ -182,10 +189,6 @@ def _validate_settings(raw: Mapping[str, Any], path: Path) -> AppSettings:
         ui_language=ui_language,
         solution_library=SolutionLibrarySettings(
             version=_version(_text(library, "version"), "solution_library.version"),
-            application_template_group_id=_text(
-                library,
-                "application_template_group_id",
-            ),
         ),
         camera=CameraSettings(
             serial_number=_text(
@@ -246,6 +249,7 @@ def _text_map(
     key: str,
     *,
     language: str | None = None,
+    skip_missing_language: bool = False,
 ) -> dict[str, str]:
     group = raw.get(key)
     if not isinstance(group, dict) or not group:
@@ -254,6 +258,13 @@ def _text_map(
     for name, value in group.items():
         if not isinstance(name, str) or not name.strip():
             raise SettingsConfigurationError(f"{key} 的键必须是非空字符串")
+        if (
+            skip_missing_language
+            and language is not None
+            and isinstance(value, Mapping)
+            and language not in value
+        ):
+            continue
         text = _localized_text(value, language, f"{key}.{name}")
         if language is not None:
             text = _apply_language(text, language)
@@ -262,7 +273,7 @@ def _text_map(
 
 
 def _localized_text(value: Any, language: str | None, label: str) -> str:
-    """字符串直接使用；zh/en 映射按当前语言取值。"""
+    """字符串直接使用；语言映射按当前语言取值。"""
     if isinstance(value, str) and value.strip():
         return value.strip()
     if not isinstance(value, Mapping):
@@ -270,7 +281,7 @@ def _localized_text(value: Any, language: str | None, label: str) -> str:
     extra = set(value) - _UI_LANGUAGES
     if extra:
         raise SettingsConfigurationError(
-            f"{label} 只允许 zh/en，多余键：{sorted(extra)}"
+            f"{label} 只允许 zh/en/ja/ko，多余键：{sorted(extra)}"
         )
     if language is None:
         raise SettingsConfigurationError(f"{label} 按语言配置时必须传入 language")

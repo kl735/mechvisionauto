@@ -174,7 +174,10 @@ class LightSourceManagerPage:
         return len(list_group.descendants(control_type="ListItem"))
 
     def device_items(self):
-        """返回设备列表中所有 ListItem（自绘，Name 为空，无法读取设备号）。"""
+        """返回设备列表中所有 ListItem（自绘，Name 为空，无法读取设备号）。
+
+        定位风险：只能按列表顺序操作，设备排序规则变更时需复核调用方索引。
+        """
         return self.device_list().descendants(control_type="ListItem")
 
     def open_device_context_menu(
@@ -211,7 +214,10 @@ class LightSourceManagerPage:
         self.open_delete_device_dialog(index).confirm()
 
     def device_latest_name(self) -> str:
-        """返回设备列表中最新添加的设备的名称。"""
+        """返回设备列表中最新添加的设备的名称。
+
+        定位风险：设备项是自绘控件，名称依赖 OCR 识别。
+        """
         items = self.device_items()
         if not items:
             raise LookupError("设备列表为空，无法读取最新设备名称")
@@ -230,7 +236,10 @@ class LightSourceManagerPage:
         raise TimeoutError("选中设备后右侧参数树未出现")
 
     def property_tree_item_count(self) -> int:
-        """返回右侧参数树中 TreeItem 数量（自绘，Name 为空，无法读取参数名和值）。"""
+        """返回右侧参数树中 TreeItem 数量（自绘，Name 为空，无法读取参数名和值）。
+
+        定位风险：仅能验证条目数量，不能按参数名称精确定位。
+        """
         panel = self.property_panel()
         return len(panel.descendants(control_type="TreeItem"))
 

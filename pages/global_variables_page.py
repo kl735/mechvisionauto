@@ -648,7 +648,10 @@ class GlobalVariablesPage:
         return combos
 
     def _type_dropdown_arrow_point(self, row_index: int) -> tuple[int, int]:
-        """数据类型格内部最右侧箭头。仅 UIA 打不开下拉时使用。"""
+        """数据类型格内部最右侧箭头。仅 UIA 打不开下拉时使用。
+
+        定位风险：依赖自绘下拉箭头保持在单元格右侧；DPI 或控件布局变更后需复核。
+        """
         rect = self.cell_at(row_index, self.COL_TYPE).rectangle()
         return (
             rect.right - max(10, min(24, rect.width() // 6)),
@@ -708,7 +711,10 @@ class GlobalVariablesPage:
         return self.rows()[row_index][self.COL_INITIAL]
 
     def initial_value_by_ocr(self, row_index: int) -> str:
-        """定位指定行初始值单元格，并通过 OCR 返回显示文本。"""
+        """定位指定行初始值单元格，并通过 OCR 返回显示文本。
+
+        定位风险：OCR 结果受字体、缩放、主题和渲染影响。
+        """
         cell = self.cell_at(row_index, self.COL_INITIAL)
         recognized = ocr_service.recognize(
             cell.capture_as_image(),
@@ -800,7 +806,10 @@ class GlobalVariablesPage:
         return True
 
     def _delete_icon_point(self, row_index: int) -> tuple[int, int]:
-        """在通信列 DataItem 内定位右侧删除按钮。"""
+        """在通信列 DataItem 内定位右侧删除按钮。
+
+        定位风险：UIA 未暴露删除子控件时，兜底点通信格右侧热区。
+        """
         cell = self.comm_cell(row_index)
         for child in cell.descendants():
             info = child.element_info
@@ -819,7 +828,10 @@ class GlobalVariablesPage:
         )
 
     def _drag_handle_point(self, cell) -> tuple[int, int]:
-        """返回编号单元格左侧六点拖动手柄的屏幕坐标。"""
+        """返回编号单元格左侧六点拖动手柄的屏幕坐标。
+
+        定位风险：依赖六点拖动手柄保持在编号格左侧的相对位置。
+        """
         rect = cell.rectangle()
         return (rect.left + max(10, rect.width() // 6), rect.mid_point().y)
 

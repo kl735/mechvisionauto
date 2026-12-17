@@ -66,6 +66,7 @@ def _assert_visible_enabled(control, name: str, timeout: float) -> None:
     assert control.is_enabled(), f"{name}不可用"
 
 
+@pytest.mark.ui_smoke
 def test_welcome_page_displays_core_information_and_actions(
     welcome_page: WelcomePage,
 ) -> None:
@@ -85,6 +86,7 @@ def test_welcome_page_displays_core_information_and_actions(
         _assert_visible_enabled(control, name, welcome_page.timeout)
 
 
+@pytest.mark.ui_smoke
 def test_welcome_page_displays_help_entries(
     welcome_page: WelcomePage,
 ) -> None:
@@ -94,13 +96,15 @@ def test_welcome_page_displays_help_entries(
         "Mech-Vision简介": welcome_page.introduction_button(),
         "快速入门": welcome_page.getting_started_button(),
         "步骤参考指南": welcome_page.step_guide_button(),
-        "视频教程": welcome_page.video_tutorials_button(),
         "问答反馈": welcome_page.qa_feedback_button(),
     }
+    if "视频教程" in load_links().help_links:
+        controls["视频教程"] = welcome_page.video_tutorials_button()
     for name, control in controls.items():
         _assert_visible_enabled(control, name, welcome_page.timeout)
 
 
+@pytest.mark.ui_regression
 def test_VIS_018789(
     welcome_page: WelcomePage,
 ) -> None:
@@ -136,6 +140,7 @@ def test_VIS_018789(
         assert sdk_project_names == project_names
         assert sdk.get_step_names(project_names[0]) == []
 
+@pytest.mark.ui_smoke
 def test_VIS_018782(
     welcome_page: WelcomePage,
     mech_app,
@@ -155,6 +160,7 @@ def test_VIS_018782(
     assert not mech_app.app.is_process_running(), "Mech-Vision 进程未退出"
 
 
+@pytest.mark.ui_smoke
 def test_recent_use_can_switch_between_solution_and_project(
     welcome_page: WelcomePage,
 ) -> None:
@@ -196,6 +202,7 @@ def test_recent_use_can_switch_between_solution_and_project(
             welcome_page.recent.show_solutions()
 
 
+@pytest.mark.ui_smoke
 def test_VIS_018788(
     welcome_page: WelcomePage,
 ) -> None:
@@ -214,6 +221,7 @@ def test_VIS_018788(
             library.back_to_welcome()
 
 
+@pytest.mark.ui_smoke
 def test_open_solution_dialog_can_be_cancelled(
     welcome_page: WelcomePage,
 ) -> None:
@@ -233,6 +241,7 @@ def test_open_solution_dialog_can_be_cancelled(
     assert welcome_page.exists(timeout=5), "取消后未返回欢迎页面"
 
 
+@pytest.mark.ui_smoke
 def test_open_project_dialog_can_be_cancelled(
     welcome_page: WelcomePage,
 ) -> None:
@@ -252,6 +261,7 @@ def test_open_project_dialog_can_be_cancelled(
     assert welcome_page.exists(timeout=5), "取消后未返回欢迎页面"
 
 
+@pytest.mark.ui_smoke
 def test_solution_library_defaults_to_application_templates(
     welcome_page: WelcomePage,
 ) -> None:
@@ -327,6 +337,7 @@ def _assert_library_cards(
     # )
 
 
+@pytest.mark.ui_regression
 @pytest.mark.solution_library_download
 def test_solution_library_download_matches_online_application_templates(
     welcome_page_empty_library: WelcomePage,
@@ -418,6 +429,7 @@ APPLICATION_TEMPLATE_DOCS = _application_template_docs()
 
 
 # ids=... 只影响报告上的名字，函数里用不到。
+@pytest.mark.ui_regression
 @pytest.mark.parametrize(
     "name, expected_url",
     APPLICATION_TEMPLATE_DOCS,
@@ -454,6 +466,7 @@ def test_solution_library_application_template_docs_can_open(
 
 
 
+@pytest.mark.ui_smoke
 def test_solution_library_displays_primary_categories(
     welcome_page: WelcomePage,
 ) -> None:
@@ -473,6 +486,7 @@ def test_solution_library_displays_primary_categories(
             library.back_to_welcome()
 
 
+@pytest.mark.ui_smoke
 def test_solution_library_search_can_filter_and_restore_cards(
     welcome_page: WelcomePage,
 ) -> None:
@@ -505,6 +519,7 @@ def test_solution_library_search_can_filter_and_restore_cards(
             library.back_to_welcome()
 
 
+@pytest.mark.ui_regression
 def test_VIS_018781() -> None:
     """打开工程文件并验证主窗口、工程列表和工程编辑区。"""
     assert TEST_VIS_FILE.is_file(), f"测试工程不存在：{TEST_VIS_FILE}"
@@ -568,6 +583,7 @@ def _normalize_dialog_path(path: str) -> str:
         .casefold()
     )
 
+@pytest.mark.ui_regression
 def test_VIS_018783(
     welcome_page: WelcomePage,
 ) -> None:
@@ -602,6 +618,7 @@ def test_VIS_018783(
         pass
 
 
+@pytest.mark.ui_regression
 def test_VIS_018784_and_VIS_018786(
     welcome_page: WelcomePage,
 ) -> None:
@@ -632,6 +649,7 @@ def test_VIS_018784_and_VIS_018786(
         pass
 
 
+@pytest.mark.ui_smoke
 def test_VIS_018802(
     welcome_page: WelcomePage,
     mech_app,
@@ -655,6 +673,7 @@ def test_VIS_018802(
 
 
 
+@pytest.mark.ui_smoke
 def test_VIS_018803(
     welcome_page: WelcomePage,
     mech_app,
@@ -672,6 +691,7 @@ def test_VIS_018803(
     assert not library.is_open(), "返回后案例库页面仍然打开"
 
 
+@pytest.mark.ui_smoke
 def test_VIS_018790_and_VIS_018791(
     welcome_page: WelcomePage,
 ) -> None:
@@ -700,6 +720,7 @@ def test_VIS_018790_and_VIS_018791(
     )
 
 
+@pytest.mark.ui_smoke
 def test_VIS_018805(
     main_page: MainWindowPage,
 ) -> None:
@@ -769,6 +790,7 @@ def _search_current_group(
     _assert_search_miss(library, label)
 
 
+@pytest.mark.ui_regression
 def test_VIS_018830(welcome_page: WelcomePage) -> None:
     """验证案例库按分类/分组搜索可命中案例，无匹配时列表为空。"""
     library = welcome_page.create_from_library()
@@ -807,6 +829,7 @@ def test_VIS_018830(welcome_page: WelcomePage) -> None:
 
 
 
+@pytest.mark.ui_regression
 def test_solution_library_set_focus_can_steal_foreground(
     welcome_page: WelcomePage,
 ) -> None:
@@ -861,6 +884,7 @@ def _help_links() -> list[tuple[str, str]]:
 HELP_LINKS = _help_links()
 
 # ids=... 只影响报告上的名字，函数里用不到。
+@pytest.mark.ui_regression
 @pytest.mark.parametrize(
     "name, url_template",
     HELP_LINKS,
@@ -888,6 +912,7 @@ def test_VIS_018796(
     )
    
 
+@pytest.mark.ui_regression
 def test_VIS_018792(
     welcome_page: WelcomePage,
 ) -> None:
@@ -923,6 +948,7 @@ def test_VIS_018792(
     assert welcome_page.exists(timeout=5), "打开文件夹后欢迎页未保持显示"
 
 
+@pytest.mark.ui_regression
 def test_VIS_018794(
     welcome_page: WelcomePage,
 ) -> None:
@@ -943,6 +969,7 @@ def test_VIS_018794(
     assert main_page.project_list.solution_name() == name, "双击后未进入对应的方案"
 
 
+@pytest.mark.ui_regression
 def test_VIS_018794_2(
     welcome_page: WelcomePage,
 ) -> None:
@@ -985,6 +1012,7 @@ def welcome_page_without_ordered_loading(
     return welcome_page
 
 
+@pytest.mark.ui_regression
 def test_welcome_page_without_ordered_loading(
     welcome_page_without_ordered_loading: WelcomePage,
 ) -> None:
@@ -1039,6 +1067,7 @@ def welcome_page_without_library_group(
     return welcome_page
 
 
+@pytest.mark.ui_regression
 @pytest.mark.solution_library_download
 def test_download_does_not_restore_deleted_library_group(
     welcome_page_without_library_group: WelcomePage,
@@ -1094,6 +1123,7 @@ def renamed_library_group():
         LIBRARY_GROUP_PATH.write_bytes(original)
 
 
+@pytest.mark.ui_regression
 def test_VIS_018825(
     renamed_library_group,
     welcome_page: WelcomePage,
@@ -1171,6 +1201,7 @@ def renamed_library_subgroup():
 
 
 
+@pytest.mark.ui_regression
 def test_VIS_018828(
     renamed_library_subgroup,
     welcome_page: WelcomePage,
@@ -1277,6 +1308,7 @@ def added_library_subgroup():
         LIBRARY_GROUP_PATH.write_bytes(original)
 
 
+@pytest.mark.ui_regression
 def test_VIS_018826(
     added_library_subgroup,
     welcome_page: WelcomePage,
@@ -1352,6 +1384,7 @@ def removed_library_subgroup():
         LIBRARY_GROUP_PATH.write_bytes(original)
 
 
+@pytest.mark.ui_regression
 def test_VIS_018827(
     removed_library_subgroup,
     welcome_page: WelcomePage,
@@ -1391,6 +1424,7 @@ def test_VIS_018827(
         if library.is_open():
             library.back_to_welcome()
 
+@pytest.mark.ui_regression
 def test_VIS_018785(
     welcome_page: WelcomePage,
 ) -> None:
@@ -1440,6 +1474,7 @@ def test_VIS_018785(
             open_dialog.cancel()
 
 
+@pytest.mark.ui_regression
 def test_VIS_018787(
     welcome_page: WelcomePage,
 ) -> None:
@@ -1481,6 +1516,7 @@ def test_VIS_018787(
             open_dialog.cancel()
 
 
+@pytest.mark.ui_regression
 @pytest.mark.requires_recent_solution
 def test_VIS_018854(
     welcome_page: WelcomePage,
@@ -1512,6 +1548,7 @@ def test_VIS_018854(
     assert selected == solution_name
 
 
+@pytest.mark.ui_regression
 def test_VIS_018841(
     library: SolutionLibraryPanel,
 ) -> None:

@@ -1,0 +1,6 @@
+tests\deep_learning_model_package_manager\test_dl_model_package_manager.py:155: in test_VIS_014184
+    assert MODEL_PACKAGE_PATH.is_file(), f"模型包不存在：{MODEL_PACKAGE_PATH}"
+E   AssertionError: 模型包不存在：D:\深度学习模型管理工具自动化\box_vision_1.72-1.82_20240724_01.dlkpack
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/深度学习模型管理工具自动化/box_vision_1.72-1.82_20240724_01.dlkpack').is_file

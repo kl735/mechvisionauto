@@ -391,7 +391,10 @@ class DeepLearningModelPackageManagerPage:
         self,
         model_name: str,
     ) -> ModelPackageMessageBox:
-        """点击指定模型行最右侧删除按钮并返回确认提示框。"""
+        """点击指定模型行最右侧删除按钮并返回确认提示框。
+
+        定位风险：删除按钮未暴露为独立控件，依赖操作格右侧 25px 热区。
+        """
         operation_cell = self._model_row_items(model_name)[-1]
         rect = operation_cell.rectangle()
         operation_cell.click_input(
@@ -451,6 +454,8 @@ class DeepLearningModelPackageManagerPage:
 
         问号在中文短表头上大约在 70% 处，英文长表头会更靠右，
         因此多试几个位置，取比表头名更长的提示。
+
+        定位风险：帮助图标未暴露为独立控件，依赖表头内的多个相对位置探测。
         """
         table = self.model_package_table().wrapper_object()
         header = next(
@@ -481,7 +486,10 @@ class DeepLearningModelPackageManagerPage:
     DOWNLOAD_CENTER_URL = load_links().download_center
 
     def click_download_center(self, timeout: float = 20) -> str:
-        """点击提示文字中的“下载中心”链接，返回浏览器实际打开的地址。"""
+        """点击提示文字中的“下载中心”链接，返回浏览器实际打开的地址。
+
+        定位风险：链接未暴露为独立控件，依赖提示文字内的多个相对位置探测。
+        """
         from pywinauto import mouse
         from utils.browser_helper import browser_url, visible_browser_windows
 

@@ -4,6 +4,8 @@
 import uuid
 from urllib.parse import parse_qs, urlparse
 
+import pytest
+
 from pages.camera.dialogs import DeleteCameraConfirmDialog
 from pages.camera.output_signal_config_page import (
     CameraOutputSignalConfigPage,
@@ -18,6 +20,7 @@ from core.settings_config import load_links
 _SUPPORTED_CAMERA_MODELS_URL = load_links().camera_materials
 
 
+@pytest.mark.ui_smoke
 def test_open_camera_output_signal_config(
     main_page: MainWindowPage,
 ) -> None:
@@ -43,6 +46,7 @@ def test_open_camera_output_signal_config(
             page.close()
 
 
+@pytest.mark.ui_smoke
 def test_empty_content_text_without_project(
     main_page: MainWindowPage,
 ) -> None:
@@ -58,6 +62,7 @@ def test_empty_content_text_without_project(
             page.close()
 
 
+@pytest.mark.ui_smoke
 def test_camera_combobox_empty_by_default(
     main_page: MainWindowPage,
 ) -> None:
@@ -73,6 +78,7 @@ def test_camera_combobox_empty_by_default(
             page.close()
 
 
+@pytest.mark.ui_smoke
 def test_camera_help_tooltip_text(
     main_page: MainWindowPage,
 ) -> None:
@@ -99,6 +105,7 @@ def test_camera_help_tooltip_text(
             page.close()
 
 
+@pytest.mark.ui_smoke
 def test_output_channel_hint_text(
     main_page: MainWindowPage,
 ) -> None:
@@ -116,6 +123,7 @@ def test_output_channel_hint_text(
             page.close()
 
 
+@pytest.mark.ui_regression
 def test_open_camera_manager_keeps_config_open(
     main_page: MainWindowPage,
 ) -> None:
@@ -169,6 +177,7 @@ def test_open_camera_manager_keeps_config_open(
             page.close()
 
 
+@pytest.mark.ui_regression
 def test_open_add_camera_keeps_all_windows_open(
     main_page: MainWindowPage,
 ) -> None:
@@ -207,6 +216,7 @@ def test_open_add_camera_keeps_all_windows_open(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_select_camera_enables_select_project(
     added_camera,
 ) -> None:
@@ -243,6 +253,7 @@ def test_select_camera_enables_select_project(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_camera_combobox_shows_added_cameras(
     added_camera,
 ) -> None:
@@ -277,6 +288,7 @@ def test_camera_combobox_shows_added_cameras(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_open_camera_output_signal_config_after_adding_camera(
     main_page_with_added_camera: MainWindowPage,
 ) -> None:
@@ -302,6 +314,7 @@ def test_open_camera_output_signal_config_after_adding_camera(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_camera_manager_texts_after_adding_camera(
     added_camera,
 ) -> None:
@@ -376,6 +389,7 @@ def test_camera_manager_texts_after_adding_camera(
             page.close()
 
 
+@pytest.mark.ui_regression
 def test_supported_camera_models_opens_download_page(
     main_page: MainWindowPage,
 ) -> None:
@@ -422,6 +436,7 @@ def test_supported_camera_models_opens_download_page(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_delete_added_camera(
     added_camera,
 ) -> None:
@@ -486,6 +501,7 @@ def test_delete_added_camera(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_rename_added_camera(
     added_camera,
 ) -> None:
@@ -530,6 +546,7 @@ def test_rename_added_camera(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_rename_added_camera_rejects_too_long_name(
     added_camera,
 ) -> None:

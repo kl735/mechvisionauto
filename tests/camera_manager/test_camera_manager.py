@@ -6,6 +6,7 @@
 入口测试和界面测试的前置条件没有要求打开已有方案，统一在空白方案中执行。
 """
 
+import pytest
 import win32gui  # pyright: ignore[reportMissingModuleSource]
 
 from pages.camera.manager_page import CameraManagerPage
@@ -30,12 +31,14 @@ def assert_camera_manager_open(page: CameraManagerPage) -> None:
     assert page.title_label().window_text() == CameraManagerPage.TITLE
 
 
+@pytest.mark.ui_smoke
 def test_VIS_016761(camera_page: CameraManagerPage) -> None:
     """未添加相机时，从“相机助手(C) → 2D相机管理”打开界面。"""
     assert_camera_manager_open(camera_page)
     assert camera_page.empty_camera_list_text() == camera_page.EMPTY_CAMERA_LIST_TEXT
 
 
+@pytest.mark.ui_smoke
 def test_VIS_016763(
     camera_page: CameraManagerPage,
     main_page: MainWindowPage,
@@ -48,6 +51,7 @@ def test_VIS_016763(
     assert_camera_manager_open(camera_page)
 
 
+@pytest.mark.ui_smoke
 def test_VIS_016777(camera_page: CameraManagerPage) -> None:
     """点击右上角关闭按钮，界面正常关闭。"""
     handle = camera_page.handle
@@ -57,6 +61,7 @@ def test_VIS_016777(camera_page: CameraManagerPage) -> None:
     assert not camera_page.is_visible()
 
 
+@pytest.mark.ui_regression
 def test_VIS_016778(
     camera_page: CameraManagerPage,
     main_page: MainWindowPage,
@@ -86,6 +91,7 @@ def test_VIS_016778(
     assert camera_page.is_visible()
     assert not win32gui.IsWindowEnabled(main_handle)
 
+@pytest.mark.ui_regression
 def test_camera_manager_ui_displays_correctly(
     main_page: MainWindowPage,
 ) -> None:

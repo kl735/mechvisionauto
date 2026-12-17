@@ -13,6 +13,19 @@ if TYPE_CHECKING:
     from .accuracy_error_analysis_page import AccuracyErrorAnalysisPage
 
 
+def _visible_images(container) -> list:
+    """返回容器内可见图片，按从左到右排列。"""
+    images = []
+    for control in container.descendants(control_type="Image"):
+        try:
+            if control.is_visible():
+                images.append(control)
+        except Exception:
+            continue
+    images.sort(key=lambda control: control.rectangle().left)
+    return images
+
+
 class _AnalysisSubPanel:
     """误差分析右侧 QStackedWidget 子页面公共基类。"""
 
@@ -55,6 +68,111 @@ class _AnalysisSubPanel:
                 bars.append(control)
         return bars
 
+    def _scroll_area_for_control(self, control):
+        """返回裁剪 ``control`` 的最近 QScrollArea，找不到时返回当前页滚动区。"""
+        scroll_class = self._panel_criteria("scroll_area")["class_name"]
+        current = control
+        while current is not None:
+            try:
+                if current.element_info.class_name == scroll_class:
+                    return current
+                current = current.parent()
+            except Exception:
+                break
+        return self.scroll_area()
+
+    @staticmethod
+    def _vertical_scroll_bar(container):
+        """返回容器内占据最大高度的可见竖直滚动条。"""
+        bars = []
+        for control in container.descendants(control_type="ScrollBar"):
+            try:
+                rect = control.rectangle()
+                if control.is_visible() and rect.height() > rect.width():
+                    bars.append(control)
+            except Exception:
+                continue
+        return max(bars, key=lambda control: control.rectangle().height(), default=None)
+
+    @staticmethod
+    def _is_fully_in_viewport(control, area, scrollbar) -> bool:
+        """判断控件是否完全位于 QScrollArea 的实际内容视口内。"""
+        control_rect = control.rectangle()
+        area_rect = area.rectangle()
+        if scrollbar is None:
+            return (
+                control_rect.left >= area_rect.left
+                and control_rect.top >= area_rect.top
+                and control_rect.right <= area_rect.right
+                and control_rect.bottom <= area_rect.bottom
+            )
+        bar_rect = scrollbar.rectangle()
+        return (
+            control_rect.left >= area_rect.left
+            and control_rect.top >= bar_rect.top
+            and control_rect.right <= bar_rect.left
+            and control_rect.bottom <= bar_rect.bottom
+        )
+
+    @staticmethod
+    def _scroll_values(scrollbar) -> tuple[float, list[float]]:
+        """返回原始滚动值与覆盖完整范围的细粒度滚动值。"""
+        pattern = scrollbar.iface_range_value
+        minimum = pattern.CurrentMinimum
+        maximum = pattern.CurrentMaximum
+        step = max(pattern.CurrentSmallChange, 1)
+        values = list(range(int(minimum), int(maximum) + 1, int(step)))
+        if values[-1] != maximum:
+            values.append(maximum)
+        return pattern.CurrentValue, values
+
+    def capture_complete_control_image(self, control):
+        """滚动至控件完全可见后截图，并恢复原滚动位置。
+
+        Qt 的 ``is_visible`` 在控件被 QScrollArea 裁剪时仍可能为真，因此必须
+        以最近滚动容器的内容视口判断控件矩形是否完整落入可见范围。
+        """
+        area = self._scroll_area_for_control(control)
+        scrollbar = self._vertical_scroll_bar(area) or self._vertical_scroll_bar(
+            self.root()
+        )
+        if scrollbar is None:
+            return control.capture_as_image()
+
+        original_value, values = self._scroll_values(scrollbar)
+        last_rect = None
+        try:
+            for value in values:
+                scrollbar.iface_range_value.SetValue(value)
+                deadline = time.monotonic() + self.page.timeout
+                while time.monotonic() < deadline:
+                    try:
+                        current_value = scrollbar.iface_range_value.CurrentValue
+                        before = control.rectangle()
+                    except Exception:
+                        break
+                    if abs(current_value - value) > 0.01:
+                        time.sleep(0.05)
+                        continue
+                    time.sleep(0.1)
+                    try:
+                        if before != control.rectangle():
+                            continue
+                        if self._is_fully_in_viewport(control, area, scrollbar):
+                            image = control.capture_as_image()
+                            if image is not None:
+                                return image
+                        last_rect = control.rectangle()
+                        break
+                    except Exception:
+                        break
+            raise RuntimeError(
+                "控件无法完整进入滚动内容视口："
+                f"control_rect={last_rect!r}"
+            )
+        finally:
+            scrollbar.iface_range_value.SetValue(original_value)
+
     def can_scroll_vertically(self) -> bool:
         """当前页内容是否可竖直滚动。"""
         area = self.scroll_area()
@@ -79,6 +197,33 @@ class _AnalysisSubPanel:
             if not bars:
                 raise RuntimeError("当前页没有可滚动区域")
             bars[0].wheel_mouse_input(wheel_dist=-3)
+
+    def scroll_to_bottom(self) -> bool:
+        """将当前页的竖直滚动条移至末端，并等待实际滚动完成。
+
+        返回 ``False`` 表示页面没有可见竖直滚动条；返回 ``True`` 表示已确认
+        滚动值到达最大值。调用方应在滚动后重新定位并断言末屏控件。
+        """
+        scrollbar = self._vertical_scroll_bar(self.scroll_area())
+        if scrollbar is None:
+            scrollbar = self._vertical_scroll_bar(self.root())
+        if scrollbar is None:
+            return False
+
+        pattern = scrollbar.iface_range_value
+        maximum = pattern.CurrentMaximum
+        self.page.focus()
+        pattern.SetValue(maximum)
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            try:
+                if abs(pattern.CurrentValue - maximum) <= 0.01:
+                    time.sleep(0.1)
+                    return True
+            except Exception:
+                break
+            time.sleep(0.05)
+        raise TimeoutError(f"滚动条未到达末端：maximum={maximum!r}")
 
     def _find_visible(
         self,
@@ -292,7 +437,10 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
         return None
 
     def _click_intro_banner_toggle(self) -> None:
-        """点击展开/收起按钮；找不到则点 FoldableLabel 右侧箭头位置。"""
+        """点击展开/收起按钮；找不到则点 FoldableLabel 右侧箭头位置。
+
+        定位风险：兜底操作依赖右侧 16px 的自绘箭头热区。
+        """
         self.page.focus()
         button = self.intro_banner_toggle_button()
         if button is not None:
@@ -609,6 +757,22 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
             for control in self.text_labels()
         ]
 
+    def title_label(self):
+        """返回内参引导页顶部的“检查相机内参”标题 QLabel。"""
+        title = ui_text("accuracy.camera_home_cards")[0]
+        candidates = [
+            control
+            for control in self.root().descendants(control_type="Text")
+            if (
+                control.is_visible()
+                and control.element_info.class_name == "QLabel"
+                and control.window_text().strip() == title
+            )
+        ]
+        if not candidates:
+            raise RuntimeError(f"内参引导页未找到顶部标题：{title!r}")
+        return min(candidates, key=lambda control: control.rectangle().top)
+
     def step_texts(self, title: str) -> list[str]:
         """返回指定步骤卡片内的标题和说明文字。"""
         card = self.card_button(title)
@@ -658,6 +822,18 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
     def open_viewer_button(self):
         """定位“打开”按钮。"""
         return self._visible_label("open_button", "accuracy.open_button")
+
+    def step_image_pairs(self) -> list[tuple]:
+        """按从上到下返回每个步骤卡片的左侧序号图和右侧示意图。"""
+        cards = self.card_buttons()
+        cards.sort(key=lambda card: card.rectangle().top)
+        pairs: list[tuple] = []
+        for card in cards:
+            images = _visible_images(card)
+            if len(images) < 2:
+                raise RuntimeError("内参步骤卡片中未找到序号图和示意图")
+            pairs.append((images[0], images[-1]))
+        return pairs
 
     def viewer_icon(self):
         """定位“连接相机”卡片中 Viewer 对应的图标控件。"""
@@ -717,6 +893,13 @@ class CameraAnalysisPanel(_AnalysisSubPanel):
     def intrinsic_check_button(self):
         """定位“检查相机内参”卡片按钮。"""
         return self.card_button(ui_text("accuracy.camera_home_cards")[0])
+
+    def intrinsic_check_icon(self):
+        """定位“检查相机内参”卡片左侧的图标。"""
+        images = _visible_images(self.intrinsic_check_button())
+        if not images:
+            raise RuntimeError("检查相机内参卡片中未找到图标")
+        return images[0]
 
     def click_intrinsic_check(self) -> CameraIntrinsicCheckPanel:
         """点击“检查相机内参”并返回检查步骤页面。"""

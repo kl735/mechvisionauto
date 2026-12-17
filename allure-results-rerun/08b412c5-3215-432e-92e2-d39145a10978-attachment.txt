@@ -1,0 +1,5 @@
+nodeid=tests/deep_learning_model_package_manager/test_dl_model_package_manager.py::test_VIS_014178
+process_id=46564
+artifact_directory=artifacts\pytest-failures\tests_deep_learning_model_package_manager_test_dl_model_package_manager.py_test_VIS_014178-20261215-142821-400751
+visible_window_handles=[113510896]
+captured_window_count=1

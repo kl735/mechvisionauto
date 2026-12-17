@@ -13,7 +13,7 @@ from pywinauto.timings import wait_until
 from pages.folder_dialog import FolderDialog
 from pages.message_dialog import DownloadConfirmDialog
 from core.locator_config import LocatorConfig
-from core.ui_text import ui_label, ui_text
+from core.ui_text import UiTextConfig, ui_label, ui_text
 from utils.window_helper import (
     is_window_alive,
     process_id_from_window,
@@ -21,9 +21,10 @@ from utils.window_helper import (
     wait_window_hidden,
 )
 
-# 欢迎窗口标题随界面语言变化：中文版为“欢迎使用Mech-Vision”，
-# 英文版为“Welcome to Mech-Vision”，两处查找都要兼容
-WELCOME_TITLES = ("欢迎使用Mech-Vision", "Welcome to Mech-Vision")
+# 欢迎窗口可能在环境变量切换前已启动，因此需要兼容文案表中的全部语言标题。
+WELCOME_TITLES = tuple(
+    UiTextConfig.load()["welcome.window_title"].values()
+)
 
 
 def _click_screen(x: int, y: int) -> None:

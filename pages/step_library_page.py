@@ -15,7 +15,10 @@ DRAG_MOVE_STEPS = 40
 
 
 class StepLibraryPage:
-    """封装步骤库。树节点没有 auto_id，用搜索把目标拉进可视区后按 title 定位。"""
+    """封装步骤库。树节点没有 auto_id，用搜索把目标拉进可视区后按 title 定位。
+
+    定位风险：同名 TreeItem 只能用 found_index 区分；新增同名节点后需复核。
+    """
 
     def __init__(self, main_window, timeout: float = 60) -> None:
         self.main_window = main_window
@@ -114,7 +117,10 @@ class StepLibraryPage:
         destination: tuple[int, int],
         move_steps: int = DRAG_MOVE_STEPS,
     ) -> None:
-        """把树节点拖到目标屏幕坐标。Qt 画布需要连续 DragMove。"""
+        """把树节点拖到目标屏幕坐标。Qt 画布需要连续 DragMove。
+
+        定位风险：destination 由调用方给出；画布布局变化时需同步调整该落点。
+        """
         source_point = item.rectangle().mid_point()
         source = (source_point.x, source_point.y)
         mouse.move(coords=source)

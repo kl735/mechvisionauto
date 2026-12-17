@@ -7,6 +7,7 @@
 import re
 from urllib.parse import parse_qs, urlparse
 
+import pytest
 from pywinauto import keyboard
 
 from core.ui_text import ui_label, ui_text
@@ -43,12 +44,14 @@ def assert_default_content(page: DeepLearningModelPackageManagerPage) -> None:
     ), f"显存占用率格式错误：{memory_text!r}"
 
 
+@pytest.mark.ui_smoke
 def test_VIS_014176(manager_page: DeepLearningModelPackageManagerPage) -> None:
     """从菜单栏进入：下拉菜单项可点击，窗口弹出且默认内容正确。"""
     # manager_page 夹具即通过“深度学习(D)”菜单打开
     assert_default_content(manager_page)
 
 
+@pytest.mark.ui_regression
 def test_VIS_014177(main_page: MainWindowPage) -> None:
     """空白方案中新建深度学习推理 Step，从步骤参数“模型包管理工具”进入。
 
@@ -80,6 +83,7 @@ def test_VIS_014177(main_page: MainWindowPage) -> None:
         main_page.undo_last_change(ui_label("deep_learning.parameter"))
 
 
+@pytest.mark.ui_regression
 def test_VIS_014178(main_page: MainWindowPage) -> None:
     """关闭方案后，“深度学习(D)”菜单中的“模型包管理工具”不可点击。
 
@@ -106,6 +110,7 @@ def test_VIS_014178(main_page: MainWindowPage) -> None:
         ensure_solution_open(main_page)
 
 
+@pytest.mark.ui_regression
 def test_VIS_014179(
     dl_main_page: MainWindowPage,
     manager_page: DeepLearningModelPackageManagerPage,
@@ -121,6 +126,7 @@ def test_VIS_014179(
     assert model_row[4] == "GPU（默认）"
 
 
+@pytest.mark.ui_smoke
 def test_VIS_014180(manager_page: DeepLearningModelPackageManagerPage) -> None:
     """运行模式表头提示文案。"""
     tip = manager_page.header_tip(ui_label("deep_learning.operation_mode"))
@@ -128,6 +134,7 @@ def test_VIS_014180(manager_page: DeepLearningModelPackageManagerPage) -> None:
         assert phrase in tip, f"运行模式提示应包含 {phrase!r}，实际 {tip!r}"
 
 
+@pytest.mark.ui_smoke
 def test_VIS_014181(manager_page: DeepLearningModelPackageManagerPage) -> None:
     """硬件类型表头提示文案。"""
     tip = manager_page.header_tip(ui_label("deep_learning.hardware_type"))
@@ -136,12 +143,14 @@ def test_VIS_014181(manager_page: DeepLearningModelPackageManagerPage) -> None:
     assert re.search(ui_label("deep_learning.hardware_duration"), tip), tip
 
 
+@pytest.mark.ui_smoke
 def test_VIS_014182(manager_page: DeepLearningModelPackageManagerPage) -> None:
     """模型效率表头提示文案。"""
     tip = manager_page.header_tip(ui_label("deep_learning.model_efficiency"))
     assert ui_label("deep_learning.efficiency_phrase") in tip
 
 
+@pytest.mark.ui_smoke
 def test_VIS_014183(manager_page: DeepLearningModelPackageManagerPage) -> None:
     """左上角提示文案。"""
     assert manager_page.download_tip_label().window_text().strip() == ui_label(
@@ -149,6 +158,7 @@ def test_VIS_014183(manager_page: DeepLearningModelPackageManagerPage) -> None:
     )
 
 
+@pytest.mark.ui_regression
 def test_VIS_014184(manager_page: DeepLearningModelPackageManagerPage) -> None:
     """导入模型包：导入成功并在列表中显示模型包信息。"""
     assert MODEL_PACKAGE_PATH.is_file(), f"模型包不存在：{MODEL_PACKAGE_PATH}"
@@ -176,12 +186,14 @@ def test_VIS_014184(manager_page: DeepLearningModelPackageManagerPage) -> None:
             manager_page.wait_for_model(MODEL_NAME, present=True, timeout=60)
 
 
+@pytest.mark.ui_regression
 def test_VIS_014185(manager_page: DeepLearningModelPackageManagerPage) -> None:
     """打开缓存文件夹：默认打开 C:\\TEMP\\dl_model_lib。"""
     path = manager_page.open_cache_folder()
     assert path.lower() == manager_page.EXPECTED_CACHE_FOLDER.lower()
 
 
+@pytest.mark.ui_regression
 def test_VIS_014186(manager_page: DeepLearningModelPackageManagerPage) -> None:
     """点击“下载中心”跳转到深度学习模型包下载页。"""
     url = manager_page.click_download_center()
@@ -196,6 +208,7 @@ def test_VIS_014186(manager_page: DeepLearningModelPackageManagerPage) -> None:
     ), f"下载中心 tab 不符：期望 {manager_page.DOWNLOAD_CENTER_URL!r}，实际 {url!r}"
 
 
+@pytest.mark.ui_smoke
 def test_VIS_014187(manager_page: DeepLearningModelPackageManagerPage) -> None:
     """点击右上角关闭按钮正常关闭管理界面。"""
     handle = manager_page.handle

@@ -12,7 +12,7 @@ from pywinauto.controls.uiawrapper import UIAWrapper
 from pywinauto.uia_element_info import UIAElementInfo
 import pywinauto.uia_defines as uia_defines
 
-from pages.camera.add_camera_page import AddCameraPage
+from pages.camera.add_camera_page import AddCameraDialog, AddCameraPage
 from pages.camera.dialogs import AddCameraIncompleteSetupDialog, DeleteCameraConfirmDialog
 from pages.camera.menus import CameraRowMenu
 from core.locator_config import LocatorConfig
@@ -383,6 +383,7 @@ class CameraManagerPage:
         """根据相机行第一列状态点的颜色判断是否已连接。
 
         状态点是自绘的，UIA 不暴露文字或颜色，只能截取该单元格中心的像素。
+        定位风险：依赖状态点配色和中心位置，主题或样式变更后需复核。
         """
         from collections import Counter
 
@@ -419,6 +420,10 @@ class CameraManagerPage:
         return None
 
     def _click_connect_button(self, name: str) -> None:
+        """点击指定相机行的操作列中心。
+
+        定位风险：连接/断开按钮为自绘热区，依赖其保持在操作列内。
+        """
         from pywinauto import mouse
 
         mouse.click(coords=self._row_cell_center(name, 3))
@@ -546,7 +551,10 @@ class CameraManagerPage:
         ]
 
     def expand_parameter_group(self, index: int) -> None:
-        """双击参数树第 index 行（从 0 开始）的组标题以展开/收起该组。"""
+        """双击参数树第 index 行（从 0 开始）的组标题以展开/收起该组。
+
+        定位风险：参数树自绘且不暴露名称，index 依赖当前软件版本的行顺序。
+        """
         from pywinauto import mouse
 
         rows = self.parameter_rows()
@@ -566,6 +574,7 @@ class CameraManagerPage:
         切到“全部参数”后行顺序为 图像采集、触发设置、曝光、增益、白平衡、
         Camera、采集控制、其他参数、Transform，“曝光”是第 3 行（从 0 开始）。
         调用方不应据此断言参数值——这个方法只保证把值输进去，不保证读得出来。
+        定位风险：曝光组及其子项依赖固定行序和右侧编辑热区。
         """
         self.set_parameters_mode("全部参数")
         self.expand_parameter_group(2)
