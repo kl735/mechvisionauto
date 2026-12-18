@@ -185,8 +185,30 @@ class AccuracyErrorAnalysisPage:
 
     def select_navigation(self, title: str) -> None:
         """点击左侧指定导航项。"""
-        self.focus()
-        self.navigation_item(title).click_input()
+        expected_classes = {
+            ui_label("accuracy.nav.tool_intro"): "mmind::ToolIntroductionPage",
+            ui_label("accuracy.nav.camera"): "mmind::CameraPage",
+            ui_label("accuracy.nav.robot"): "mmind::RobotPage",
+            ui_label("accuracy.nav.extrinsic"): "mmind::ExtriPage",
+            ui_label("accuracy.nav.drift"): "mmind::DriftPage",
+        }
+        expected_class = expected_classes.get(title)
+        for attempt in range(2):
+            self.focus()
+            self.navigation_item(title).click_input()
+            if expected_class is None:
+                return
+            deadline = time.monotonic() + min(2.0, self.timeout)
+            while time.monotonic() < deadline:
+                try:
+                    if self.current_page_class() == expected_class:
+                        return
+                except Exception:
+                    pass
+                time.sleep(0.1)
+            if attempt == 0:
+                continue
+        # 让调用方的既有 root() 等待逻辑生成完整的最终错误信息。
 
     def content_stack(self):
         """定位误差分析向导右侧顶层 QStackedWidget。"""
@@ -253,22 +275,29 @@ class AccuracyErrorAnalysisPage:
     def wait_for_visible_class(self, expected_class: str):
         """在右侧当前页面及其子控件中等待指定 Qt 类名。"""
         deadline = time.monotonic() + self.timeout
+        actual_class = "<unavailable>"
         while time.monotonic() < deadline:
-            page = self.current_content_page()
-            if (
-                page.element_info.class_name == expected_class
-                and page.is_visible()
-            ):
-                return page
-            for control in page.descendants():
+            try:
+                page = self.current_content_page()
+                actual_class = page.element_info.class_name or "<empty>"
                 if (
-                    control.element_info.class_name == expected_class
-                    and control.is_visible()
+                    actual_class == expected_class
+                    and page.is_visible()
                 ):
-                    return control
+                    return page
+                for control in page.descendants():
+                    if (
+                        control.element_info.class_name == expected_class
+                        and control.is_visible()
+                    ):
+                        return control
+            except Exception:
+                # Qt 页面切换期间 UIA 子树可能暂时不可读，继续在超时范围内轮询。
+                pass
             time.sleep(0.1)
         raise TimeoutError(
-            f"误差分析右侧未找到可见控件类：{expected_class!r}"
+            f"误差分析右侧未找到可见控件类：{expected_class!r}；"
+            f"当前页面类：{actual_class!r}"
         )
 
     def content_scroll_area(self):

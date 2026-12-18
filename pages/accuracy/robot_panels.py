@@ -5,10 +5,12 @@ from __future__ import annotations
 
 import time
 
+from comtypes import COMError
 from pywinauto.keyboard import send_keys
 
 from core.ui_text import ui_label, ui_text
 from pages.pose_input_dialog import PoseInputDialog, clipboard_text
+from utils.window_helper import activate_window, get_foreground_window_info
 
 from .base_panels import _AnalysisSubPanel
 
@@ -118,10 +120,10 @@ class _RobotDetailPanel(_AnalysisSubPanel):
 
     def click_previous(self) -> "RobotAnalysisPanel":
         """点击“上一步”并返回机器人三个入口页面。"""
-        self.page.focus()
-        self.previous_button().click_input()
-        panel = RobotAnalysisPanel(self.page)
-        panel.root()
+        # 向导按钮支持 Invoke，切页期间不再通过鼠标点击标题栏和返回按钮。
+        self.previous_button().invoke()
+        panel = self.page.robot
+        panel.wait_for_home_ready()
         return panel
 
 
@@ -807,6 +809,38 @@ class RobotAnalysisPanel(_AnalysisSubPanel):
     ROOT_CLASS = "mmind::RobotPage"
     CHECK_TYPE_CLASS = "mmind::RobotCheckTypePage"
 
+    def wait_for_home_ready(self) -> None:
+        """RobotPage 在详情页也存在，须等首页的三个入口都可操作。"""
+        expected = set(ui_text("accuracy.robot_home_cards"))
+        card = self._panel_criteria("card_button")
+        deadline = time.monotonic() + self.page.timeout
+        current = None
+        ready = set()
+        last_error = None
+        while time.monotonic() < deadline:
+            ready.clear()
+            try:
+                root = self.page.current_content_page()
+                current = root.element_info.class_name
+                if current == self.ROOT_CLASS:
+                    for home in root.descendants(class_name=self.CHECK_TYPE_CLASS):
+                        if not home.is_visible():
+                            continue
+                        for button in home.descendants(**card):
+                            if button.is_visible() and button.is_enabled():
+                                ready.update(self._visible_texts(button))
+                        if expected <= ready:
+                            return
+            except (COMError, RuntimeError) as error:
+                # 切页时旧 UIA 元素可能失效，下一轮从当前页面重新获取。
+                last_error = error
+            time.sleep(0.1)
+        raise TimeoutError(
+            f"返回机器人首页超时：目标={self.CHECK_TYPE_CLASS!r}，"
+            f"当前页面={current!r}，未就绪卡片={sorted(expected - ready)!r}，"
+            f"前台窗口={get_foreground_window_info()!r}"
+        ) from last_error
+
     def home_images(self) -> list:
         """返回机器人一级检查页从上到下排列的图片控件。"""
         root = self.page.wait_for_visible_class(self.CHECK_TYPE_CLASS)
@@ -832,7 +866,7 @@ class RobotAnalysisPanel(_AnalysisSubPanel):
 
     def click_dh_parameter_check(self) -> DhParametersCheckPanel:
         """点击“DH参数检查”并返回二级页面。"""
-        self.page.focus()
+        activate_window(self.page.handle)
         self.dh_parameter_check_button().click_input()
         panel = DhParametersCheckPanel(self.page)
         panel.root()
@@ -842,7 +876,7 @@ class RobotAnalysisPanel(_AnalysisSubPanel):
         self,
     ) -> RobotAbsoluteAccuracyCheckPanel:
         """点击“机器人绝对精度检查”并返回二级页面。"""
-        self.page.focus()
+        activate_window(self.page.handle)
         self.absolute_accuracy_check_button().click_input()
         panel = RobotAbsoluteAccuracyCheckPanel(self.page)
         panel.root()
@@ -852,7 +886,7 @@ class RobotAnalysisPanel(_AnalysisSubPanel):
         self,
     ) -> RobotRepeatabilityCheckPanel:
         """点击“机器人重复精度检查”并返回二级页面。"""
-        self.page.focus()
+        activate_window(self.page.handle)
         self.repeatability_check_button().click_input()
         panel = RobotRepeatabilityCheckPanel(self.page)
         panel.root()

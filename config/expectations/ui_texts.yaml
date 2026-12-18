@@ -93,16 +93,6 @@ texts:
     en: "No"
     ko: 아니요
     ja: "いいえ"
-  accuracy.choice.expand:
-    zh: 展开
-    en: ""
-    ko: 보기
-    ja: "展開"
-  accuracy.choice.collapse:
-    zh: 收起
-    en: ""
-    ko: 숨기기
-    ja: "折りたたむ"
   accuracy.choice.workpiece_near:
     zh: 位置相近
     en: Very close
@@ -160,8 +150,8 @@ texts:
     ja: "位置姿勢データ"
   accuracy.repeatability_table_headers:
     zh: ["拍照次序", "标定板位姿数据"]
-    en: ["Photo sequence", "Calibration board pose data"]
-    ko: ["촬영 순서", "캘리브레이션 보드 포즈 데이터"]
+    en: ["Capturing sequence", "Calibration board pose data"]
+    ko: ["캡처 순서", "캘리브레이션 보드 포즈 데이터"]
     ja: ["撮影順序", "キャリブレーションボードの位置姿勢データ"]
   accuracy.evaluation_result:
     zh: 评估结果：
@@ -228,9 +218,9 @@ texts:
     ja: "ロボットアームにカメラを搭載し、異なる位置からキャリブレーションボードを撮影"
   accuracy.fixed_grasp_repeatability_method:
     zh: 机器人携带标定板从不同位姿移动到固定抓取点
-    en: The robot carries the calibration board from different poses to a fixed pick point
-    ko: 로봇이 캘리브레이션 보드를 들고 서로 다른 포즈에서 고정 픽 포인트로 이동
-    ja: "ロボットがキャリブレーションボードを持ち、異なる姿勢から固定把持位置へ移動"
+    en: The robot carries the calibration board and moves to the fixed pick point from different poses
+    ko: ETH(Eye-to-hand)를 통해 다양한 포즈에서 고정된 픽 포인트로 이동하기
+    ja: "ロボット先端にキャリブレーションボードを搭載し、異なる位置から固定把持位置に移動"
   accuracy.eih_extrinsic_page_title:
     zh: EIH外参误差分析
     en: Analyze extrinsic parameter error in EIH setup
@@ -420,6 +410,11 @@ texts:
     en: Pose input
     ko: 포즈 입력
     ja: "位置姿勢の入力"
+  accuracy.pose_input_confirm_button:
+    zh: 确定
+    en: OK
+    ko: 확인
+    ja: "OK"
   accuracy.cancel_button:
     zh: 取消
     en: Cancel
@@ -627,29 +622,29 @@ texts:
 
       4. 重复第二步和第三步获取并记录更多的标定板位姿，上述获取到的位姿将用于机器人重复精度检查。
     en: |-
-      1. Record the robot's position at the first pick point as point A. Run the project at point A to obtain and record the calibration board pose in the camera reference frame.
+      1. Record the position where the robot performs picking for the first time as point A and run the project at that point. Then obtain and record the calibration board pose in the camera reference frame.
 
-      2. Use the teach pendant to move the physical robot to other positions before and after the image-capturing point during picking. Translation or rotation during the movement is recommended.
+      2. Use the teach pendant to move the real robot to another position from which the robot can reach point A. It is recommended to include both translation and rotation in the movement.
 
-      3. Use the teach pendant to move the robot to point A, then obtain and record the calibration board pose.
+      3. Use the teach pendant to move the robot to point A. Then obtain and record the calibration board pose.
 
-      4. Repeat steps 2 and 3 to obtain and record more calibration board poses. The recorded poses will be used to check robot repeatability.
+      4. Repeat steps 2 and 3 to obtain and record more calibration board poses. The poses obtained with the steps above will be used to check the robot repeatability.
     ko: |-
-      1. 로봇이 처음 피킹하는 위치를 A점으로 기록하고, 해당 위치에서 프로젝트를 실행하여 카메라 좌표계의 캘리브레이션 보드 포즈를 획득하고 기록합니다.
+      1. 로봇이 처음으로 피킹을 하는 위치를 A지점으로 기록하고, 그 지점에서 프로젝트를 실행합니다. 그런 다음 카메라 기준 좌표계에서 캘리브레이션 보드 포즈를 얻어 기록합니다.
 
-      2. 티치 펜던트를 사용하여 실제 로봇을 피킹 과정의 이미지 촬영점 전후 다른 위치로 이동합니다. 이동 중에는 병진 또는 회전이 포함되는 것이 좋습니다.
+      2. 티치 펜던트를 사용하여 실제 로봇을 로봇이 A 지점에 도달할 수 있는 다른 위치로 이동합니다. 이동에 병진 및 회전을 모두 포함하는 것이 좋습니다.
 
-      3. 티치 펜던트를 사용하여 로봇을 A점으로 이동하고 캘리브레이션 보드 포즈를 획득하여 기록합니다.
+      3. 티치 펜던트를 사용하여 로봇을 A 지점으로 이동합니다. 그런 다음 캘리브레이션 보드 포즈를 얻어 기록합니다.
 
-      4. 2단계와 3단계를 반복하여 더 많은 캘리브레이션 보드 포즈를 획득하고 기록합니다. 획득한 포즈는 로봇 반복 정확도 검사에 사용됩니다.
+      4. 더 많은 캘리브레이션 보드 포즈를 얻고 기록하려면 2단계와 3단계를 반복합니다. 위 단계를 통해 얻은 포즈는 로봇의 반복성을 확인하는 데 사용됩니다.
     ja: |-
-      1. ロボットが最初に把持する位置をポイントAとして記録し、その位置でプロジェクトを実行して、カメラ座標系におけるキャリブレーションボードの位置姿勢を取得して記録します。
+      1.最初の把持位置をポイントAとして記録し、その位置でプロジェクトを実行します。次に、カメラ座標系におけるキャリブレーションボードの位置姿勢を取得し記録します。
 
-      2. ティーチペンダントを使用して、実機ロボットを把持中の撮影経路点の前後にある別の位置へ移動します。移動中には並進または回転が含まれることを推奨します。
+      2.ティーチペンダントでロボット実機を、把持中に撮影経路点の前後の別の位置に移動させ、移動中に並進や回転があることを推奨します。
 
-      3. ティーチペンダントを使用してロボットをポイントAに移動し、キャリブレーションボードの位置姿勢を取得して記録します。
+      3.ティーチペンダントでロボットをポイントAまで移動させ、キャリブレーションボードの位置姿勢を取得して記録します。
 
-      4. 手順2と3を繰り返してさらに多くのキャリブレーションボードの位置姿勢を取得して記録します。取得した位置姿勢はロボットの繰り返し精度チェックに使用されます。
+      4.手順2と3を繰り返し、さらにキャリブレーションボードの位置姿勢を取得し、記録します。これらの手順で取得したキャリブレーションボードの位置姿勢は、ロボットの繰返し精度を確認するために使用されます。
   accuracy.intrinsic_steps:
     zh:
       - 连接相机
@@ -768,46 +763,46 @@ texts:
         - 运行工程，在底部日志栏中查看标定板位姿的计算结果。
     en:
       - - Add the camera acquisition Step
-        - Create a new project and add the "Capture Images from Camera" or "Capture Images from Line Scan Camera" Step, or select the corresponding Step from the currently opened project. Then click "Select camera" in the Step Parameters panel to select and connect a camera.
-      - - Add the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step
-        - Add the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step and connect it to the camera acquisition Step added previously.
-      - - Add the "Pose Transformation" Step
-        - Add the "Pose Transformation" Step and select the "CameraToRobot" transformation. Connect the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step to this Step.
-      - - Add the "Output" Step
-        - Add the "Output" Step, select "Vision results for picking" as the port type, and connect the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step to it to output the calculated calibration board poses.
-      - - Run the project and view the result
-        - Run the project and view the calculation result of the calibration board poses in the Log panel at the bottom.
+        - Create a new project and add the "Capture Images from Camera" or "Capture Images from Line Scan Camera" Step, or select the Step in an opened project. Then click the "Select camera" button in the Step Parameters panel to select and connect the camera.
+      - - Add Step "Calc Calibration Board Pose and Check Camera Intrinsic Parameters"
+        - Add the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step and connect it with the camera acquisition Step added previously.
+      - - Add Step "Transform Poses"
+        - Add the "Transform Poses" Step and set Transformation Type to "CameraToRobot". Then connect the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step with this Step.
+      - - Add the "Output" step
+        - Add the "Output" Step, set Port Type to "Vision results for picking", and connect the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step with the "Output" Step to output the calculated pose of the calibration board.
+      - - Run project and check result
+        - Run the project and check the calculation result of the calibration board pose in the Log panel at the bottom.
     ko:
       - - 카메라 이미지 획득 스텝 추가
-        - 새 프로젝트를 만들고 "카메라에서 이미지 캡처" 또는 "라인스캔 카메라에서 이미지 캡처" 스텝을 추가하거나 현재 열린 프로젝트에서 해당 스텝을 선택합니다. 그런 다음 스텝 파라미터 패널에서 "카메라 선택"을 클릭하여 카메라를 선택하고 연결합니다.
+        - 새 프로젝트를 만들고 "카메라에서 이미지 캡처" 또는 "라인스캔 카메라에서 이미지 캡처" 스텝을 추가하거나, 현재 열려 있는 프로젝트에서 해당 스텝을 선택합니다. 그런 다음 스텝 파라미터 패널에서 "카메라 선택" 버튼을 클릭하여 카메라를 선택하고 연결합니다.
       - - '"캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사" 스텝 추가'
-        - '"캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사" 스텝을 추가하고 이전에 추가한 카메라 이미지 획득 스텝에 연결합니다.'
-      - - 포즈 변환 스텝 추가
-        - 포즈 변환 스텝을 추가하고 "CameraToRobot" 변환 방식을 선택합니다. "캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사" 스텝을 이 스텝에 연결합니다.
-      - - 출력 스텝 추가
-        - 출력 스텝을 추가하고 포트 유형에서 "피킹용 비전 결과"를 선택한 다음, 계산된 캘리브레이션 보드 포즈를 출력하도록 해당 스텝을 연결합니다.
+        - '"캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사" 스텝을 추가하고 앞서 추가한 카메라 이미지 획득 스텝과 연결합니다.'
+      - - '"포즈 변환" 스텝 추가'
+        - '"포즈 변환" 스텝을 추가하고 변환 유형을 "CameraToRobot"으로 설정합니다. 그런 다음 "캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사" 스텝을 이 스텝에 연결합니다.'
+      - - '"출력" 스텝을 추가하기'
+        - '‘출력’ 스텝을 추가하고, 포트 유형을 ‘피킹용 비전 결과’로 설정한 후, ‘캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사’ 스텝을 ‘출력’ 스텝과 연결하여 캘리브레이션 보드의 계산된 포즈를 출력하십시오.'
       - - 프로젝트 실행 및 결과 확인
-        - 프로젝트를 실행하고 하단 로그 패널에서 캘리브레이션 보드 포즈의 계산 결과를 확인합니다.
+        - 프로젝트를 실행하고 하단의 로그 패널에서 캘리브레이션 보드 포즈의 계산 결과를 확인하십시오.
     ja:
       - - カメラ取得ステップを追加
-        - 新規プロジェクトを作成して「カメラから画像を取得」または「ラインスキャンカメラから画像を取得」ステップを追加するか、現在開いているプロジェクトから該当ステップを選択します。次に、ステップパラメータで「カメラを選択」をクリックしてカメラを選択し接続します。
-      - - '"キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック"ステップを追加'
-        - '"キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック"ステップを追加し、前に追加したカメラ取得ステップに接続します。'
-      - - 位置姿勢変換ステップを追加
-        - 位置姿勢変換ステップを追加して「CameraToRobot」変換を選択し、前記ステップをこのステップに接続します。
-      - - 出力ステップを追加
-        - 出力ステップを追加してポートタイプで「把持型のビジョン結果」を選択し、計算したキャリブレーションボードの位置姿勢を出力するよう接続します。
+        - プロジェクトを新規作成し、「カメラから画像を取得」または「ラインスキャンカメラから画像を取得」ステップを追加します。もしくは、現在開かれているプロジェクトでこのステップを選択し、ステップパラメータで「カメラを選択」をクリックし、カメラを選択して接続します。
+      - - 「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップを追加
+        - 「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップを追加し、先に追加したカメラ取得ステップに接続します。
+      - - 「位置姿勢を変換」ステップを追加
+        - 「位置姿勢を変換」ステップを追加し、変換方法を「CameraToRobot」に設定します。その後、「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップをこのステップにつなぎます。
+      - - 「出力」ステップを追加
+        - 「出力」ステップを追加し、ポートタイプのパラメータで「把持型のビジョン結果」を選択します。そして「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップと「出力」ステップを接続して、計算されたキャリブレーションボードの位置姿勢を出力します。
       - - プロジェクトを実行して結果を表示
-        - プロジェクトを実行し、下部のログパネルでキャリブレーションボードの位置姿勢の計算結果を確認します。
+        - プロジェクトを実行し、下部のログバーにキャリブレーションボードの位置姿勢の計算結果を確認します。
   accuracy.eih_operation_steps:
     zh: 机器人携带相机移动至工作区域内不同位置（建议移动过程中存在平移或旋转），然后通过运行工程采集图像，记录标定板位姿数据，用于EIH外参误差评估。
-    en: The robot carries the camera to different positions in the workspace, preferably with translation or rotation during the movement. Run the project to capture images and record calibration board pose data for EIH extrinsic parameter error evaluation.
-    ko: 로봇이 카메라를 들고 작업 영역의 서로 다른 위치로 이동합니다. 이동 중에는 병진 또는 회전이 포함되는 것이 좋습니다. 프로젝트를 실행하여 이미지를 획득하고 캘리브레이션 보드 포즈 데이터를 기록해 EIH 외부 파라미터 오차를 평가합니다.
-    ja: ロボットにカメラを搭載して作業領域内の異なる位置へ移動し（移動中に並進または回転が含まれることを推奨）、プロジェクトを実行して画像を取得し、EIH外部パラメータ誤差評価用のキャリブレーションボードの位置姿勢データを記録します。
+    en: The robot carries the camera and moves to different positions in the workspace. It is recommended to include both translation and rotation in the movement. The camera will capture images after the project is run, and then the pose data of the calibration board will be recorded and used to analyze the extrinsic parameter error.
+    ko: 카메라가 장착된 로봇은 작업 공간의 다양한 위치로 이동합니다. 이동 과정에는 평행이동과 회전을 모두 포함하는 것이 좋습니다. 카메라는 프로젝트가 실행된 후 이미지를 캡처한 다음 캘리브레이션 보드의 포즈 데이터를 기록하고 외부 파라미터 오차를 분석하는 데 사용합니다.
+    ja: ロボットアームにカメラを搭載し、稼働空間の異なる位置に移動します（移動中に並進や回転があることが推奨される）。カメラはプロジェクト実行後に画像を撮影し、キャリブレーションボードの位置姿勢データを記録します。EIHの場合、外部パラメータ誤差を分析するために使用されます。
   accuracy.eih_table_headers:
     zh: ["拍照次序", "标定板位姿数据"]
-    en: ["Capture sequence", "Calibration board pose data"]
-    ko: ["촬영 순서", "캘리브레이션 보드 포즈 데이터"]
+    en: ["Capturing sequence", "Calibration board pose data"]
+    ko: ["캡처 순서", "캘리브레이션 보드 포즈 데이터"]
     ja: ["撮影順序", "キャリブレーションボードの位置姿勢データ"]
   accuracy.eth_project_steps:
     zh:
@@ -821,31 +816,31 @@ texts:
         - 从“路径规划”步骤点击“配置向导”进入三维仿真空间。
     en:
       - - Add the camera acquisition Step
-        - Create a new project and add the "Capture Images from Camera" or "Capture Images from Line Scan Camera" Step, or select the corresponding Step from the currently opened project. Then click "Select camera" in the Step Parameters panel to select and connect a camera.
-      - - Add the "Path Planning" Step
-        - Add the "Path Planning" Step. Connect the "Colored Point Cloud" output of "Capture Images from Camera", or the "Point Cloud" output of "Capture Images from Line Scan Camera", to the "Collision Point Cloud" input of "Path Planning".
-      - - Add the "Quickly Create Pose" Step
-        - Add the "Quickly Create Pose" Step and connect its pose output to the pose input of the "Path Planning" Step.
+        - Create a new project and add the "Capture Images from Camera" or "Capture Images from Line Scan Camera" Step, or select the Step in an opened project. Then click the "Select camera" button in the Step Parameters panel to select and connect the camera.
+      - - Add Step "Path Planning"
+        - Add the "Path Planning" Step. Connect the Colored Point Cloud output port of the "Capture Images from Camera" Step or the Point Cloud output port of the "Capture Images from Line Scan Camera" Step with the Collision Point Cloud input port of the "Path Planning" Step.
+      - - Add Step "Easy Create Poses"
+        - Add the "Easy Create Poses" Step and connect the Poses output port with the Vision Points input port of the "Path Planning" Step.
       - - Enter the simulation interface
-        - Click "Configuration Wizard" in the "Path Planning" Step to enter the 3D simulation space.
+        - Click "Config wizard" in Step Parameters of the "Path Planning" Step to enter the 3D simulation area.
     ko:
       - - 카메라 이미지 획득 스텝 추가
-        - 새 프로젝트를 만들고 카메라 이미지 획득 스텝을 추가하거나 현재 열린 프로젝트에서 해당 스텝을 선택한 뒤 카메라를 선택하고 연결합니다.
-      - - 경로 계획 스텝 추가
-        - 경로 계획 스텝을 추가하고 카메라 이미지 획득 스텝의 포인트 클라우드 출력 포트를 경로 계획 스텝의 충돌 포인트 클라우드 입력 포트에 연결합니다.
-      - - 빠른 포즈 생성 스텝 추가
-        - 빠른 포즈 생성 스텝을 추가하고 포즈 출력 포트를 경로 계획 스텝의 포즈 입력 포트에 연결합니다.
-      - - 시뮬레이션 화면 진입
-        - 경로 계획 스텝에서 구성 마법사를 클릭하여 3D 시뮬레이션 공간으로 들어갑니다.
+        - 새 프로젝트를 만들고 "카메라에서 이미지 캡처" 또는 "라인스캔 카메라에서 이미지 캡처" 스텝을 추가하거나, 현재 열려 있는 프로젝트에서 해당 스텝을 선택합니다. 그런 다음 스텝 파라미터 패널에서 "카메라 선택" 버튼을 클릭하여 카메라를 선택하고 연결합니다.
+      - - '"경로 계획" 스텝 추가'
+        - '"경로 계획" 스텝을 추가합니다. "카메라에서 이미지 캡처" 스텝의 "컬러 포인트 클라우드" 출력 포트 또는 "라인스캔 카메라에서 이미지 캡처" 스텝의 "포인트 클라우드" 출력 포트를 "경로 계획" 스텝의 "충돌 포인트 클라우드" 입력 포트에 연결합니다.'
+      - - '"포즈를 빠르게 만들기" 스텝 추가'
+        - '"포즈를 빠르게 만들기" 스텝을 추가하고 포즈 출력 포트를 "경로 계획" 스텝의 비전 포인트 입력 포트와 연결합니다.'
+      - - 시뮬레이션 인터페이스로 들어가기
+        - '"경로 계획" 스텝의 "구성 마법사"를 클릭하여 3D 시뮬레이션 영역에 들어갑니다.'
     ja:
       - - カメラ取得ステップを追加
-        - 新規プロジェクトを作成してカメラ取得ステップを追加するか、現在開いているプロジェクトから該当ステップを選択してカメラを選択・接続します。
-      - - 経路計画ステップを追加
-        - 経路計画ステップを追加し、カメラ取得ステップの点群出力ポートを経路計画ステップの衝突点群入力ポートに接続します。
-      - - 位置姿勢をクイック作成ステップを追加
-        - 位置姿勢をクイック作成ステップを追加し、位置姿勢出力ポートを経路計画ステップの位置姿勢入力ポートに接続します。
-      - - シミュレーション画面に入る
-        - 経路計画ステップで設定ウィザードをクリックし、3Dシミュレーション空間に入ります。
+        - プロジェクトを新規作成し、「カメラから画像を取得」または「ラインスキャンカメラから画像を取得」ステップを追加します。もしくは、現在開かれているプロジェクトでこのステップを選択し、ステップパラメータで「カメラを選択」をクリックし、カメラを選択して接続します。
+      - - 「経路計画」ステップを追加
+        - 「経路計画」ステップを追加し、「カメラから画像を取得」ステップのカラー点群の出力ポート、または「ラインスキャンカメラから画像を取得」ステップの点群の出力ポートを、「経路計画」ステップの衝突点群の入力ポートに接続します。
+      - - 「位置姿勢をクイック作成」ステップを追加
+        - 「位置姿勢をクイック作成」ステップを追加し、位置姿勢の出力ポートを「経路計画」ステップの位置姿勢の入力ポートにつなぎます。
+      - - 仮想空間に入る
+        - 「経路計画」ステップから「設定ツール」をクリックして仮想空間に入ります。
   accuracy.eth_operation_steps:
     zh:
       - |-
@@ -869,30 +864,81 @@ texts:
 
         4. 观察上一步中添加的虚拟TCP与标定板圆心是否重合。
     en:
-      - Synchronize the real robot pose and visualize the scene point cloud containing the calibration board.
-      - Create a virtual TCP on the calibration board and align it with the center of the calibration board.
-      - Move the robot to other positions in the workspace and evaluate whether the virtual TCP remains aligned with the calibration board.
+      - |-
+        1. Click "Open the editor" in Step Parameters panel of "Path Planning" to enter the simulation interface.
+
+        2. Synchronize the pose of the real robot with that of the simulated robot in the "Path Planning" Step, so that the poses of the simulated robot in the 3D simulation area and the real robot will be the same.
+
+        3. Click the "Simulate" button to visualize the scene point cloud containing the calibration board. (Please ignore the error message after clicking "Simulate".)
+      - |-
+        1. Add an end tool to the resources in the path planning tool.
+
+        2. Check the visualization of the end tool in the 3D simulation area, and adjust the parameters to make the TCP coincide with a circle center on the calibration board (the pose axis should coincide with the cross in the circle and the XOY plane should be closely aligned with the calibration plane).
+
+        3. Enter a tool name and click OK to finish creating the virtual TCP.
+      - |-
+        1. Move the real robot using the teach pendant to other positions in the workspace.
+
+        2. Synchronize the pose of the real robot with that of the simulated robot in the "Path Planning" Step, so that the poses of the simulated robot in the 3D simulation area and the real robot will be the same.
+
+        3. Click the "Simulate" button to obtain the new scene point cloud containing the calibration board.
+
+        4. Check if the virtual TCP added previously coincides with the circle center on the calibration board.
     ko:
-      - 실제 로봇 포즈를 동기화하고 캘리브레이션 보드가 포함된 장면 포인트 클라우드를 시각화합니다.
-      - 캘리브레이션 보드에 가상 TCP를 만들고 보드 중심에 정렬합니다.
-      - 로봇을 작업 영역의 다른 위치로 이동하여 가상 TCP가 캘리브레이션 보드와 계속 정렬되는지 평가합니다.
+      - |-
+        1. "경로 계획"의 스텝 파라미터 패널에서 "편집기 열기"를 클릭하여 3D 시뮬레이션 인터페이스로 들어갑니다.
+
+        2. "경로 계획" 스텝에서 실제 로봇의 포즈와 시뮬레이션 로봇의 포즈를 동기화하여 3D 시뮬레이션 영역의 시뮬레이션 로봇과 실제 로봇의 포즈가 동일하도록 합니다.
+
+        3. "시뮬레이션" 버튼을 클릭하여 캘리브레이션 보드가 포함된 장면 포인트 클라우드를 시각화합니다("시뮬레이션"을 클릭한 후 관련 오류 메시지는 무시하십시오).
+      - |-
+        1. 경로 계획 도구의 리소스에 말단장치를 추가합니다.
+
+        2. 3D 시뮬레이션 영역에서 말단장치의 시각화를 확인하고 TCP가 캘리브레이션 보드의 원 중심과 일치하도록 파라미터를 조정합니다(포즈 축은 원의 십자와 일치해야 하며 XOY 평면은 캘리브레이션 보드 평면과 밀접하게 정렬됨).
+
+        3. 도구 이름을 입력하고 확인을 클릭하면 가상 TCP 생성이 완료됩니다.
+      - |-
+        1. 티치 펜던트를 사용하여 실제 로봇을 작업 공간의 다른 위치로 이동합니다.
+
+        2. "경로 계획" 스텝에서 실제 로봇의 포즈와 시뮬레이션 로봇의 포즈를 동기화하여 3D 시뮬레이션 영역의 시뮬레이션 로봇과 실제 로봇의 포즈가 동일하도록 합니다.
+
+        3. "시뮬레이션" 버튼을 클릭하여 캘리브레이션 보드가 포함된 새로운 장면 포인트 클라우드를 얻습니다.
+
+        4. 이전에 추가한 가상 TCP가 캘리브레이션 보드의 원 중심과 일치하는지 확인합니다.
     ja:
-      - 実機ロボットの位置姿勢を同期し、キャリブレーションボードを含むシーン点群を可視化します。
-      - キャリブレーションボードに仮想TCPを作成し、ボード中心に合わせます。
-      - ロボットを作業領域内の他の位置へ移動し、仮想TCPがキャリブレーションボードに整合しているか評価します。
+      - |-
+        1.「経路計画」ステップから「経路計画設定ツールを開く」をクリックし、仮想空間に入ります。
+
+        2.「経路計画」ステップのツールにロボット実機の位置姿勢を同期させ、仮想空間の仮想ロボットがロボット実機と同じ位置姿勢にあることを確認します。
+
+        3.「シミュレート」ボタンをクリックし、キャリブレーションボードを含むシーンの点群を可視化します（「シミュレート」をクリックした後のエラーメッセージは無視できます）。
+      - |-
+        1.「経路計画設定ツール」のリソースにロボットハンドを追加します。
+
+        2.仮想空間でロボットハンドの表示を確認し、TCPがキャリブレーションボードの白い円の中心と一致するようにパラメータを調整します（位置姿勢のX軸とY軸は円の中心の十字と一致し、XOY平面はキャリブレーションボードの平面と一致する必要があります)。
+
+        3.名前を入力し、「OK」をクリックして仮想TCPの作成を完了します。
+      - |-
+        1.ティーチペンダントでロボット実機を稼働空間の他の位置に移動させます。
+
+        2.ロボット実機の位置姿勢を「経路計画」ツールに同期させ、仮想空間の仮想ロボットとロボット実機の位置姿勢が同じになるようにします。
+
+        3.「シミュレート」ボタンをクリックし、新しいキャリブレーションボードとシーンの点群を取得します。
+
+        4.前の手順で追加した仮想TCPがキャリブレーションボード上の白い円の中心と一致しているか確認します。
   accuracy.eth_recommendations:
     zh:
       - 如果外参精度误差较大，请参考以下建议：
       - "1. 外参精度主要受机器人绝对精度影响，请检查机器人绝对精度。\n2. 可尝试在不同位置制作不同的点云模板，或示教不同的抓取点，来补偿机器人绝对精度。"
     en:
       - 'If the error of the extrinsic parameters is unacceptable, please refer to the following recommendations:'
-      - "1. Extrinsic parameter accuracy is mainly affected by robot absolute accuracy. Check the robot absolute accuracy.\n2. Try creating different point cloud templates at different positions, or teaching different pick points, to compensate for robot absolute accuracy."
+      - "1. The robot’s absolute accuracy is the primary factor influencing the accuracy of extrinsic parameters. Please check the absolute accuracy of the robot.\n2. You can create different point cloud models at different positions or jog the robot to record different pick points to compensate for the robot's absolute accuracy."
     ko:
       - 외부 파라미터의 오차가 허용되지 않는 경우 다음 권장 사항을 참조하십시오.
-      - "1. 외부 파라미터 정확도는 주로 로봇 절대 정확도의 영향을 받으므로 로봇 절대 정확도를 확인하십시오.\n2. 서로 다른 위치에서 다른 포인트 클라우드 템플릿을 만들거나 다른 픽 포인트를 티칭하여 로봇 절대 정확도를 보상해 볼 수 있습니다."
+      - "1. 로봇의 절대 정확도는 외부 파라미터의 정확도에 영향을 미치는 주요 요소입니다. 로봇의 절대 정확도를 확인하십시오.\n2. 다양한 위치에서 다양한 포인트 클라우드 모델을 생성하거나 로봇을 티칭하여 다양한 픽 포인트를 기록하여 로봇의 절대 정확도를 보상할 수 있습니다."
     ja:
       - "外部パラメータの精度誤差が大きい場合は、以下のアドバイスをご参照ください。"
-      - "1. 外部パラメータの精度は主にロボットの絶対精度の影響を受けるため、ロボットの絶対精度を確認してください。\n2. 異なる位置で異なる点群テンプレートを作成するか、異なる把持位置をティーチングしてロボットの絶対精度を補償してみてください。"
+      - "1.外部パラメータの精度は主にロボットの絶対精度に影響されますので、まずはロボットの絶対精度を確認してください。\n2.異なる位置で異なる点群モデルを作成するか、異なる把持位置姿勢をティーチングすることで、ロボットの絶対精度を補正できます。"
   accuracy.pose_count_error:
     zh: 元素个数之和为7
     en: there are 7 elements
@@ -1918,16 +1964,21 @@ texts:
     en: Delete
     ko: 삭제
     ja: "削除"
+  message_dialog.yes:
+    zh: 是(Y)
+    en: "Yes"
+    ko: 예(Y)
+    ja: "はい(Y)"
   light_source.delete_confirm:
     zh: 是(Y)
     en: "Yes"
-    ko: 예
-    ja: "はい"
+    ko: 예(Y)
+    ja: "はい(Y)"
   light_source.delete_cancel:
     zh: 否(N)
     en: "No"
-    ko: 아니요
-    ja: "いいえ"
+    ko: 아니요(N)
+    ja: "いいえ(N)"
   light_source.delete_message:
     zh: 确定要删除所选设备吗？
     en: Are you sure you want to delete the selected device?
@@ -1942,7 +1993,7 @@ texts:
     zh: 确定
     en: Ok
     ko: 확인
-    ja: "確認"
+    ja: "OK"
   light_source.name_exists:
     zh: 名称已存在。
     en: Name already exists.
@@ -1967,8 +2018,8 @@ texts:
   main.new_solution_button:
     zh: 新建方案
     en: New solution
-    ko: 새로운 솔루션
-    ja: "ソリューションを\n新規作成"
+    ko: 솔루션 새로 만들기
+    ja: "ソリューションを新規作成"
   main.project_list:
     zh: 工程列表
     en: Project List
@@ -2032,8 +2083,8 @@ texts:
   solution.unsaved.discard:
     zh: 丢弃
     en: Discard
-    ko: 저장
-    ja: "破棄"
+    ko: 무시
+    ja: "変更を破棄"
   global_variables.menu:
     zh: 全局变量管理器
     en: Global Variable Management
@@ -2439,7 +2490,15 @@ texts:
     - 모델 효율성
     - 모델 패키지 상태
     - 작업
-    ja: ["キャッシュモデルパッケージ名", "プロジェクト名", "モデルパッケージのタイプ", "実行モード", "ハードウェアタイプ", "モデル推論の効率", "モデルパッケージの状態", "操作"]
+    ja:
+      - キャッシュモデルパッケージ名
+      - モデルを使用するプロジェクト
+      - モデルパッケージのタイプ
+      - 実行モード
+      - ハードウェアタイプ
+      - モデル推論の効率
+      - モデルパッケージの状態
+      - 操作
   global_variables.headers:
     zh:
       - 编号

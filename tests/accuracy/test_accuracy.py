@@ -15,7 +15,7 @@ from pages.message_dialog import (
     UnsavedSolutionDialog,
 )
 from pages.pose_input_dialog import PoseInputDialog, set_clipboard_text
-from core.settings_config import load_links
+from core.settings_config import load_links, load_settings
 from core.ui_text import ui_label, ui_text
 
 _CHOICE_KEYS = {
@@ -1047,6 +1047,11 @@ _SSIM_ARTIFACT_DIR = Path("artifacts") / "ssim-mismatches"
 _SSIM_THRESHOLD = 0.95
 
 
+def _baseline_path(filename: str) -> Path:
+    """即使图片内容相同，也只使用当前语言的独立基线。"""
+    return _BASELINE_DIR / load_settings().ui_language / filename
+
+
 def _capture_control_image(panel, control):
     """截取完整渲染控件；滚动页面会先将控件完整移入内容视口。"""
     for _ in range(3):
@@ -1057,7 +1062,9 @@ def _capture_control_image(panel, control):
     raise RuntimeError("控件截图失败：连续 3 次未返回图片")
 
 
-def _assert_image_matches_baseline(live, filename: str) -> None:
+def _assert_image_matches_baseline(
+    live, filename: str, *, align_one_pixel: bool = False
+) -> None:
     """实机截图应与基线图片具有足够高的 SSIM 相似度。"""
     from PIL import Image
 
@@ -1066,14 +1073,19 @@ def _assert_image_matches_baseline(live, filename: str) -> None:
         structural_similarity,
     )
 
-    with Image.open(_BASELINE_DIR / filename) as baseline:
-        score, difference = structural_similarity(live, baseline)
+    baseline_path = _baseline_path(filename)
+    if not baseline_path.is_file():
+        raise FileNotFoundError(f"缺少图片基线，请在对应语言界面采集：{baseline_path}")
+    with Image.open(baseline_path) as baseline:
+        score, difference = structural_similarity(
+            live, baseline, align_one_pixel=align_one_pixel
+        )
     if score >= _SSIM_THRESHOLD:
         return
     actual_path, difference_path = save_mismatch_artifacts(
         live,
         difference,
-        _SSIM_ARTIFACT_DIR,
+        _SSIM_ARTIFACT_DIR / load_settings().ui_language,
         filename,
     )
     raise AssertionError(
@@ -1088,6 +1100,7 @@ def _assert_control_matches_baseline(panel, control, filename: str) -> None:
     _assert_image_matches_baseline(
         _capture_control_image(panel, control),
         filename,
+        align_one_pixel=control.element_info.control_type == "Image",
     )
 
 
@@ -1556,6 +1569,11 @@ _ABSOLUTE_DOCS_PATH = "accuracy-error-analysis-tool-robot-absolute"
 _SCREENSHOT_DIR = Path(__file__).parent / "screenshots"
 
 
+def _screenshot_path(filename: str) -> Path:
+    """按当前界面语言保存整窗截图，避免不同语言的同名文件互相覆盖。"""
+    return _SCREENSHOT_DIR / load_settings().ui_language / filename
+
+
 def _assert_text_complete(text: str, name: str) -> None:
     assert text, f"{name}为空"
     assert "…" not in text and "..." not in text, f"{name}被折叠：{text!r}"
@@ -1590,7 +1608,7 @@ def test_VIS_013736(analysis_page: AccuracyErrorAnalysisPage) -> None:
     assert zero.previous_button().is_visible(), "零点页上一步不可见"
     assert zero.next_button().is_visible(), "零点页下一步不可见"
     assert zero.detailed_document_label().is_visible(), "零点页详细文档不可见"
-    analysis_page.save_screenshot(_SCREENSHOT_DIR / "vis_013736_zero_point.png")
+    analysis_page.save_screenshot(_screenshot_path("vis_013736_zero_point.png"))
     _open_absolute_docs_and_back(analysis_page, zero)
 
     move = zero.click_next()
@@ -1600,7 +1618,7 @@ def test_VIS_013736(analysis_page: AccuracyErrorAnalysisPage) -> None:
     assert move.next_button().is_visible(), "平移页下一步不可见"
     assert move.detailed_document_label().is_visible(), "平移页详细文档不可见"
     analysis_page.save_screenshot(
-        _SCREENSHOT_DIR / "vis_013736_move_distance.png"
+        _screenshot_path("vis_013736_move_distance.png")
     )
     _open_absolute_docs_and_back(analysis_page, move)
 
@@ -1615,7 +1633,7 @@ def test_VIS_013736(analysis_page: AccuracyErrorAnalysisPage) -> None:
         "旋转页详细文档不可见"
     )
     analysis_page.save_screenshot(
-        _SCREENSHOT_DIR / "vis_013736_point_rotation.png"
+        _screenshot_path("vis_013736_point_rotation.png")
     )
     _open_absolute_docs_and_back(analysis_page, rotate)
 
@@ -1634,7 +1652,7 @@ def test_VIS_013736(analysis_page: AccuracyErrorAnalysisPage) -> None:
     )
     assert not recommend.has_next_button(), "建议页不应有下一步"
     analysis_page.save_screenshot(
-        _SCREENSHOT_DIR / "vis_013736_recommendations.png"
+        _screenshot_path("vis_013736_recommendations.png")
     )
     _open_absolute_docs_and_back(analysis_page, recommend)
 
@@ -1815,13 +1833,13 @@ def test_VIS_013737(analysis_page: AccuracyErrorAnalysisPage) -> None:
     home = robot.click_repeatability_check()
     _assert_repeatability_home(home)
     analysis_page.save_screenshot(
-        _SCREENSHOT_DIR / "vis_013737_repeat_home.png"
+        _screenshot_path("vis_013737_repeat_home.png")
     )
 
     operation = home.click_next()
     _assert_repeatability_operation(operation)
     analysis_page.save_screenshot(
-        _SCREENSHOT_DIR / "vis_013737_eih_operation.png"
+        _screenshot_path("vis_013737_eih_operation.png")
     )
 
     evaluation = operation.click_next()
@@ -1837,7 +1855,7 @@ def test_VIS_013737(analysis_page: AccuracyErrorAnalysisPage) -> None:
     )
     assert not evaluation.is_evaluate_enabled(), "默认评估误差按钮应禁用"
     assert evaluation.previous_button().is_enabled(), "位姿页上一步不可用"
-    analysis_page.save_screenshot(_SCREENSHOT_DIR / "vis_013737_eval.png")
+    analysis_page.save_screenshot(_screenshot_path("vis_013737_eval.png"))
 
     operation = evaluation.click_previous()
     _assert_repeatability_operation(operation)
@@ -1958,11 +1976,12 @@ def _assert_pose_rejected(
     dialog.set_text(text)
     assert dialog.is_confirm_enabled(), f"输入后确定应可用：{text}"
     message = dialog.confirm()
+    if message:
+        dialog.dismiss_nested_message()
     assert message, f"输入应失败：{text}"
     assert any(needle in message for needle in needles), (
         f"提示不符：input={text!r} message={message!r} expected={needles!r}"
     )
-    dialog.dismiss_nested_message()
 
 
 def _quat_norm(pose_text: str) -> float:

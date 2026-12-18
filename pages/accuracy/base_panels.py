@@ -7,7 +7,7 @@ import re
 import time
 from typing import TYPE_CHECKING
 
-from core.ui_text import UiTextError, ui_label, ui_text
+from core.ui_text import ui_label, ui_text
 
 if TYPE_CHECKING:
     from .accuracy_error_analysis_page import AccuracyErrorAnalysisPage
@@ -69,17 +69,20 @@ class _AnalysisSubPanel:
         return bars
 
     def _scroll_area_for_control(self, control):
-        """返回裁剪 ``control`` 的最近 QScrollArea，找不到时返回当前页滚动区。"""
-        scroll_class = self._panel_criteria("scroll_area")["class_name"]
-        current = control
+        """只查找祖先滚动区；DH 示意图与可滚动的说明文字是并列控件。"""
+        scroll_classes = {
+            self._panel_criteria(key)["class_name"]
+            for key in ("scroll_area", "step_scroll_area")
+        }
+        current = control.parent()
         while current is not None:
-            try:
-                if current.element_info.class_name == scroll_class:
-                    return current
-                current = current.parent()
-            except Exception:
+            class_name = current.element_info.class_name
+            if class_name in scroll_classes:
+                return current
+            if class_name == self.ROOT_CLASS:
                 break
-        return self.scroll_area()
+            current = current.parent()
+        return None
 
     @staticmethod
     def _vertical_scroll_bar(container):
@@ -133,10 +136,20 @@ class _AnalysisSubPanel:
         以最近滚动容器的内容视口判断控件矩形是否完整落入可见范围。
         """
         area = self._scroll_area_for_control(control)
-        scrollbar = self._vertical_scroll_bar(area) or self._vertical_scroll_bar(
-            self.root()
-        )
+        scrollbar = self._vertical_scroll_bar(area) if area is not None else None
         if scrollbar is None:
+            viewport = area if area is not None else self.root()
+            before = control.rectangle()
+            time.sleep(0.1)
+            if before != control.rectangle():
+                return None
+            if not control.is_visible() or not self._is_fully_in_viewport(
+                control, viewport, None
+            ):
+                raise RuntimeError(
+                    f"控件未完整显示：control_rect={before!r}, "
+                    f"viewport={viewport.rectangle()!r}"
+                )
             return control.capture_as_image()
 
         original_value, values = self._scroll_values(scrollbar)
@@ -398,57 +411,14 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
         return self.intro_banner_height() >= self.BANNER_EXPAND_THRESHOLD
 
     def intro_banner_toggle_button(self):
-        """定位顶部提示右侧的展开/收起按钮；没有则返回 None。"""
-        banner = self.intro_banner()
-        banner_rect = banner.rectangle()
-        candidates = []
-        for control_type in ("Button", "CheckBox"):
-            candidates.extend(banner.descendants(control_type=control_type))
-            candidates.extend(
-                self.root().descendants(control_type=control_type)
-            )
-        for control in candidates:
-            try:
-                if not control.is_visible():
-                    continue
-            except Exception:
-                continue
-            text = control.window_text().strip()
-            if text in set(ui_text("accuracy.evaluate_factors")):
-                continue
-            named = set()
-            for key in ("accuracy.choice.expand", "accuracy.choice.collapse"):
-                try:
-                    named.add(ui_label(key))
-                except UiTextError:
-                    continue
-            if text and text in named:
-                return control
-            rect = control.rectangle()
-            inside = (
-                banner_rect.left <= rect.left
-                and rect.right <= banner_rect.right + 8
-                and rect.top >= banner_rect.top - 8
-                and rect.bottom <= banner_rect.bottom + 8
-            )
-            compact = rect.width() <= 80 and rect.height() <= 80
-            if inside and compact:
-                return control
-        return None
+        """箭头没有名称，展开后移到横幅底部，按容器和控件类型重新定位。"""
+        return self._configured_visible(
+            "intro_banner_toggle", container=self.intro_banner()
+        )
 
     def _click_intro_banner_toggle(self) -> None:
-        """点击展开/收起按钮；找不到则点 FoldableLabel 右侧箭头位置。
-
-        定位风险：兜底操作依赖右侧 16px 的自绘箭头热区。
-        """
-        self.page.focus()
-        button = self.intro_banner_toggle_button()
-        if button is not None:
-            button.click_input()
-            return
-        banner = self.intro_banner()
-        rect = banner.rectangle()
-        banner.click_input(coords=(rect.width() - 16, rect.height() // 2))
+        """触发横幅箭头，由调用方验证高度变化。"""
+        self.intro_banner_toggle_button().invoke()
 
     def expand_intro_banner(self) -> None:
         """展开顶部提示，直到高度达到展开临界值。"""

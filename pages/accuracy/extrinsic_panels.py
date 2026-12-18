@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from core.ui_text import ui_label, ui_text
+from utils.ui_wait import wait_until
 
 from .base_panels import _AnalysisSubPanel
 
@@ -74,14 +75,35 @@ class _ExtrinsicDetailPanel(_AnalysisSubPanel):
 
     def previous_button(self):
         """定位“上一步”按钮。"""
-        return self._visible_label(
+        return self._wait_navigation_button(
             "previous_button",
             "accuracy.previous_button",
         )
 
     def next_button(self):
         """定位“下一步”按钮。"""
-        return self._visible_label("next_button", "accuracy.next_button")
+        return self._wait_navigation_button("next_button", "accuracy.next_button")
+
+    def _wait_navigation_button(self, locator_id: str, text_key: str):
+        """等待导航按钮可见且启用；ButtonWrapper 不提供 ``wait`` 方法。"""
+        button = self._visible_label(locator_id, text_key)
+
+        def ready_button():
+            try:
+                if button.is_visible() and button.is_enabled():
+                    return button
+            except Exception:
+                return None
+            return None
+
+        return wait_until(
+            ready_button,
+            timeout=self.page.timeout,
+            description=(
+                f"{self.ROOT_CLASS} 中导航按钮可见且启用："
+                f"{ui_label(text_key)!r}"
+            ),
+        )
 
     def has_next_button(self) -> bool:
         """判断当前页面是否包含“下一步”按钮。"""

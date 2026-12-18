@@ -18,10 +18,13 @@ def _to_gray(image: Image.Image) -> np.ndarray:
 def structural_similarity(
     actual: Image.Image,
     baseline: Image.Image,
+    *,
+    align_one_pixel: bool = False,
 ) -> tuple[float, Image.Image]:
     """计算两张图片的灰度 SSIM，并返回便于诊断的绝对差异图。
 
     实机控件截图统一缩放到基线尺寸，避免 DPI 渲染导致的尺寸差异。
+    Qt 控件截图可选补偿实测的横纵各 1 像素偏移，差异图与最佳得分对应。
     """
     expected_gray = _to_gray(baseline)
     actual_gray = _to_gray(actual)
@@ -33,6 +36,26 @@ def structural_similarity(
             interpolation=cv2.INTER_AREA,
         )
 
+    best = _gray_ssim(actual_gray, expected_gray)
+    if not align_one_pixel or best[0] == 1.0:
+        return best
+
+    # 整图平移，边界复制实机像素，不裁小基线或循环回卷。
+    padded = cv2.copyMakeBorder(actual_gray, 1, 1, 1, 1, cv2.BORDER_REPLICATE)
+    for y in range(3):
+        for x in range(3):
+            if (x, y) == (1, 1):
+                continue
+            shifted = padded[y : y + height, x : x + width]
+            candidate = _gray_ssim(shifted, expected_gray)
+            if candidate[0] > best[0]:
+                best = candidate
+    return best
+
+
+def _gray_ssim(
+    actual_gray: np.ndarray, expected_gray: np.ndarray
+) -> tuple[float, Image.Image]:
     actual_float = actual_gray.astype(np.float64)
     expected_float = expected_gray.astype(np.float64)
     mean_actual = cv2.GaussianBlur(actual_float, (11, 11), 1.5)

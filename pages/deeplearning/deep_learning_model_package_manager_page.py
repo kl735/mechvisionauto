@@ -449,14 +449,11 @@ class DeepLearningModelPackageManagerPage:
             time.sleep(0.2)
         raise TimeoutError(f"悬停后未出现 tooltip：{control.window_text()!r}")
 
+    # 问号没有独立 UIA 控件，位置随标题长度变化。日语“実行モード”实测在 78%。
+    HEADER_HELP_RATIOS = (0.78, 0.86, 0.94, 0.98)
+
     def header_tip(self, header_name: str, x_ratio: float = 0.7) -> str:
-        """悬停表头问号并返回提示文案。
-
-        问号在中文短表头上大约在 70% 处，英文长表头会更靠右，
-        因此多试几个位置，取比表头名更长的提示。
-
-        定位风险：帮助图标未暴露为独立控件，依赖表头内的多个相对位置探测。
-        """
+        """悬停表头问号读取帮助说明，排除表头文字自身的提示。"""
         table = self.model_package_table().wrapper_object()
         header = next(
             (
@@ -468,20 +465,20 @@ class DeepLearningModelPackageManagerPage:
         )
         if header is None:
             raise RuntimeError(f"表格中不存在表头：{header_name}")
+        ratios = (x_ratio, *self.HEADER_HELP_RATIOS)
         texts: list[str] = []
-        for ratio in (x_ratio, 0.86, 0.94, 0.98):
+        for ratio in ratios:
             try:
-                texts.append(self.hover_tooltip(header, ratio, timeout=1.2))
+                text = self.hover_tooltip(header, ratio, timeout=1.2).strip()
             except TimeoutError:
                 continue
-        help_texts = [
-            text for text in texts if text.strip() and text.strip() != header_name
-        ]
-        if help_texts:
-            return max(help_texts, key=len)
-        if texts:
-            return texts[0]
-        raise TimeoutError(f"悬停后未出现 tooltip：{header_name!r}")
+            if text and text != header_name:
+                return text
+            texts.append(text)
+        raise TimeoutError(
+            f"未获取到表头 {header_name!r} 的问号帮助说明，"
+            f"悬停比例：{ratios}，实际提示：{texts!r}"
+        )
 
     DOWNLOAD_CENTER_URL = load_links().download_center
 

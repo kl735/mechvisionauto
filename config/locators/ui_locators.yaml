@@ -164,17 +164,8 @@ pages:
           - title: OK
             control_type: Button
       yes_button:
-        any_of:
-          - title: 是(Y)
-            control_type: Button
-          - title: 是(&Y)
-            control_type: Button
-          - title: 是（Y）
-            control_type: Button
-          - title: 是
-            control_type: Button
-          - title: "Yes"
-            control_type: Button
+        title: "{title}"
+        control_type: Button
 
   camera_output_signal:
     vars:
@@ -837,37 +828,24 @@ pages:
       line_edit:
         class_name: mmind::LineEdit
       confirm_button:
-        any_of:
-          - title: 确定
-            class_name: mmind::PushButton
-            control_type: Button
-          - title: Ok
-            class_name: mmind::PushButton
-            control_type: Button
-          - title: OK
-            class_name: mmind::PushButton
-            control_type: Button
+        auto_id: mmind__Dialog.dialogFrame.contentWidget.mmind__PoseEditWidget.okBtn
+        control_type: Button
       cancel_button:
-        any_of:
-          - title: 取消
-            control_type: Button
-          - title: Cancel
-            control_type: Button
+        auto_id: mmind__Dialog.dialogFrame.contentWidget.mmind__PoseEditWidget.cancelBtn
+        control_type: Button
       nested_message:
         class_name: mmind::StyledMessageBox
       nested_confirm_button:
-        any_of:
-          - title: 确定
-            control_type: Button
-          - title: Ok
-            control_type: Button
-          - title: OK
-            control_type: Button
+        title: "{title}"
+        control_type: Button
 
   accuracy_panels:
     locators:
       scroll_area:
         class_name: QScrollArea
+        control_type: Group
+      step_scroll_area:
+        class_name: mmind::ItemsContainerWidget
         control_type: Group
       card_button:
         class_name: mmind::CustomizedButton
@@ -946,6 +924,9 @@ pages:
       intro_banner:
         class_name: mmind::FoldableLabel
         control_type: Group
+      intro_banner_toggle:
+        class_name: QPushButton
+        control_type: Button
       intro_banner_label:
         class_name: mmind::ElidedTextLabel
         control_type: Text

@@ -6,6 +6,7 @@ from __future__ import annotations
 import time
 
 from pywinauto import Application
+from pywinauto.timings import TimeoutError as TimingsTimeoutError
 
 from core.locator_config import LocatorConfig
 from core.ui_text import UiTextAttribute, ui_label
@@ -28,8 +29,8 @@ class StyledMessageDialog:
         self.timeout = timeout
         self._locators = LocatorConfig()
 
-    def _locator(self, locator_id: str):
-        return self._locators.resolve(self.window, "message_dialog", locator_id)
+    def _locator(self, locator_id: str, **values: object):
+        return self._locators.resolve(self.window, "message_dialog", locator_id, **values)
 
     @classmethod
     def wait_for_open(
@@ -137,16 +138,19 @@ class DeleteGlobalVariableDialog(StyledMessageDialog):
     """封装删除全局变量时的确认提示框。"""
 
     EXPECTED_TEXT = UiTextAttribute("global_variables.delete_prefix")
-    YES_TITLES = ("是(Y)", "是(&Y)", "是（Y）", "是", "Yes")
 
     def confirm(self) -> None:
         """点击“是”并等待提示框关闭。"""
         hwnd = self.window.handle
+        title = ui_label("message_dialog.yes")
+        button = self._locator("yes_button", title=title)
         try:
-            button = self._locator("yes_button")
-        except Exception as exc:
-            raise LookupError("删除确认框中未找到“是”按钮") from exc
-        button.wait("exists visible enabled", timeout=self.timeout)
+            button.wait("exists visible enabled", timeout=self.timeout)
+        except TimingsTimeoutError as exc:
+            raise LookupError(
+                f"全局变量删除确认框未找到可用按钮 {title!r}，"
+                f"当前可见按钮：{self.named_buttons()!r}"
+            ) from exc
         button.invoke()
         wait_window_hidden(hwnd, timeout=self.timeout)
 
