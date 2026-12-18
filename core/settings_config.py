@@ -17,7 +17,7 @@ DEFAULT_LINKS_FILE = _CONFIG_DIR / "links.yaml"
 DEFAULT_SETTINGS_FILE = _CONFIG_DIR / "settings.yaml"
 _CAMERA_SN_ENV = "CAMERA_SN"
 _UI_LANGUAGE_ENV = "MECH_UI_LANGUAGE"
-_UI_LANGUAGES = {"zh", "en"}
+_UI_LANGUAGES = {"zh", "en", "ja", "ko"}
 
 
 class SettingsConfigurationError(ValueError):
@@ -38,10 +38,9 @@ class AppLinks:
 
 @dataclass(frozen=True)
 class SolutionLibrarySettings:
-    """案例库版本和固定分组。"""
+    """案例库版本。"""
 
     version: tuple[int, ...]
-    application_template_group_id: str
 
 
 @dataclass(frozen=True)
@@ -71,7 +70,7 @@ class AppSettings:
 class SettingsConfig:
     """加载并校验链接和环境参数。"""
 
-    _links_cache: dict[Path, AppLinks] = {}
+    _links_cache: dict[tuple[Path, str], AppLinks] = {}
     _settings_cache: dict[Path, AppSettings] = {}
 
     @classmethod
@@ -83,9 +82,15 @@ class SettingsConfig:
     @classmethod
     def links(cls, config_path: str | Path | None = None) -> AppLinks:
         path = Path(config_path or DEFAULT_LINKS_FILE).resolve()
-        if path not in cls._links_cache:
-            cls._links_cache[path] = _validate_links(_read_yaml(path), path)
-        return cls._links_cache[path]
+        language = cls.settings().ui_language
+        cache_key = (path, language)
+        if cache_key not in cls._links_cache:
+            cls._links_cache[cache_key] = _validate_links(
+                _read_yaml(path),
+                path,
+                language,
+            )
+        return cls._links_cache[cache_key]
 
     @classmethod
     def settings(cls, config_path: str | Path | None = None) -> AppSettings:
@@ -122,16 +127,35 @@ def _read_yaml(path: Path) -> dict[str, Any]:
     return raw
 
 
-def _validate_links(raw: Mapping[str, Any], path: Path) -> AppLinks:
+def _validate_links(
+    raw: Mapping[str, Any],
+    path: Path,
+    language: str,
+) -> AppLinks:
     allowed = set(AppLinks.__dataclass_fields__) | {"schema_version"}
     _check_keys(raw, allowed, f"链接配置 {path.name}")
     return AppLinks(
         docs_host=_text(raw, "docs_host"),
-        download_center=_text(raw, "download_center"),
-        camera_materials=_text(raw, "camera_materials"),
-        step_help=_text(raw, "step_help"),
-        application_templates=_text_map(raw, "application_templates"),
-        help_links=_text_map(raw, "help_links"),
+        download_center=_apply_language(
+            _localized_text(raw.get("download_center"), language, "download_center"),
+            language,
+        ),
+        camera_materials=_apply_language(
+            _localized_text(raw.get("camera_materials"), language, "camera_materials"),
+            language,
+        ),
+        step_help=_apply_language(_text(raw, "step_help"), language),
+        application_templates=_text_map(
+            raw,
+            "application_templates",
+            language=language,
+        ),
+        help_links=_text_map(
+            raw,
+            "help_links",
+            language=language,
+            skip_missing_language=True,
+        ),
     )
 
 
@@ -149,11 +173,11 @@ def _validate_settings(raw: Mapping[str, Any], path: Path) -> AppSettings:
     )
     ui_language = _text(raw, "ui_language", env_name=_UI_LANGUAGE_ENV)
     if ui_language not in _UI_LANGUAGES:
-        raise SettingsConfigurationError("ui_language 只能是 zh 或 en")
+        raise SettingsConfigurationError("ui_language 只能是 zh、en、ja 或 ko")
     library = _group(
         raw,
         "solution_library",
-        {"version", "application_template_group_id"},
+        {"version"},
     )
     camera = _group(raw, "camera", {"serial_number"})
     deep_learning = _group(
@@ -165,10 +189,6 @@ def _validate_settings(raw: Mapping[str, Any], path: Path) -> AppSettings:
         ui_language=ui_language,
         solution_library=SolutionLibrarySettings(
             version=_version(_text(library, "version"), "solution_library.version"),
-            application_template_group_id=_text(
-                library,
-                "application_template_group_id",
-            ),
         ),
         camera=CameraSettings(
             serial_number=_text(
@@ -224,7 +244,13 @@ def _text(
     return value.strip()
 
 
-def _text_map(raw: Mapping[str, Any], key: str) -> dict[str, str]:
+def _text_map(
+    raw: Mapping[str, Any],
+    key: str,
+    *,
+    language: str | None = None,
+    skip_missing_language: bool = False,
+) -> dict[str, str]:
     group = raw.get(key)
     if not isinstance(group, dict) or not group:
         raise SettingsConfigurationError(f"{key} 必须是非空映射")
@@ -232,10 +258,41 @@ def _text_map(raw: Mapping[str, Any], key: str) -> dict[str, str]:
     for name, value in group.items():
         if not isinstance(name, str) or not name.strip():
             raise SettingsConfigurationError(f"{key} 的键必须是非空字符串")
-        if not isinstance(value, str) or not value.strip():
-            raise SettingsConfigurationError(f"{key}.{name} 必须是非空字符串")
-        resolved[name] = value.strip()
+        if (
+            skip_missing_language
+            and language is not None
+            and isinstance(value, Mapping)
+            and language not in value
+        ):
+            continue
+        text = _localized_text(value, language, f"{key}.{name}")
+        if language is not None:
+            text = _apply_language(text, language)
+        resolved[name] = text
     return resolved
+
+
+def _localized_text(value: Any, language: str | None, label: str) -> str:
+    """字符串直接使用；语言映射按当前语言取值。"""
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    if not isinstance(value, Mapping):
+        raise SettingsConfigurationError(f"{label} 必须是非空字符串或 zh/en 映射")
+    extra = set(value) - _UI_LANGUAGES
+    if extra:
+        raise SettingsConfigurationError(
+            f"{label} 只允许 zh/en/ja/ko，多余键：{sorted(extra)}"
+        )
+    if language is None:
+        raise SettingsConfigurationError(f"{label} 按语言配置时必须传入 language")
+    text = value.get(language)
+    if not isinstance(text, str) or not text.strip():
+        raise SettingsConfigurationError(f"{label}.{language} 必须是非空字符串")
+    return text.strip()
+
+
+def _apply_language(value: str, language: str) -> str:
+    return value.replace("{language}", language)
 
 
 def _version(value: str, label: str) -> tuple[int, ...]:

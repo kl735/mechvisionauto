@@ -9,6 +9,7 @@ from pathlib import Path
 from pywinauto import Application
 
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute
 from core.path_config import load_paths
 from core.settings_config import load_links
 from utils.window_helper import (
@@ -23,7 +24,7 @@ TOOLTIP_CLASS = "QTipLabel"
 class ModelPackageFileDialog:
     """封装导入模型包时打开的 Windows 文件选择窗口。"""
 
-    TITLE = "选择文件"
+    TITLE = UiTextAttribute("deep_learning.file_dialog")
     CLASS_NAME = "#32770"
 
     def __init__(self, window, timeout: float = 10) -> None:
@@ -390,7 +391,10 @@ class DeepLearningModelPackageManagerPage:
         self,
         model_name: str,
     ) -> ModelPackageMessageBox:
-        """点击指定模型行最右侧删除按钮并返回确认提示框。"""
+        """点击指定模型行最右侧删除按钮并返回确认提示框。
+
+        定位风险：删除按钮未暴露为独立控件，依赖操作格右侧 25px 热区。
+        """
         operation_cell = self._model_row_items(model_name)[-1]
         rect = operation_cell.rectangle()
         operation_cell.click_input(
@@ -445,41 +449,70 @@ class DeepLearningModelPackageManagerPage:
             time.sleep(0.2)
         raise TimeoutError(f"悬停后未出现 tooltip：{control.window_text()!r}")
 
+    # 问号没有独立 UIA 控件，位置随标题长度变化。日语“実行モード”实测在 78%。
+    HEADER_HELP_RATIOS = (0.78, 0.86, 0.94, 0.98)
+
     def header_tip(self, header_name: str, x_ratio: float = 0.7) -> str:
-        """悬停表格表头（问号图标位于表头右侧约 70% 处）并返回提示文案。"""
+        """悬停表头问号读取帮助说明，排除表头文字自身的提示。"""
         table = self.model_package_table().wrapper_object()
-        for header in table.descendants(control_type="Header"):
-            if header.is_visible() and header.window_text().strip() == header_name:
-                return self.hover_tooltip(header, x_ratio)
-        raise RuntimeError(f"表格中不存在表头：{header_name}")
+        header = next(
+            (
+                item
+                for item in table.descendants(control_type="Header")
+                if item.is_visible() and item.window_text().strip() == header_name
+            ),
+            None,
+        )
+        if header is None:
+            raise RuntimeError(f"表格中不存在表头：{header_name}")
+        ratios = (x_ratio, *self.HEADER_HELP_RATIOS)
+        texts: list[str] = []
+        for ratio in ratios:
+            try:
+                text = self.hover_tooltip(header, ratio, timeout=1.2).strip()
+            except TimeoutError:
+                continue
+            if text and text != header_name:
+                return text
+            texts.append(text)
+        raise TimeoutError(
+            f"未获取到表头 {header_name!r} 的问号帮助说明，"
+            f"悬停比例：{ratios}，实际提示：{texts!r}"
+        )
 
     DOWNLOAD_CENTER_URL = load_links().download_center
 
     def click_download_center(self, timeout: float = 20) -> str:
-        """点击提示文字中的“下载中心”链接，返回浏览器实际打开的地址。"""
-        from urllib.parse import urlparse
+        """点击提示文字中的“下载中心”链接，返回浏览器实际打开的地址。
 
+        定位风险：链接未暴露为独立控件，依赖提示文字内的多个相对位置探测。
+        """
         from pywinauto import mouse
         from utils.browser_helper import browser_url, visible_browser_windows
 
         label = self.download_tip_label()
         rect = label.rectangle()
-        # 链接为手形光标区域，位于整段文字约 42% 处
-        mouse.click(
-            button="left",
-            coords=(
-                rect.left + round(rect.width() * 0.42),
-                rect.top + rect.height() // 2,
-            ),
-        )
-        host = urlparse(self.DOWNLOAD_CENTER_URL).netloc
+        # 中文链接大约在 42%，英文 “Download Center” 更靠后。
+        # downloads.mech-mind.com 同时匹配国际站和 .com.cn。
+        host = "downloads.mech-mind.com"
         deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            for hwnd in visible_browser_windows():
-                url = browser_url(hwnd, host=host)
-                if url:
-                    return url
-            time.sleep(0.3)
+        for ratio in (0.42, 0.55, 0.68):
+            mouse.click(
+                button="left",
+                coords=(
+                    rect.left + round(rect.width() * ratio),
+                    rect.top + rect.height() // 2,
+                ),
+            )
+            attempt_deadline = min(deadline, time.monotonic() + 4)
+            while time.monotonic() < attempt_deadline:
+                for hwnd in visible_browser_windows():
+                    url = browser_url(hwnd, host=host)
+                    if url and "tab=" in url:
+                        return url
+                time.sleep(0.3)
+            if time.monotonic() >= deadline:
+                break
         raise TimeoutError(f"浏览器未打开下载中心：{self.DOWNLOAD_CENTER_URL}")
 
     EXPECTED_CACHE_FOLDER = str(load_paths().dl_model_cache)

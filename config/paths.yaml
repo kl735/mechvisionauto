@@ -6,7 +6,7 @@ schema_version: 1
 # CAMERA_SOLUTION_DIR、CAMERA_SOLUTION_BACKUP_DIR、DL_SOLUTION_DIR。
 
 paths:
-  mech_vision_exe: "D:/project/Mech-Vision & Mech-Viz-2.2.2-dev-10-27/Mech-Vision/mmind_vision.exe"
+  mech_vision_exe: "D:/project/Mech-Vision & Mech-Viz-2.2.3/Mech-Vision/mmind_vision.exe"
   solution_library_dir: "C:/Users/Public/Documents/Mech-Mind/Mech-Vision-2.2.2/resource/solution_library"
   text_font: "C:/Windows/Fonts/msyh.ttc"
   dl_model_cache: "C:/TEMP/dl_model_lib"

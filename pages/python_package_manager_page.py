@@ -60,12 +60,7 @@ class PythonPackageManagerPage:
                     app = Application(backend="uia").connect(handle=hwnd)
                     window = app.window(handle=hwnd)
                     info = window.element_info
-                    if (
-                        info.name == cls.TITLE
-                        and info.class_name == cls.CLASS_NAME
-                        and info.automation_id == cls.AUTOMATION_ID
-                        and info.control_type == cls.CONTROL_TYPE
-                    ):
+                    if cls._is_package_window(info):
                         return cls(window, timeout)
                 except Exception:
                     continue
@@ -76,23 +71,22 @@ class PythonPackageManagerPage:
     def _validate_window(self) -> None:
         """确认传入窗口是 Python 包管理工具窗口。"""
         info = self.window.element_info
-        actual = (
-            info.name,
-            info.class_name,
-            info.automation_id,
-            info.control_type,
-        )
-        expected = (
-            self.TITLE,
-            self.CLASS_NAME,
-            self.AUTOMATION_ID,
-            self.CONTROL_TYPE,
-        )
-        if actual != expected:
+        if not self._is_package_window(info):
             raise ValueError(
                 "传入窗口不是 Python 包管理工具窗口："
-                f"期望 {expected!r}，实际 {actual!r}"
+                f"类名 {info.class_name!r}，"
+                f"AutomationId {info.automation_id!r}，"
+                f"Name {info.name!r}"
             )
+
+    @classmethod
+    def _is_package_window(cls, info) -> bool:
+        """用语言无关的类名和 AutomationId 认窗口。"""
+        return (
+            info.class_name == cls.CLASS_NAME
+            and info.automation_id == cls.AUTOMATION_ID
+            and info.control_type == cls.CONTROL_TYPE
+        )
 
     @property
     def handle(self) -> int:

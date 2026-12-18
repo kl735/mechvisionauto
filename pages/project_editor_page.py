@@ -8,6 +8,7 @@ import time
 from pywinauto import Application
 
 from core.locator_config import LocatorConfig
+from core.ui_text import ui_label
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -86,16 +87,20 @@ class ProjectEditorPage:
         self.timeout = timeout
         self._locators = LocatorConfig()
 
-    def _locator(self, locator_id: str, root=None):
+    def _locator(self, locator_id: str, root=None, **values):
         return self._locators.resolve(
             self.main_window if root is None else root,
             "project_editor",
             locator_id,
+            **values,
         )
 
     def dock(self):
         """定位工程编辑区停靠窗口。"""
-        editor = self._locator("dock")
+        editor = self._locator(
+            "dock",
+            title=ui_label("main.graphical_workspace"),
+        )
         editor.wait("exists", timeout=self.timeout)
         return editor
 

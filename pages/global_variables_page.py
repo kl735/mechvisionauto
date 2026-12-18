@@ -12,6 +12,7 @@ from pages.message_dialog import DeleteGlobalVariableDialog
 from pages.pose_input_dialog import set_clipboard_text
 from utils import ocr_service
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute, ui_label
 from utils.window_helper import (
     is_window_alive,
     process_id_from_window,
@@ -23,7 +24,7 @@ from utils.window_helper import (
 class SelectStepAndParameterDialog:
     """封装点击绑定参数后弹出的“选择步骤和参数”窗口。"""
 
-    TITLE = "选择步骤和参数"
+    TITLE = UiTextAttribute("global_variables.select_step_and_parameters")
     CLASS_NAME = "QDialog"
 
     def __init__(self, window, timeout: float = 10) -> None:
@@ -215,20 +216,10 @@ class DataTypeDropdown:
 class GlobalVariablesPage:
     """封装“全局变量管理器”窗口。"""
 
-    TITLE = "全局变量管理器"
+    TITLE = UiTextAttribute("global_variables.window_title")
     CLASS_NAME = "mmind::GlobalVariablesViewDialog"
     AUTOMATION_ID = "mmind__Dialog"
-    HEADERS = [
-        "编号",
-        "变量名称",
-        "备注",
-        "模式",
-        "数据类型",
-        "初始值",
-        "当前值",
-        "绑定参数",
-        "通信",
-    ]
+    HEADERS = UiTextAttribute("global_variables.headers", many=True)
     COL_NUMBER = 0
     COL_NAME = 1
     COL_REMARK = 2
@@ -237,19 +228,17 @@ class GlobalVariablesPage:
     COL_INITIAL = 5
     COL_BIND = 7
     COL_COMM = 8
-    DEFAULT_MODE = "单次结果"
-    DEFAULT_TYPE = "跟随数据流"
+    DEFAULT_MODE = UiTextAttribute("global_variables.default_mode")
+    DEFAULT_TYPE = UiTextAttribute("global_variables.default_type")
     MAX_VARIABLES = 100
     MAX_NAME_LENGTH = 128
     COMM_OFF = "false"
     INITIAL_NA = "N/A"
     TYPE_NAMES = {
-        "跟随数据流": "跟随数据流",
         "String": "String",
         "Number": "Number",
         "String []": "String []",
         "Number []": "Number []",
-        "0": "跟随数据流",
         "2": "Number",
         "13": "String",
     }
@@ -290,8 +279,7 @@ class GlobalVariablesPage:
                     window = app.window(handle=hwnd)
                     info = window.element_info
                     if (
-                        info.name == cls.TITLE
-                        and info.class_name == cls.CLASS_NAME
+                        info.class_name == cls.CLASS_NAME
                         and info.automation_id == cls.AUTOMATION_ID
                     ):
                         return cls(window, timeout)
@@ -330,19 +318,28 @@ class GlobalVariablesPage:
 
     def title_label(self):
         """定位标题文本。"""
-        label = self._locator("title_label")
+        label = self._locator(
+            "title_label",
+            title=ui_label("global_variables.window_title"),
+        )
         label.wait("exists visible", timeout=self.timeout)
         return label.wrapper_object()
 
     def reset_number_button(self):
         """定位“重置变量编号”按钮。"""
-        button = self._locator("reset_number_button")
+        button = self._locator(
+            "reset_number_button",
+            title=ui_label("global_variables.reset"),
+        )
         button.wait("exists visible enabled", timeout=self.timeout)
         return button.wrapper_object()
 
     def add_variable_button(self):
         """定位“添加变量”按钮。满 100 个后 IsEnabled 为 False，不能等 enabled。"""
-        button = self._locator("add_variable_button")
+        button = self._locator(
+            "add_variable_button",
+            title=ui_label("global_variables.add"),
+        )
         button.wait("exists visible", timeout=self.timeout)
         return button.wrapper_object()
 
@@ -446,6 +443,8 @@ class GlobalVariablesPage:
 
     def type_name(self, cell: str) -> str:
         """将数据类型单元格的 UIA 名称映射为界面显示文案。"""
+        if cell in {"跟随数据流", "0"}:
+            return ui_label("global_variables.default_type")
         return self.TYPE_NAMES.get(cell, cell)
 
     def variable_names(self) -> list[str]:
@@ -649,7 +648,10 @@ class GlobalVariablesPage:
         return combos
 
     def _type_dropdown_arrow_point(self, row_index: int) -> tuple[int, int]:
-        """数据类型格内部最右侧箭头。仅 UIA 打不开下拉时使用。"""
+        """数据类型格内部最右侧箭头。仅 UIA 打不开下拉时使用。
+
+        定位风险：依赖自绘下拉箭头保持在单元格右侧；DPI 或控件布局变更后需复核。
+        """
         rect = self.cell_at(row_index, self.COL_TYPE).rectangle()
         return (
             rect.right - max(10, min(24, rect.width() // 6)),
@@ -709,7 +711,10 @@ class GlobalVariablesPage:
         return self.rows()[row_index][self.COL_INITIAL]
 
     def initial_value_by_ocr(self, row_index: int) -> str:
-        """定位指定行初始值单元格，并通过 OCR 返回显示文本。"""
+        """定位指定行初始值单元格，并通过 OCR 返回显示文本。
+
+        定位风险：OCR 结果受字体、缩放、主题和渲染影响。
+        """
         cell = self.cell_at(row_index, self.COL_INITIAL)
         recognized = ocr_service.recognize(
             cell.capture_as_image(),
@@ -801,7 +806,10 @@ class GlobalVariablesPage:
         return True
 
     def _delete_icon_point(self, row_index: int) -> tuple[int, int]:
-        """在通信列 DataItem 内定位右侧删除按钮。"""
+        """在通信列 DataItem 内定位右侧删除按钮。
+
+        定位风险：UIA 未暴露删除子控件时，兜底点通信格右侧热区。
+        """
         cell = self.comm_cell(row_index)
         for child in cell.descendants():
             info = child.element_info
@@ -820,7 +828,10 @@ class GlobalVariablesPage:
         )
 
     def _drag_handle_point(self, cell) -> tuple[int, int]:
-        """返回编号单元格左侧六点拖动手柄的屏幕坐标。"""
+        """返回编号单元格左侧六点拖动手柄的屏幕坐标。
+
+        定位风险：依赖六点拖动手柄保持在编号格左侧的相对位置。
+        """
         rect = cell.rectangle()
         return (rect.left + max(10, rect.width() // 6), rect.mid_point().y)
 

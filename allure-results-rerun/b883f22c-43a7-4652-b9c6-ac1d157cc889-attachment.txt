@@ -1,0 +1,8 @@
+tests\deep_learning_model_package_manager\test_dl_model_package_manager.py:90: in test_VIS_014178
+    open_dl_solution(main_page)
+tests\deep_learning_model_package_manager\conftest.py:63: in open_dl_solution
+    assert SOLUTION_PATH.is_file(), f"方案不存在：{SOLUTION_PATH}"
+E   AssertionError: 方案不存在：D:\深度学习模型管理工具自动化\.msoln
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/深度学习模型管理工具自动化/.msoln').is_file

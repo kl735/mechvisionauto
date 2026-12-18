@@ -14,6 +14,7 @@ from pages.global_variables_page import GlobalVariablesPage
 from pages.light_source_manager_page import LightSourceManagerPage
 from pages.python_package_manager_page import PythonPackageManagerPage
 from core.locator_config import LocatorConfig
+from core.ui_text import ui_label
 
 TWindow = TypeVar("TWindow")
 
@@ -79,6 +80,14 @@ class TitleBar:
         menu_host = self.menu_bar().parent()
         menu_host.menu_select(path, exact=exact)
 
+    def popup_menu_item(self, top_menu_title: str, item_title: str):
+        """打开一级菜单并返回子菜单项，不点击该项。"""
+        self.window.set_focus()
+        self.top_menu_item(top_menu_title).click_input()
+        item = self._locator("popup_menu_item", title=item_title)
+        item.wait("exists visible", timeout=min(self.timeout, 10))
+        return item.wrapper_object()
+
     def click_popup_menu_item(
         self,
         top_menu_title: str,
@@ -125,7 +134,10 @@ class TitleBar:
     ) -> AccuracyErrorAnalysisPage:
         """从工具箱菜单打开并返回误差分析页面对象。"""
         return self._open_tool(
-            lambda: self.menu_select("工具箱(T)->精度误差分析工具"),
+            lambda: self.menu_select(
+                f"{ui_label('accuracy.menu.toolbox')}->"
+                f"{ui_label('accuracy.menu.tool')}"
+            ),
             AccuracyErrorAnalysisPage,
         )
 
@@ -135,8 +147,8 @@ class TitleBar:
         """从工具箱菜单打开并返回 Python 包管理工具页面对象。"""
         return self._open_tool(
             lambda: self.click_popup_menu_item(
-                "工具箱(T)",
-                "Python包管理工具",
+                ui_label("accuracy.menu.toolbox"),
+                ui_label("accuracy.menu.python_package"),
             ),
             PythonPackageManagerPage,
         )
@@ -147,8 +159,8 @@ class TitleBar:
         """从深度学习菜单打开并返回模型包管理页面对象。"""
         return self._open_tool(
             lambda: self.click_popup_menu_item(
-                "深度学习(D)",
-                "深度学习模型包管理工具",
+                ui_label("deep_learning.menu"),
+                ui_label("deep_learning.tool"),
             ),
             DeepLearningModelPackageManagerPage,
         )
@@ -157,8 +169,8 @@ class TitleBar:
         """从设置菜单打开并返回全局变量管理器。"""
         return self._open_tool(
             lambda: self.click_popup_menu_item(
-                "工具箱(T)",
-                "全局变量管理器",
+                ui_label("accuracy.menu.toolbox"),
+                ui_label("global_variables.menu"),
             ),
             GlobalVariablesPage,
         )
@@ -167,8 +179,8 @@ class TitleBar:
         """从相机助手菜单打开并返回光源管理窗口。"""
         return self._open_tool(
             lambda: self.click_popup_menu_item(
-                "相机助手(C)",
-                "光源管理",
+                ui_label("light_source.menu.camera"),
+                ui_label("light_source.menu.tool"),
             ),
             LightSourceManagerPage,
         )
@@ -177,8 +189,8 @@ class TitleBar:
         """从相机助手菜单打开并返回 2D 相机输出信号配置窗口。"""
         return self._open_tool(
             lambda: self.click_popup_menu_item(
-                "相机助手(C)",
-                "2D相机输出信号配置",
+                ui_label("light_source.menu.camera"),
+                ui_label("camera.menu.output"),
             ),
             CameraOutputSignalConfigPage,
         )
@@ -186,8 +198,8 @@ class TitleBar:
         """从相机助手菜单打开并返回 2D 相机管理页面对象。"""
         return self._open_tool(
             lambda: self.click_popup_menu_item(
-                "相机助手(C)",
-                "2D相机管理",
+                ui_label("light_source.menu.camera"),
+                ui_label("camera.menu.manager"),
             ),
             CameraManagerPage,
         )

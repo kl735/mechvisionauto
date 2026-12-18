@@ -32,12 +32,14 @@ from utils.browser_helper import urls_match, wait_for_docs_url
 from utils.explorer_helper import ExplorerWindow, visible_explorer_windows
 from core.mech_vision_app import EXE_PATH, wait_for_main_window
 from core.path_config import load_paths
+from core.ui_text import ui_label, ui_text
 from core.settings_config import load_links
 from core.solution_library_resources import (
     LIBRARY_GROUP_PATH,
     add_library_subgroup,
     clear_online_resources,
     count_online_resources,
+    card_display_name,
     library_categories,
     online_category_catalog,
     rename_library_group,
@@ -64,6 +66,7 @@ def _assert_visible_enabled(control, name: str, timeout: float) -> None:
     assert control.is_enabled(), f"{name}不可用"
 
 
+@pytest.mark.ui_smoke
 def test_welcome_page_displays_core_information_and_actions(
     welcome_page: WelcomePage,
 ) -> None:
@@ -83,6 +86,7 @@ def test_welcome_page_displays_core_information_and_actions(
         _assert_visible_enabled(control, name, welcome_page.timeout)
 
 
+@pytest.mark.ui_smoke
 def test_welcome_page_displays_help_entries(
     welcome_page: WelcomePage,
 ) -> None:
@@ -92,13 +96,15 @@ def test_welcome_page_displays_help_entries(
         "Mech-Vision简介": welcome_page.introduction_button(),
         "快速入门": welcome_page.getting_started_button(),
         "步骤参考指南": welcome_page.step_guide_button(),
-        "视频教程": welcome_page.video_tutorials_button(),
         "问答反馈": welcome_page.qa_feedback_button(),
     }
+    if "视频教程" in load_links().help_links:
+        controls["视频教程"] = welcome_page.video_tutorials_button()
     for name, control in controls.items():
         _assert_visible_enabled(control, name, welcome_page.timeout)
 
 
+@pytest.mark.ui_regression
 def test_VIS_018789(
     welcome_page: WelcomePage,
 ) -> None:
@@ -123,9 +129,9 @@ def test_VIS_018789(
     )
 
     solution_name = project_list.solution_name()
-    assert solution_name == "新建方案"
+    assert solution_name == ui_label("main.new_solution")
     project_name = project_list.project_names()
-    assert project_name == ["工程1"]
+    assert project_name == [ui_label("main.default_project")]
 
     with VisionSdkClient() as sdk:
         projects = sdk.get_projects()
@@ -134,6 +140,7 @@ def test_VIS_018789(
         assert sdk_project_names == project_names
         assert sdk.get_step_names(project_names[0]) == []
 
+@pytest.mark.ui_smoke
 def test_VIS_018782(
     welcome_page: WelcomePage,
     mech_app,
@@ -153,6 +160,7 @@ def test_VIS_018782(
     assert not mech_app.app.is_process_running(), "Mech-Vision 进程未退出"
 
 
+@pytest.mark.ui_smoke
 def test_recent_use_can_switch_between_solution_and_project(
     welcome_page: WelcomePage,
 ) -> None:
@@ -194,6 +202,7 @@ def test_recent_use_can_switch_between_solution_and_project(
             welcome_page.recent.show_solutions()
 
 
+@pytest.mark.ui_smoke
 def test_VIS_018788(
     welcome_page: WelcomePage,
 ) -> None:
@@ -201,7 +210,9 @@ def test_VIS_018788(
     library = welcome_page.create_from_library()
     try:
         assert library.is_open(), "案例库页面未打开"
-        assert library.title_label().window_text() == "案例库"
+        assert library.title_label().window_text() == ui_label(
+            "welcome.library_title"
+        )
         assert library.search_edit().is_visible(), "案例库搜索框不可见"
         assert library.download_button().is_visible(), "案例资源下载按钮不可见"
         assert library.card_list().is_visible(), "案例卡片列表不可见"
@@ -210,6 +221,7 @@ def test_VIS_018788(
             library.back_to_welcome()
 
 
+@pytest.mark.ui_smoke
 def test_open_solution_dialog_can_be_cancelled(
     welcome_page: WelcomePage,
 ) -> None:
@@ -229,6 +241,7 @@ def test_open_solution_dialog_can_be_cancelled(
     assert welcome_page.exists(timeout=5), "取消后未返回欢迎页面"
 
 
+@pytest.mark.ui_smoke
 def test_open_project_dialog_can_be_cancelled(
     welcome_page: WelcomePage,
 ) -> None:
@@ -248,6 +261,7 @@ def test_open_project_dialog_can_be_cancelled(
     assert welcome_page.exists(timeout=5), "取消后未返回欢迎页面"
 
 
+@pytest.mark.ui_smoke
 def test_solution_library_defaults_to_application_templates(
     welcome_page: WelcomePage,
 ) -> None:
@@ -255,7 +269,9 @@ def test_solution_library_defaults_to_application_templates(
     library = welcome_page.create_from_library()
     try:
         assert library.is_open(), "案例库页面未打开"
-        assert library.category_tab("应用模板").is_visible(), "未找到一级分类“应用模板”"
+        assert library.category_tab(
+            ui_label("welcome.category.application")
+        ).is_visible(), "未找到一级分类“应用模板”"
         assert library.is_application_templates_selected(), (
             "进入案例库后默认未选中“应用模板”"
         )
@@ -321,6 +337,7 @@ def _assert_library_cards(
     # )
 
 
+@pytest.mark.ui_regression
 @pytest.mark.solution_library_download
 def test_solution_library_download_matches_online_application_templates(
     welcome_page_empty_library: WelcomePage,
@@ -341,8 +358,12 @@ def test_solution_library_download_matches_online_application_templates(
             library.page.main_window.handle,
         )
         buttons = dialog.named_buttons()
-        assert "确定" in buttons, f"下载确认框没有“确定”按钮：{buttons}"
-        assert "取消" in buttons, f"下载确认框没有“取消”按钮：{buttons}"
+        assert ui_label("welcome.download_confirm") in buttons, (
+            f"下载确认框没有确认按钮：{buttons}"
+        )
+        assert ui_label("welcome.download_cancel") in buttons, (
+            f"下载确认框没有取消按钮：{buttons}"
+        )
         ok_button = dialog.yes_button_control()
         cancel_button = dialog.cancel_button()
         assert ok_button is not None and ok_button.is_enabled(), "“确定”按钮不可用"
@@ -408,6 +429,7 @@ APPLICATION_TEMPLATE_DOCS = _application_template_docs()
 
 
 # ids=... 只影响报告上的名字，函数里用不到。
+@pytest.mark.ui_regression
 @pytest.mark.parametrize(
     "name, expected_url",
     APPLICATION_TEMPLATE_DOCS,
@@ -426,8 +448,11 @@ def test_solution_library_application_template_docs_can_open(
             "进入案例库后默认未选中“应用模板”"
         )
         library.page.main_window.set_focus()
-        selected = library.select_card_by_name(name)
-        assert selected == name, f"选中方案名不匹配：{selected} != {name}"
+        display_name = card_display_name(name)
+        selected = library.select_card_by_name(display_name)
+        assert selected == display_name, (
+            f"选中方案名不匹配：{selected} != {display_name}"
+        )
         library.open_docs()
         _, _, actual_url = wait_for_docs_url(expected_url)
         assert urls_match(actual_url, expected_url), (
@@ -441,13 +466,18 @@ def test_solution_library_application_template_docs_can_open(
 
 
 
+@pytest.mark.ui_smoke
 def test_solution_library_displays_primary_categories(
     welcome_page: WelcomePage,
 ) -> None:
     """验证案例库三个一级分类均可稳定定位。"""
     library = welcome_page.create_from_library()
     try:
-        for category in ("应用模板", "教学示例", "典型案例"):
+        for category in (
+            ui_label("welcome.category.application"),
+            ui_label("welcome.category.hands_on"),
+            ui_label("welcome.category.typical"),
+        ):
             control = library.category_tab(category)
             control.wait("exists visible", timeout=welcome_page.timeout)
             assert control.is_visible(), f"案例库一级分类不可见：{category}"
@@ -456,6 +486,7 @@ def test_solution_library_displays_primary_categories(
             library.back_to_welcome()
 
 
+@pytest.mark.ui_smoke
 def test_solution_library_search_can_filter_and_restore_cards(
     welcome_page: WelcomePage,
 ) -> None:
@@ -488,6 +519,7 @@ def test_solution_library_search_can_filter_and_restore_cards(
             library.back_to_welcome()
 
 
+@pytest.mark.ui_regression
 def test_VIS_018781() -> None:
     """打开工程文件并验证主窗口、工程列表和工程编辑区。"""
     assert TEST_VIS_FILE.is_file(), f"测试工程不存在：{TEST_VIS_FILE}"
@@ -551,6 +583,7 @@ def _normalize_dialog_path(path: str) -> str:
         .casefold()
     )
 
+@pytest.mark.ui_regression
 def test_VIS_018783(
     welcome_page: WelcomePage,
 ) -> None:
@@ -585,6 +618,7 @@ def test_VIS_018783(
         pass
 
 
+@pytest.mark.ui_regression
 def test_VIS_018784_and_VIS_018786(
     welcome_page: WelcomePage,
 ) -> None:
@@ -607,12 +641,15 @@ def test_VIS_018784_and_VIS_018786(
         second_dialog = welcome_page.open_solution_dialog()
         assert second_dialog.is_open(), "再次点击后“打开方案”窗口未显示"
         assert second_dialog.current_path() == TEST_NOT_SOLUTION_DIR_PATH
-        assert second_dialog.select_folder_button().window_text() == "选择文件夹"
+        assert second_dialog.select_folder_button().window_text() == ui_label(
+            "welcome.select_folder"
+        )
                 
     finally:
         pass
 
 
+@pytest.mark.ui_smoke
 def test_VIS_018802(
     welcome_page: WelcomePage,
     mech_app,
@@ -636,6 +673,7 @@ def test_VIS_018802(
 
 
 
+@pytest.mark.ui_smoke
 def test_VIS_018803(
     welcome_page: WelcomePage,
     mech_app,
@@ -653,20 +691,23 @@ def test_VIS_018803(
     assert not library.is_open(), "返回后案例库页面仍然打开"
 
 
+@pytest.mark.ui_smoke
 def test_VIS_018790_and_VIS_018791(
     welcome_page: WelcomePage,
 ) -> None:
     """存在最近使用过的工程和方案的情况下，切换“最近使用”的“方案”和“工程”列表，查看表头是否正确。"""
     # 欢迎页默认选中方案列表
     assert welcome_page.recent.is_solutions_selected(), "方案列表未选中"
-    assert welcome_page.recent.column_headers() == ["名称", "最近修改", "打开文件夹"]
+    assert welcome_page.recent.column_headers() == ui_text(
+        "welcome.headers.solution"
+    )
     # 切换到工程列表
     welcome_page.recent.show_projects()
     wait_until(
         timeout=5,
         retry_interval=0.2,
         func=welcome_page.recent.column_headers,
-        value=["名称", "版本号", "最近修改", "打开文件夹"],
+        value=ui_text("welcome.headers.project"),
     )
 
     # 切换回方案列表
@@ -675,17 +716,18 @@ def test_VIS_018790_and_VIS_018791(
         timeout=5,
         retry_interval=0.2,
         func=welcome_page.recent.column_headers,
-        value=["名称", "最近修改", "打开文件夹"],
+        value=ui_text("welcome.headers.solution"),
     )
 
 
+@pytest.mark.ui_smoke
 def test_VIS_018805(
     main_page: MainWindowPage,
 ) -> None:
     """验证从主窗口点击“从案例库新建”后进入案例库。"""
     main_handle = main_page.handle
     button = main_page.create_from_library_button()
-    assert button.window_text() == "从案例库新建"
+    assert button.window_text() == ui_label("welcome.toolbar_library")
     point = button.rectangle().mid_point()
     click(coords=(point.x, point.y))
     # 来判断是否出现案例库页面
@@ -748,6 +790,7 @@ def _search_current_group(
     _assert_search_miss(library, label)
 
 
+@pytest.mark.ui_regression
 def test_VIS_018830(welcome_page: WelcomePage) -> None:
     """验证案例库按分类/分组搜索可命中案例，无匹配时列表为空。"""
     library = welcome_page.create_from_library()
@@ -786,6 +829,7 @@ def test_VIS_018830(welcome_page: WelcomePage) -> None:
 
 
 
+@pytest.mark.ui_regression
 def test_solution_library_set_focus_can_steal_foreground(
     welcome_page: WelcomePage,
 ) -> None:
@@ -840,6 +884,7 @@ def _help_links() -> list[tuple[str, str]]:
 HELP_LINKS = _help_links()
 
 # ids=... 只影响报告上的名字，函数里用不到。
+@pytest.mark.ui_regression
 @pytest.mark.parametrize(
     "name, url_template",
     HELP_LINKS,
@@ -867,6 +912,7 @@ def test_VIS_018796(
     )
    
 
+@pytest.mark.ui_regression
 def test_VIS_018792(
     welcome_page: WelcomePage,
 ) -> None:
@@ -902,6 +948,7 @@ def test_VIS_018792(
     assert welcome_page.exists(timeout=5), "打开文件夹后欢迎页未保持显示"
 
 
+@pytest.mark.ui_regression
 def test_VIS_018794(
     welcome_page: WelcomePage,
 ) -> None:
@@ -922,6 +969,7 @@ def test_VIS_018794(
     assert main_page.project_list.solution_name() == name, "双击后未进入对应的方案"
 
 
+@pytest.mark.ui_regression
 def test_VIS_018794_2(
     welcome_page: WelcomePage,
 ) -> None:
@@ -964,6 +1012,7 @@ def welcome_page_without_ordered_loading(
     return welcome_page
 
 
+@pytest.mark.ui_regression
 def test_welcome_page_without_ordered_loading(
     welcome_page_without_ordered_loading: WelcomePage,
 ) -> None:
@@ -978,8 +1027,12 @@ def test_welcome_page_without_ordered_loading(
         library.page.main_window.handle,
         )
     buttons = dialog.named_buttons()
-    assert "确定" in buttons, f"下载确认框没有“确定”按钮：{buttons}"
-    assert "取消" in buttons, f"下载确认框没有“取消”按钮：{buttons}"
+    assert ui_label("welcome.download_confirm") in buttons, (
+        f"下载确认框没有确认按钮：{buttons}"
+    )
+    assert ui_label("welcome.download_cancel") in buttons, (
+        f"下载确认框没有取消按钮：{buttons}"
+    )
     dialog.confirm()
 
     after_names = library.card_names()
@@ -990,7 +1043,7 @@ def test_welcome_page_without_ordered_loading(
     assert new_names, "下载后没有新增任何方案"
 
 
-REMOVED_LIBRARY_GROUP = "教学示例"
+REMOVED_LIBRARY_GROUP = ui_label("welcome.category.hands_on")
 
 
 @pytest.fixture
@@ -1014,6 +1067,7 @@ def welcome_page_without_library_group(
     return welcome_page
 
 
+@pytest.mark.ui_regression
 @pytest.mark.solution_library_download
 def test_download_does_not_restore_deleted_library_group(
     welcome_page_without_library_group: WelcomePage,
@@ -1069,6 +1123,7 @@ def renamed_library_group():
         LIBRARY_GROUP_PATH.write_bytes(original)
 
 
+@pytest.mark.ui_regression
 def test_VIS_018825(
     renamed_library_group,
     welcome_page: WelcomePage,
@@ -1080,8 +1135,12 @@ def test_VIS_018825(
         library.page.main_window.handle,
         )
     buttons = dialog.named_buttons()
-    assert "确定" in buttons, f"下载确认框没有“确定”按钮：{buttons}"
-    assert "取消" in buttons, f"下载确认框没有“取消”按钮：{buttons}"
+    assert ui_label("welcome.download_confirm") in buttons, (
+        f"下载确认框没有确认按钮：{buttons}"
+    )
+    assert ui_label("welcome.download_cancel") in buttons, (
+        f"下载确认框没有取消按钮：{buttons}"
+    )
     dialog.confirm()
     try:
         titles = library.tab_titles()
@@ -1097,8 +1156,8 @@ def test_VIS_018825(
             library.back_to_welcome()
 
 
-SUBGROUP_PARENT = "教学示例"
-ORIGINAL_LIBRARY_SUBGROUP = "预处理"
+SUBGROUP_PARENT = ui_label("welcome.category.hands_on")
+ORIGINAL_LIBRARY_SUBGROUP = ui_label("welcome.sub.preprocessing")
 RENAMED_LIBRARY_SUBGROUP = "新的子分组名称"
 
 
@@ -1142,6 +1201,7 @@ def renamed_library_subgroup():
 
 
 
+@pytest.mark.ui_regression
 def test_VIS_018828(
     renamed_library_subgroup,
     welcome_page: WelcomePage,
@@ -1154,8 +1214,12 @@ def test_VIS_018828(
             library.page.main_window.handle,
         )
         buttons = dialog.named_buttons()
-        assert "确定" in buttons, f"下载确认框没有“确定”按钮：{buttons}"
-        assert "取消" in buttons, f"下载确认框没有“取消”按钮：{buttons}"
+        assert ui_label("welcome.download_confirm") in buttons, (
+            f"下载确认框没有确认按钮：{buttons}"
+        )
+        assert ui_label("welcome.download_cancel") in buttons, (
+            f"下载确认框没有取消按钮：{buttons}"
+        )
         dialog.confirm()
         try:
             latest_dialog = LatestLibraryResourceDialog.wait_for_open(
@@ -1183,16 +1247,10 @@ def test_VIS_018828(
         )
 
         library.select_category(
-            "典型案例",
-            expected_subcategory="有序工件拣选",
+            ui_label("welcome.category.typical"),
+            expected_subcategory=ui_label("welcome.sub.ordered_pick"),
         )
-        for subgroup in (
-            "有序工件拣选",
-            "无序工件拣选",
-            "定位装配",
-            "拆码垛",
-            "其他",
-        ):
+        for subgroup in ui_text("welcome.subgroups.typical"):
             assert library.has_subcategory(subgroup), (
                 f"典型案例缺少子分组：{subgroup}"
             )
@@ -1209,7 +1267,7 @@ def test_VIS_018828(
             library.back_to_welcome()
     
 
-ADDED_SUBGROUP_PARENT = "教学示例"
+ADDED_SUBGROUP_PARENT = ui_label("welcome.category.hands_on")
 ADDED_LIBRARY_SUBGROUP = "自动化新增子分组"
 
 
@@ -1250,6 +1308,7 @@ def added_library_subgroup():
         LIBRARY_GROUP_PATH.write_bytes(original)
 
 
+@pytest.mark.ui_regression
 def test_VIS_018826(
     added_library_subgroup,
     welcome_page: WelcomePage,
@@ -1284,8 +1343,8 @@ def test_VIS_018826(
             library.back_to_welcome()
 
 
-REMOVED_SUBGROUP_PARENT = "教学示例"
-REMOVED_LIBRARY_SUBGROUP = "预处理"
+REMOVED_SUBGROUP_PARENT = ui_label("welcome.category.hands_on")
+REMOVED_LIBRARY_SUBGROUP = ui_label("welcome.sub.preprocessing")
 
 
 @pytest.fixture
@@ -1325,6 +1384,7 @@ def removed_library_subgroup():
         LIBRARY_GROUP_PATH.write_bytes(original)
 
 
+@pytest.mark.ui_regression
 def test_VIS_018827(
     removed_library_subgroup,
     welcome_page: WelcomePage,
@@ -1349,22 +1409,14 @@ def test_VIS_018827(
 
         library.select_category(
             REMOVED_SUBGROUP_PARENT,
-            expected_subcategory="3D定位",
+            expected_subcategory=ui_label("welcome.sub.locating_3d"),
         )
         assert not library.has_subcategory(REMOVED_LIBRARY_SUBGROUP), (
             f"下载后错误恢复了子分组：{REMOVED_LIBRARY_SUBGROUP}"
         )
-        for subgroup in (
-            "3D定位",
-            "2D定位",
-            "深度学习",
-            "3D位姿调整",
-            "路径规划",
-            "防错过滤",
-            "逻辑判断",
-            "功能",
-            "其他",
-        ):
+        for subgroup in ui_text("welcome.subgroups.hands_on"):
+            if subgroup == ui_label("welcome.sub.preprocessing"):
+                continue
             assert library.has_subcategory(subgroup), (
                 f"教学示例缺少其他子分组：{subgroup}"
             )
@@ -1372,6 +1424,7 @@ def test_VIS_018827(
         if library.is_open():
             library.back_to_welcome()
 
+@pytest.mark.ui_regression
 def test_VIS_018785(
     welcome_page: WelcomePage,
 ) -> None:
@@ -1390,10 +1443,12 @@ def test_VIS_018785(
         assert open_dialog.folder_label().is_visible(), (
             "未看到按文件夹选择的说明"
         )
-        assert "文件夹" in open_dialog.folder_label().window_text(), (
+        assert ui_label("welcome.folder_type") in open_dialog.folder_label().window_text(), (
             f"选择内容类型不是文件夹：{open_dialog.folder_label().window_text()!r}"
         )
-        assert open_dialog.select_folder_button().window_text() == "选择文件夹", (
+        assert open_dialog.select_folder_button().window_text() == ui_label(
+            "welcome.select_folder"
+        ), (
             "确认按钮不是“选择文件夹”"
         )
 
@@ -1419,6 +1474,7 @@ def test_VIS_018785(
             open_dialog.cancel()
 
 
+@pytest.mark.ui_regression
 def test_VIS_018787(
     welcome_page: WelcomePage,
 ) -> None:
@@ -1436,7 +1492,9 @@ def test_VIS_018787(
     open_dialog = welcome_page.open_project_dialog()
     try:
         assert open_dialog.is_open(), "未弹出打开工程窗口"
-        assert open_dialog.select_folder_button().window_text() == "选择文件夹", (
+        assert open_dialog.select_folder_button().window_text() == ui_label(
+            "welcome.select_folder"
+        ), (
             "打开工程确认按钮不是“选择文件夹”"
         )
 
@@ -1458,6 +1516,7 @@ def test_VIS_018787(
             open_dialog.cancel()
 
 
+@pytest.mark.ui_regression
 @pytest.mark.requires_recent_solution
 def test_VIS_018854(
     welcome_page: WelcomePage,
@@ -1489,6 +1548,7 @@ def test_VIS_018854(
     assert selected == solution_name
 
 
+@pytest.mark.ui_regression
 def test_VIS_018841(
     library: SolutionLibraryPanel,
 ) -> None:

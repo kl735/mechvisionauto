@@ -9,6 +9,7 @@ import win32gui  # pyright: ignore[reportMissingModuleSource]
 from pywinauto import Application
 
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute, ui_label
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -18,10 +19,9 @@ from utils.window_helper import (
 
 def find_process_window(pid: int, class_name: str):
     """按窗口类名在同一进程中查找可见顶层窗口。"""
-    app = Application(backend="uia").connect(process=pid)
     for hwnd in visible_process_windows(pid):
         try:
-            window = app.window(handle=hwnd)
+            window = Application(backend="uia").connect(handle=hwnd).window(handle=hwnd)
             if window.element_info.class_name == class_name:
                 return window
         except Exception:
@@ -33,16 +33,21 @@ class QuitConfirmDialog:
     """“添加相机”点取消/关闭/确定时弹出的二次确认框。"""
 
     CLASS_NAME = "mmind::StyledMessageBox"
-    TITLE = "设置未完成"
-    MESSAGE = "退出后，所有操作将不会被保存，是否确认退出？"
+    TITLE = UiTextAttribute("camera.quit_title")
+    MESSAGE = UiTextAttribute("camera.quit_message")
 
     def __init__(self, window, timeout: float = 5) -> None:
         self.window = window
         self.timeout = timeout
         self._locators = LocatorConfig()
 
-    def _locator(self, locator_id: str):
-        return self._locators.resolve(self.window, "camera_message", locator_id)
+    def _locator(self, locator_id: str, **values):
+        return self._locators.resolve(
+            self.window,
+            "camera_message",
+            locator_id,
+            **values,
+        )
 
     @classmethod
     def wait_for_open(cls, reference_hwnd: int, timeout: float = 5) -> "QuitConfirmDialog":
@@ -76,9 +81,13 @@ class QuitConfirmDialog:
         ]
 
     def _button(self, title: str):
-        locator_id = {"是(Y)": "yes_button", "否(N)": "no_button"}.get(title)
-        if locator_id is not None:
-            button = self._locator(locator_id)
+        buttons = {
+            "是(Y)": ("yes_button", "camera.message.yes"),
+            "否(N)": ("no_button", "camera.message.no"),
+        }
+        if title in buttons:
+            locator_id, text_key = buttons[title]
+            button = self._locator(locator_id, title=ui_label(text_key))
         else:
             button = self.window.child_window(title=title, control_type="Button")
         button.wait("exists visible enabled", timeout=self.timeout)
@@ -101,10 +110,10 @@ class DeleteCameraConfirmDialog:
     CLASS_NAME = "mmind::StyledMessageBox"
     TITLE = "Mech-Vision"
     CONTROL_TYPE = "Window"
-    EXPECTED_PREFIX = "确定要删除相机"
+    EXPECTED_PREFIX = UiTextAttribute("camera.delete_prefix")
     BUTTON_CLASS_NAME = "QPushButton"
-    CONFIRM_TITLE = "是(Y)"
-    CANCEL_TITLE = "否(N)"
+    CONFIRM_TITLE = UiTextAttribute("camera.message.yes")
+    CANCEL_TITLE = UiTextAttribute("camera.message.no")
 
     def __init__(self, window, timeout: float = 5) -> None:
         self.window = window
@@ -112,8 +121,13 @@ class DeleteCameraConfirmDialog:
         self._handle = window.handle
         self._locators = LocatorConfig()
 
-    def _locator(self, locator_id: str):
-        return self._locators.resolve(self.window, "camera_message", locator_id)
+    def _locator(self, locator_id: str, **values):
+        return self._locators.resolve(
+            self.window,
+            "camera_message",
+            locator_id,
+            **values,
+        )
 
     @classmethod
     def wait_for_open(
@@ -124,14 +138,13 @@ class DeleteCameraConfirmDialog:
     ) -> "DeleteCameraConfirmDialog":
         """等待删除确认框出现；给出 camera_name 时同时校验提示文字。"""
         process_id = process_id_from_window(reference_hwnd)
-        app = Application(backend="uia").connect(process=process_id)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             for hwnd in visible_process_windows(process_id):
                 if hwnd == reference_hwnd:
                     continue
                 try:
-                    window = app.window(handle=hwnd)
+                    window = Application(backend="uia").connect(handle=hwnd).window(handle=hwnd)
                     if window.element_info.class_name != cls.CLASS_NAME:
                         continue
                     dialog = cls(window, timeout)
@@ -173,9 +186,13 @@ class DeleteCameraConfirmDialog:
         return "\n".join(dict.fromkeys(texts))
 
     def _button(self, title: str):
-        locator_id = {"是(Y)": "yes_button", "否(N)": "no_button"}.get(title)
-        if locator_id is not None:
-            button = self._locator(locator_id)
+        buttons = {
+            "是(Y)": ("yes_button", "camera.message.yes"),
+            "否(N)": ("no_button", "camera.message.no"),
+        }
+        if title in buttons:
+            locator_id, text_key = buttons[title]
+            button = self._locator(locator_id, title=ui_label(text_key))
         else:
             button = self.window.child_window(
                 title=title,
@@ -186,12 +203,13 @@ class DeleteCameraConfirmDialog:
 
     def _named_button(self, title: str):
         """旧版接口：按标题定位确认框按钮。"""
-        locator_id = {
-            "是(Y)": "yes_button_qpush",
-            "否(N)": "no_button_qpush",
-        }.get(title)
-        if locator_id is not None:
-            button = self._locator(locator_id)
+        buttons = {
+            "是(Y)": ("yes_button_qpush", "camera.message.yes"),
+            "否(N)": ("no_button_qpush", "camera.message.no"),
+        }
+        if title in buttons:
+            locator_id, text_key = buttons[title]
+            button = self._locator(locator_id, title=ui_label(text_key))
         else:
             button = self.window.child_window(
                 title=title,
@@ -227,11 +245,11 @@ class AddCameraIncompleteSetupDialog:
     TITLE = "Mech-Vision"
     CLASS_NAME = "mmind::StyledMessageBox"
     CONTROL_TYPE = "Window"
-    EXPECTED_TITLE = "设置未完成"
-    EXPECTED_MESSAGE = "退出后，所有操作将不会被保存，是否确认退出？"
+    EXPECTED_TITLE = UiTextAttribute("camera.quit_title")
+    EXPECTED_MESSAGE = UiTextAttribute("camera.quit_message")
     BUTTON_CLASS_NAME = "QPushButton"
-    CONFIRM_TITLE = "是(Y)"
-    CANCEL_TITLE = "否(N)"
+    CONFIRM_TITLE = UiTextAttribute("camera.message.yes")
+    CANCEL_TITLE = UiTextAttribute("camera.message.no")
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -239,8 +257,13 @@ class AddCameraIncompleteSetupDialog:
         self._handle = window.handle
         self._locators = LocatorConfig()
 
-    def _locator(self, locator_id: str):
-        return self._locators.resolve(self.window, "camera_message", locator_id)
+    def _locator(self, locator_id: str, **values):
+        return self._locators.resolve(
+            self.window,
+            "camera_message",
+            locator_id,
+            **values,
+        )
 
     @property
     def handle(self) -> int:
@@ -270,12 +293,13 @@ class AddCameraIncompleteSetupDialog:
 
     def _named_button(self, title: str):
         """按标题定位确认框按钮。"""
-        locator_id = {
-            "是(Y)": "yes_button_qpush",
-            "否(N)": "no_button_qpush",
-        }.get(title)
-        if locator_id is not None:
-            button = self._locator(locator_id)
+        buttons = {
+            "是(Y)": ("yes_button_qpush", "camera.message.yes"),
+            "否(N)": ("no_button_qpush", "camera.message.no"),
+        }
+        if title in buttons:
+            locator_id, text_key = buttons[title]
+            button = self._locator(locator_id, title=ui_label(text_key))
         else:
             button = self.window.child_window(
                 title=title,
@@ -286,12 +310,12 @@ class AddCameraIncompleteSetupDialog:
         return button.wrapper_object()
 
     def confirm_button(self):
-        """定位“是(Y)”按钮。"""
-        return self._named_button(self.CONFIRM_TITLE)
+        """定位确认按钮。"""
+        return self._named_button("是(Y)")
 
     def cancel_button(self):
-        """定位“否(N)”按钮。"""
-        return self._named_button(self.CANCEL_TITLE)
+        """定位取消按钮。"""
+        return self._named_button("否(N)")
 
     def confirm(self) -> None:
         """点击“是(Y)”，等待确认框关闭。"""

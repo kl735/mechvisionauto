@@ -6,8 +6,10 @@ from __future__ import annotations
 import time
 
 from pywinauto import Application
+from pywinauto.timings import TimeoutError as TimingsTimeoutError
 
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute, ui_label
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -27,8 +29,8 @@ class StyledMessageDialog:
         self.timeout = timeout
         self._locators = LocatorConfig()
 
-    def _locator(self, locator_id: str):
-        return self._locators.resolve(self.window, "message_dialog", locator_id)
+    def _locator(self, locator_id: str, **values: object):
+        return self._locators.resolve(self.window, "message_dialog", locator_id, **values)
 
     @classmethod
     def wait_for_open(
@@ -53,16 +55,14 @@ class StyledMessageDialog:
                     ):
                         continue
                     dialog = cls(window, timeout)
-                    if (
-                        not cls.EXPECTED_TEXT
-                        or cls.EXPECTED_TEXT in dialog.message_text()
-                    ):
+                    expected = cls.expected_text()
+                    if not expected or expected in dialog.message_text():
                         return dialog
                 except Exception:
                     continue
             time.sleep(0.1)
         raise TimeoutError(
-            f"未出现提示框：{cls.EXPECTED_TEXT or cls.MESSAGE_BOX_CLASS}"
+            f"未出现提示框：{cls.expected_text() or cls.MESSAGE_BOX_CLASS}"
         )
 
     def message_text(self) -> str:
@@ -82,6 +82,11 @@ class StyledMessageDialog:
             if button.is_visible() and button.window_text().strip()
         ]
 
+    @classmethod
+    def expected_text(cls) -> str:
+        """返回当前语言下用于识别该提示框的文案。"""
+        return cls.EXPECTED_TEXT
+
     def confirm_button(self):
         """定位“确定”按钮。"""
         button = self._locator("confirm_button")
@@ -98,7 +103,7 @@ class StyledMessageDialog:
 class InvalidSolutionDialog(StyledMessageDialog):
     """封装选择非方案文件夹后弹出的提示框。"""
 
-    EXPECTED_TEXT = "无效方案文件夹"
+    EXPECTED_TEXT = UiTextAttribute("welcome.invalid_solution")
 
 
 class LatestLibraryResourceDialog(StyledMessageDialog):
@@ -116,31 +121,36 @@ class DuplicateNameDialog(StyledMessageDialog):
 class UnsavedSolutionDialog(StyledMessageDialog):
     """封装未保存临时方案时点击“开始制作”弹出的提示框。"""
 
-    EXPECTED_TEXT = "当前方案未保存"
-    BODY_TEXT = "当前方案为临时方案，请先对该方案进行保存。"
+    @classmethod
+    def expected_text(cls) -> str:
+        return ui_label("accuracy.unsaved_solution_title")
 
 
 class InvalidDriftSolutionDialog(StyledMessageDialog):
     """封装方案缺少相机采集步骤时点击“开始制作”弹出的提示框。"""
 
-    EXPECTED_TEXT = "当前方案无效"
-    BODY_TEXT = "请打开已保存且包含受支持的相机采集步骤的方案。"
+    @classmethod
+    def expected_text(cls) -> str:
+        return ui_label("accuracy.invalid_solution_title")
 
 
 class DeleteGlobalVariableDialog(StyledMessageDialog):
     """封装删除全局变量时的确认提示框。"""
 
-    EXPECTED_TEXT = "确定要删除全局变量"
-    YES_TITLES = ("是(Y)", "是(&Y)", "是（Y）", "是")
+    EXPECTED_TEXT = UiTextAttribute("global_variables.delete_prefix")
 
     def confirm(self) -> None:
         """点击“是”并等待提示框关闭。"""
         hwnd = self.window.handle
+        title = ui_label("message_dialog.yes")
+        button = self._locator("yes_button", title=title)
         try:
-            button = self._locator("yes_button")
-        except Exception as exc:
-            raise LookupError("删除确认框中未找到“是”按钮") from exc
-        button.wait("exists visible enabled", timeout=self.timeout)
+            button.wait("exists visible enabled", timeout=self.timeout)
+        except TimingsTimeoutError as exc:
+            raise LookupError(
+                f"全局变量删除确认框未找到可用按钮 {title!r}，"
+                f"当前可见按钮：{self.named_buttons()!r}"
+            ) from exc
         button.invoke()
         wait_window_hidden(hwnd, timeout=self.timeout)
 
@@ -160,6 +170,9 @@ class DownloadConfirmDialog:
         "是",
         "Yes",
         "Yes(Y)",
+        "Confirm",
+        "OK",
+        "Ok",
     )
     NO_TITLES = (
         "取消",
@@ -170,8 +183,9 @@ class DownloadConfirmDialog:
         "否(&N)",
         "否（N）",
         "No",
+        "Cancel",
     )
-    EXPECTED_TEXT = "即将从网络服务器更新资源信息，请确保网络连接通畅"
+    EXPECTED_TEXT = UiTextAttribute("welcome.download_message")
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window

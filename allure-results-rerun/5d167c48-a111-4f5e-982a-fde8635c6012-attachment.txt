@@ -1,0 +1,75 @@
+handle=184695512
+name='Mech-Vision'
+class_name='mmind::tailor_impl::TFramelessWindow'
+automation_id='mainWindow'
+control_type='Window'
+native_class_name='Qt5152QWindowIcon'
+native_title='Mech-Vision'
+
+Control Identifiers:
+
+Dialog - 'Mech-Vision'    (L0, T0, R2560, B1380)
+['Mech-Vision', 'Mech-VisionDialog', 'Dialog', 'Mech-Vision0', 'Mech-Vision1', 'Dialog0', 'Dialog1']
+child_window(title="Mech-Vision", auto_id="mainWindow", control_type="Window")
+   | 
+   | TitleBar - ''    (L0, T-6, R2560, B0)
+   | ['TitleBar']
+   |    | 
+   |    | Menu - '系统'    (L0, T0, R28, B28)
+   |    | ['Menu', '系统', '系统Menu', '系统0', '系统1', 'Menu0', 'Menu1']
+   |    | child_window(title="系统", auto_id="MenuBar", control_type="MenuBar")
+   |    |    | 
+   |    |    | MenuItem - '系统'    (L0, T0, R28, B28)
+   |    |    | ['MenuItem', '系统2', '系统MenuItem', 'MenuItem0', 'MenuItem1']
+   |    |    | child_window(title="系统", control_type="MenuItem")
+   |    | 
+   |    | Button - '最小化'    (L0, T0, R0, B0)
+   |    | ['Button', '最小化', '最小化Button', 'Button0', 'Button1']
+   |    | child_window(title="最小化", control_type="Button")
+   |    | 
+   |    | Button - '还原'    (L0, T0, R0, B0)
+   |    | ['Button2', '还原', '还原Button']
+   |    | child_window(title="还原", control_type="Button")
+   |    | 
+   |    | Button - '关闭'    (L0, T0, R0, B0)
+   |    | ['Button3', '关闭', '关闭Button', '关闭0', '关闭1', '关闭Button0', '关闭Button1']
+   |    | child_window(title="关闭", control_type="Button")
+   | 
+   | GroupBox - ''    (L0, T0, R2560, B40)
+   | ['GroupBox', 'GroupBox0', 'GroupBox1']
+   |    | 
+   |    | Image - ''    (L0, T0, R32, B40)
+   |    | ['Image', 'Image0', 'Image1']
+   |    | 
+   |    | GroupBox - ''    (L806, T0, R2207, B40)
+   |    | ['GroupBox2']
+   |    | 
+   |    | Button - ''    (L2380, T0, R2440, B40)
+   |    | ['Button4', 'Mech-VisionButton', 'Mech-VisionButton0', 'Mech-VisionButton1']
+   |    | 
+   |    | CheckBox - ''    (L2440, T0, R2500, B40)
+   |    | ['Mech-VisionCheckBox', 'CheckBox', 'CheckBox0', 'CheckBox1']
+   |    | 
+   |    | Button - ''    (L2500, T0, R2560, B40)
+   |    | ['Button5', 'Mech-VisionButton2']
+   |    | 
+   |    | GroupBox - ''    (L32, T3, R805, B35)
+   |    | ['GroupBox3']
+   |    |    | 
+   |    |    | Menu - ''    (L32, T3, R805, B35)
+   |    |    | ['Menu2']
+   |    | 
+   |    | GroupBox - ''    (L2207, T0, R2379, B40)
+   |    | ['GroupBox4', 'Mech-VisionGroupBox', 'Mech-VisionGroupBox0', 'Mech-VisionGroupBox1']
+   |    |    | 
+   |    |    | GroupBox - ''    (L2207, T0, R2379, B40)
+   |    |    | ['GroupBox5', 'Mech-VisionGroupBox2']
+   | 
+   | GroupBox - ''    (L0, T40, R2560, B1380)
+   | ['GroupBox9', '工程列表GroupBox', '工程列表GroupBox0', '工程列表GroupBox1']
+   |    | 
+   |    | GroupBox - ''    (L5, T40, R2555, B1375)
+   |    | ['GroupBox10', '工程列表GroupBox2']
+   |    |    | 
+   |    |    | Dialog - ''    (L5, T40, R2555, B1375)
+   |    |    | ['工程列表Dialog', 'Dialog2', '工程列表Dialog0', '工程列表Dialog1']

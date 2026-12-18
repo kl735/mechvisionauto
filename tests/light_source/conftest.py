@@ -23,3 +23,13 @@ def main_page(mech_app) -> MainWindowPage:
     """新建空白方案并返回主窗口。"""
     return open_main_page(mech_app)
 
+
+@pytest.fixture
+def light_source_page(main_page: MainWindowPage) -> LightSourceManagerPage:
+    """打开光源管理窗口，并在测试结束后关闭。"""
+    page = main_page.title_bar.open_light_source_manager()
+    try:
+        yield page
+    finally:
+        page.close()
+

@@ -84,16 +84,29 @@ class MechVisionApp:
         """仅关闭由当前测试夹具启动的 Mech-Vision 进程。"""
         global _active_process_id
 
-        if self._started_process_id is not None:
+        process_id = self._started_process_id
+        if process_id is not None:
             try:
                 app = Application(backend="win32").connect(
-                    process=self._started_process_id,
+                    process=process_id,
                     timeout=2,
                 )
                 if app.is_process_running():
                     app.kill()
             except ProcessNotFoundError:
                 pass
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                try:
+                    app = Application(backend="win32").connect(
+                        process=process_id,
+                        timeout=0.2,
+                    )
+                    if not app.is_process_running():
+                        break
+                except ProcessNotFoundError:
+                    break
+                time.sleep(0.1)
 
         self.app = None
         self._started_process_id = None

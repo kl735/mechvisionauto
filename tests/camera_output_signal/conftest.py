@@ -11,6 +11,7 @@ from pages.camera.output_signal_config_page import (
     CameraOutputSignalConfigPage,
 )
 from pages.main_window_page import MainWindowPage
+from core.ui_text import ui_label
 from test_support.application import open_main_page, start_mech_vision
 from utils.window_helper import wait_window_closed
 
@@ -21,6 +22,7 @@ class AddedCamera(NamedTuple):
     main_page: MainWindowPage
     serial_number: str
     ip_address: str
+    camera_name: str
 
 
 def _connect_first_available_camera(
@@ -56,8 +58,8 @@ def _connect_first_available_camera(
             continue
 
         if (
-            latest_message.startswith("连接相机")
-            and latest_message.endswith("成功。")
+            latest_message.startswith(ui_label("camera.connect_prefix"))
+            and latest_message.endswith(ui_label("camera.connect_suffix"))
         ):
             return serial_number, ip_address
 
@@ -70,18 +72,21 @@ def _connect_first_available_camera(
 def _add_connected_camera(
     main_page: MainWindowPage,
     camera_output_signal_page: CameraOutputSignalConfigPage,
-) -> tuple[str, str]:
-    """添加并连接一台相机后，返回添加前记录的序列号和 IP。"""
+) -> tuple[str, str, str]:
+    """添加并连接一台相机后，返回序列号、IP 和列表中的相机名称。"""
     manager_page = camera_output_signal_page.open_camera_manager()
     add_camera_page = manager_page.open_add_camera()
     serial_number, ip_address = _connect_first_available_camera(add_camera_page)
     add_camera_page.confirm_button().click_input()
     wait_window_closed(add_camera_page.handle, timeout=add_camera_page.timeout)
     assert manager_page.is_open(), "点击确定后应返回 2D 相机管理窗口"
+    names = manager_page.camera_names()
+    assert names, "点击确定后相机未出现在相机管理列表中"
+    camera_name = names[0]
     manager_page.close_by_button()
     camera_output_signal_page.close_by_button()
     assert main_page.exists(), "关闭相机管理和配置窗口后应返回主界面"
-    return serial_number, ip_address
+    return serial_number, ip_address, camera_name
 
 
 @pytest.fixture
@@ -132,8 +137,8 @@ def added_camera(
     camera_output_signal_page: CameraOutputSignalConfigPage,
 ) -> AddedCamera:
     """添加相机并保存添加前记录的序列号、IP。"""
-    serial_number, ip_address = _add_connected_camera(
+    serial_number, ip_address, camera_name = _add_connected_camera(
         main_page,
         camera_output_signal_page,
     )
-    yield AddedCamera(main_page, serial_number, ip_address)
+    yield AddedCamera(main_page, serial_number, ip_address, camera_name)

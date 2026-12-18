@@ -12,10 +12,11 @@ from pywinauto.controls.uiawrapper import UIAWrapper
 from pywinauto.uia_element_info import UIAElementInfo
 import pywinauto.uia_defines as uia_defines
 
-from pages.camera.add_camera_page import AddCameraPage
+from pages.camera.add_camera_page import AddCameraDialog, AddCameraPage
 from pages.camera.dialogs import AddCameraIncompleteSetupDialog, DeleteCameraConfirmDialog
 from pages.camera.menus import CameraRowMenu
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute, ui_label
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -28,7 +29,7 @@ from utils.window_helper import (
 class CameraManagerPage:
     """封装从“相机助手”菜单打开的“2D相机管理”窗口。"""
 
-    TITLE = "2D相机管理"
+    TITLE = UiTextAttribute("camera.manager.window_title")
     CLASS_NAME = "mmind::CameraManagerDialog"
     AUTOMATION_ID = "mmind__Dialog"
     CONTROL_TYPE = "Window"
@@ -43,9 +44,9 @@ class CameraManagerPage:
     TITLE_BAR_ID = f"{DIALOG_ID}.dialogFrame.titleBarWidget"
     CLOSE_BUTTON_ID = f"{TITLE_BAR_ID}.closeBtn"
     CAMERA_LIST_LABEL_ID = f"{MANAGER_ID}.label"
-    CAMERA_LIST_LABEL_TITLE = "相机列表"
+    CAMERA_LIST_LABEL_TITLE = UiTextAttribute("camera.manager.list_label")
     ADD_BUTTON_ID = f"{MANAGER_ID}.addButton"
-    ADD_BUTTON_TITLE = "添加"
+    ADD_BUTTON_TITLE = UiTextAttribute("camera.manager.add")
     CAMERA_LIST_ID = f"{MANAGER_ID}.cameraListWidget"
     CAMERA_TABLE_CLASS_NAME = "QTableView"
     CAMERA_TABLE_CONTROL_TYPE = "Table"
@@ -53,18 +54,18 @@ class CameraManagerPage:
     CAMERA_MORE_COLUMN_INDEX = 2
     CAMERA_INFO_ID = INFO_ID
     SUPPORTED_MODEL_LABEL_ID = f"{MANAGER_ID}.supportedModelLabel"
-    SUPPORTED_MODEL_LABEL_TITLE = "支持的相机型号"
+    SUPPORTED_MODEL_LABEL_TITLE = UiTextAttribute("camera.manager.supported_models")
     SN_VALUE_ID = f"{INFO_ID}.snValueLabel"
     IP_VALUE_ID = f"{INFO_ID}.ipValueLabel"
     IMAGE_WIDGET_ID = f"{MANAGER_ID}.imageWidget"
     MESSAGE_LABEL_ID = f"{MANAGER_ID}.label_4"
-    MESSAGE_LABEL_TITLE = "消息框"
+    MESSAGE_LABEL_TITLE = UiTextAttribute("camera.manager.message_label")
     MESSAGE_EDIT_ID = f"{MANAGER_ID}.plainTextEdit"
     CAMERA_PARAMETER_LABEL_ID = f"{MANAGER_ID}.label_7"
     PARAMETERS_COMBOBOX_ID = f"{MANAGER_ID}.parametersComboBox"
     PROPERTY_PANEL_ID = f"{MANAGER_ID}.propertyWidget"
     ACQUISITION_BUTTON_ID = f"{MANAGER_ID}.acquisitionButton"
-    ACQUISITION_BUTTON_TITLE = "连续采集"
+    ACQUISITION_BUTTON_TITLE = UiTextAttribute("camera.manager.acquire")
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -89,8 +90,7 @@ class CameraManagerPage:
         window = wait_for_process_window(
             reference_hwnd,
             matcher=lambda candidate: (
-                candidate.element_info.name == cls.TITLE
-                and candidate.element_info.class_name == cls.CLASS_NAME
+                candidate.element_info.class_name == cls.CLASS_NAME
                 and candidate.element_info.automation_id == cls.AUTOMATION_ID
                 and candidate.element_info.control_type == cls.CONTROL_TYPE
             ),
@@ -319,7 +319,7 @@ class CameraManagerPage:
     def rename_camera(self, old_name: str, new_name: str) -> None:
         """通过“更多 → 重命名”把相机改为新名称（行内输入框，回车确认）。"""
         menu = self.open_more_menu(old_name)
-        menu.click_item("重命名")
+        menu.click_item(menu.ITEM_RENAME)
         # 重命名的输入框不是表格的子控件，只能通过键盘焦点输入
         keyboard.send_keys("^a{BACKSPACE}")
         keyboard.send_keys(new_name, with_spaces=True)
@@ -341,7 +341,7 @@ class CameraManagerPage:
         已保存在方案里的相机不弹确认框，直接删除。
         """
         menu = self.open_more_menu(name)
-        menu.click_item("删除")
+        menu.click_item(menu.ITEM_DELETE)
         try:
             dialog = DeleteCameraConfirmDialog.wait_for_open(self.handle, name, timeout=2)
         except TimeoutError:
@@ -366,7 +366,10 @@ class CameraManagerPage:
         """
         state = self.last_connection_log(serial_number)
         if state is not None:
-            return "已连接" in state and "已断开" not in state
+            return (
+                ui_label("camera.log.connected") in state
+                and ui_label("camera.log.disconnected") not in state
+            )
         names = self.camera_names()
         if len(names) != 1:
             # 多台相机时无法由 SN 对应到行，宁可报错也不能猜（猜错会把“断开”点成“连接”）
@@ -380,6 +383,7 @@ class CameraManagerPage:
         """根据相机行第一列状态点的颜色判断是否已连接。
 
         状态点是自绘的，UIA 不暴露文字或颜色，只能截取该单元格中心的像素。
+        定位风险：依赖状态点配色和中心位置，主题或样式变更后需复核。
         """
         from collections import Counter
 
@@ -409,13 +413,17 @@ class CameraManagerPage:
         for line in reversed(lines):
             if serial_number not in line:
                 continue
-            if "已断开" in line:
+            if ui_label("camera.log.disconnected") in line:
                 return line
-            if "已连接" in line:
+            if ui_label("camera.log.connected") in line:
                 return line
         return None
 
     def _click_connect_button(self, name: str) -> None:
+        """点击指定相机行的操作列中心。
+
+        定位风险：连接/断开按钮为自绘热区，依赖其保持在操作列内。
+        """
         from pywinauto import mouse
 
         mouse.click(coords=self._row_cell_center(name, 3))
@@ -458,7 +466,12 @@ class CameraManagerPage:
             return self.last_connection_log(serial_number) or ""
         before = self._result_logs(serial_number)
         self._click_connect_button(name)
-        return self.wait_connection_log(serial_number, "连接成功", timeout, before)
+        return self.wait_connection_log(
+            serial_number,
+            ui_label("camera.log.connect_success"),
+            timeout,
+            before,
+        )
 
     def disconnect_camera(
         self,
@@ -474,7 +487,12 @@ class CameraManagerPage:
             return self.last_connection_log(serial_number) or ""
         before = self._result_logs(serial_number)
         self._click_connect_button(name)
-        return self.wait_connection_log(serial_number, "断开成功", timeout, before)
+        return self.wait_connection_log(
+            serial_number,
+            ui_label("camera.log.disconnect_success"),
+            timeout,
+            before,
+        )
 
     def wait_connection_log(
         self,
@@ -533,7 +551,10 @@ class CameraManagerPage:
         ]
 
     def expand_parameter_group(self, index: int) -> None:
-        """双击参数树第 index 行（从 0 开始）的组标题以展开/收起该组。"""
+        """双击参数树第 index 行（从 0 开始）的组标题以展开/收起该组。
+
+        定位风险：参数树自绘且不暴露名称，index 依赖当前软件版本的行顺序。
+        """
         from pywinauto import mouse
 
         rows = self.parameter_rows()
@@ -553,6 +574,7 @@ class CameraManagerPage:
         切到“全部参数”后行顺序为 图像采集、触发设置、曝光、增益、白平衡、
         Camera、采集控制、其他参数、Transform，“曝光”是第 3 行（从 0 开始）。
         调用方不应据此断言参数值——这个方法只保证把值输进去，不保证读得出来。
+        定位风险：曝光组及其子项依赖固定行序和右侧编辑热区。
         """
         self.set_parameters_mode("全部参数")
         self.expand_parameter_group(2)
@@ -685,13 +707,13 @@ class CameraManagerPage:
         """定位“连续采集/停止采集”按钮（采集状态下文字会变成“停止采集”）。"""
         return self._control("acquisition_button")
 
-    ACQUIRE_TEXT = "连续采集"
-    STOP_TEXT = "停止采集"
-    ACQUIRING_TIP = "如有相机正在采集图像，不支持在相机列表中进行连接、断开连接等操作"
+    ACQUIRE_TEXT = UiTextAttribute("camera.manager.acquire")
+    STOP_TEXT = UiTextAttribute("camera.manager.stop")
+    ACQUIRING_TIP = UiTextAttribute("camera.manager.acquiring_tip")
 
     def is_acquiring(self) -> bool:
-        """相机是否正在连续采集（按钮文字为“停止采集”）。"""
-        return self.acquisition_button().window_text().strip() == self.STOP_TEXT
+        """相机是否正在连续采集（按钮文字不再是“连续采集”）。"""
+        return self.acquisition_button().window_text().strip() != self.ACQUIRE_TEXT
 
     def acquiring_tip(self) -> str:
         """返回相机列表区域显示的提示文字（采集时为“不支持连接、断开连接”）。"""
@@ -711,7 +733,11 @@ class CameraManagerPage:
         """点击“连续采集”，等待日志出现“开始采集图像”后返回该行日志。"""
         before = self._message_lines()
         self.acquisition_button().click_input()
-        return self.wait_message_log("开始采集图像", timeout, before)
+        return self.wait_message_log(
+            ui_label("camera.log.start_capture"),
+            timeout,
+            before,
+        )
 
     def stop_acquisition(self, timeout: float = 30) -> str:
         """点击“停止采集”，等按钮恢复为“连续采集”后返回“停止采集图像”日志。
@@ -720,7 +746,11 @@ class CameraManagerPage:
         """
         before = self._message_lines()
         self.acquisition_button().click_input()
-        log = self.wait_message_log("停止采集图像", timeout, before)
+        log = self.wait_message_log(
+            ui_label("camera.log.stop_capture"),
+            timeout,
+            before,
+        )
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             button = self.acquisition_button()
@@ -799,23 +829,20 @@ class CameraManagerPage:
 
     # ---- 2D 相机输出信号配置页兼容接口 ----
 
-    EMPTY_CAMERA_LIST_TEXT = "暂无相机，请添加"
-    EMPTY_CAMERA_INFO_TEXTS = [
-        "序列号",
-        "-",
-        "IP地址",
-        "-",
-        "类型",
-        "-",
-        "固件版本",
-        "-",
-    ]
-    COMMON_PARAMETERS_TEXT = "常用参数"
-    ALL_PARAMETERS_TEXT = "全部参数"
-    CAMERA_PARAMETER_LABEL_TITLE = "相机参数"
-    NO_CAMERA_TEXT = "暂未连接相机"
-    NO_IMAGE_TEXT = "暂无图像"
-    RESOLUTION_TEXT_PREFIX = "相机分辨率："
+    EMPTY_CAMERA_LIST_TEXT = UiTextAttribute("camera.manager.empty_list")
+    EMPTY_CAMERA_INFO_TEXTS = UiTextAttribute("camera.manager.empty_info", many=True)
+    COMMON_PARAMETERS_TEXT = UiTextAttribute("camera.manager.common_parameters")
+    ALL_PARAMETERS_TEXT = UiTextAttribute("camera.manager.all_parameters")
+    CAMERA_PARAMETER_LABEL_TITLE = UiTextAttribute("camera.manager.parameter_label")
+    CAMERA_INFO_LABEL_TITLE = UiTextAttribute("camera.manager.info_label")
+    SERIAL_NUMBER_LABEL_TITLE = UiTextAttribute("camera.manager.serial_number")
+    IP_ADDRESS_LABEL_TITLE = UiTextAttribute("camera.manager.ip_address")
+    TYPE_LABEL_TITLE = UiTextAttribute("camera.manager.type")
+    FIRMWARE_LABEL_TITLE = UiTextAttribute("camera.manager.firmware")
+    PREVIEW_LABEL_TITLE = UiTextAttribute("camera.manager.preview_label")
+    NO_CAMERA_TEXT = UiTextAttribute("camera.manager.no_camera")
+    NO_IMAGE_TEXT = UiTextAttribute("camera.manager.no_image")
+    RESOLUTION_TEXT_PREFIX = UiTextAttribute("camera.resolution_prefix")
 
     def is_open(self) -> bool:
         """判断窗口是否存在且可见。"""
@@ -914,7 +941,11 @@ class CameraManagerPage:
         return self.property_widget()
 
     def property_panel_texts(self) -> list[str]:
-        """返回相机参数区域内的非空文本。"""
+        """返回相机参数区域内的非空文本。
+
+        已连接相机的参数项是自绘的，UIA 读不到文字。此时不能把空态文案
+        当作参数区内容；只有参数树里也没有项时，才是未连接相机。
+        """
         texts = [
             control.window_text().strip()
             for control in self.property_widget().descendants(
@@ -922,7 +953,11 @@ class CameraManagerPage:
             )
             if control.is_visible() and control.window_text().strip()
         ]
-        return texts or [self.NO_CAMERA_TEXT]
+        if texts:
+            return texts
+        if self.property_tree_item_count() > 0:
+            return []
+        return [self.NO_CAMERA_TEXT]
 
     def property_tree_item_count(self) -> int:
         """返回相机参数树中的 TreeItem 数量。"""

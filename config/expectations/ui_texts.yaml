@@ -1,43 +1,314 @@
 schema_version: 1
 
-# 断言期待文案。zh 为当前中文界面，en 留空。
+# 界面文案。zh、en、ja、ko 分别为中文、英文、日文、韩文界面。
 # 当前语言的值为空字符串或空列表时，读取会报错，不回退到另一种语言。
-# 找窗口和点按钮用的标题不在这里。
+# accuracy.window_title 同时用于窗口 Name 断言。
+# 仅有 Name、没有 auto_id 的按钮定位由 Page 传入这些键。
 
 texts:
   accuracy.window_title:
     zh: 误差分析
-    en: ""
+    en: Error Analysis
+    ko: 오차 분석
+    ja: "誤差分析"
+  accuracy.menu.toolbox:
+    zh: 工具箱(T)
+    en: Toolkit(T)
+    ko: 툴킷(T)
+    ja: "ツールキット(T)"
+  accuracy.menu.tool:
+    zh: 精度误差分析工具
+    en: Error Analysis Tool
+    ko: 오차 분석 도구
+    ja: "精度誤差分析ツール"
+  accuracy.menu.python_package:
+    zh: Python包管理工具
+    en: Python Package Manager
+    ko: Python 패키지 관리자
+    ja: "Pythonパッケージ管理ツール"
+  accuracy.nav.tool_intro:
+    zh: 工具介绍
+    en: Introduction
+    ko: 소개
+    ja: "ツール説明"
+  accuracy.nav.camera:
+    zh: 相机
+    en: Camera
+    ko: 카메라
+    ja: "カメラ"
+  accuracy.nav.robot:
+    zh: 机器人
+    en: Robot
+    ko: 로봇
+    ja: "ロボット"
+  accuracy.nav.extrinsic:
+    zh: 外参
+    en: Extrinsic parameters
+    ko: 외부 파라미터
+    ja: "外部パラメータ"
+  accuracy.nav.drift:
+    zh: 视觉系统漂移自校正
+    en: Auto-correct accuracy drift in vision system
+    ko: 비전 시스템의 정확도 드리프트 자동 보정
+    ja: "ドリフト自動補正"
+  accuracy.detailed_document:
+    zh: 详细文档
+    en: User manual
+    ko: 사용자 매뉴얼
+    ja: "ユーザーズマニュアル"
+  accuracy.previous_button:
+    zh: 上一步
+    en: Back
+    ko: 뒤로
+    ja: "戻る"
+  accuracy.next_button:
+    zh: 下一步
+    en: Next
+    ko: 다음
+    ja: "次へ"
+  accuracy.open_button:
+    zh: 打开
+    en: Open
+    ko: 열기
+    ja: "開く"
+  accuracy.back_button:
+    zh: 返回
+    en: Return
+
+    ko: 뒤로
+    ja: "戻る"
+  accuracy.start_making:
+    zh: 开始制作
+    en: Start
+
+    ko: 시작
+    ja: "作成"
+  accuracy.choice.yes:
+    zh: 是
+    en: "Yes"
+    ko: 예
+    ja: "はい"
+  accuracy.choice.no:
+    zh: 否
+    en: "No"
+    ko: 아니요
+    ja: "いいえ"
+  accuracy.choice.workpiece_near:
+    zh: 位置相近
+    en: Very close
+    ko: 매우 가까움
+    ja: "非常に近い"
+  accuracy.choice.workpiece_shift:
+    zh: 有明显的XYZ方向平移
+    en: "Translated along the\nX/Y/Z-direction"
+    ko: 'X/Y/Z 방향으로의
+    
+      명확한 평행이동이 있음'
+    ja: "X/Y/Z方向に沿った明ら\nかな並進がある"
+  accuracy.choice.workpiece_rotate:
+    zh: 有明显的旋转
+    en: Rotated
+    ko: 회전됨
+    ja: "明らかな回転がある"
+  accuracy.scene_prompt:
+    zh: 请根据现场实际情况进行如下选择：
+    en: "Please select the option that best describes the on-site situation:"
+    ko: 현장의 실제 상황에 따라 다음을 선택하십시오.
+    ja: "実際の現場における問題に基づいて以下の項目を選択してください："
+  accuracy.point_cloud_quality:
+    zh: 点云质量是否正常?
+    en: Is the point cloud quality good?
+    ko: 포인트 클라우드 품질이 좋은가요?
+    ja: "点群の品質は要件を満たしていますか？"
+  accuracy.suggested_check:
+    zh: 建议检查
+    en: Troubleshooting recommendations
+    ko: 문제 해결 권장 사항
+    ja: "トラブルシューティングに関する推奨事項"
+  accuracy.evaluate_factors:
+    zh:
+      - 评估影响因素
+      - 重新评估影响因素
+    en:
+      - Analyze possible causes
+      - Re-analyze possible causes
+    ko:
+    - 가능한 원인 분석
+    - 가능한 원인을 다시 분석
+    ja: ["考えられる原因を分析", "考えられる原因を再分析"]
+  accuracy.operation_method:
+    zh: 操作方法
+    en: Operating Instructions
+
+    ko: 작업 설명
+    ja: "操作説明"
+  accuracy.pose_data:
+    zh: 位姿数据
+    en: Pose data
+
+    ko: 포즈 데이터
+    ja: "位置姿勢データ"
+  accuracy.repeatability_table_headers:
+    zh: ["拍照次序", "标定板位姿数据"]
+    en: ["Capturing sequence", "Calibration board pose data"]
+    ko: ["캡처 순서", "캘리브레이션 보드 포즈 데이터"]
+    ja: ["撮影順序", "キャリブレーションボードの位置姿勢データ"]
+  accuracy.evaluation_result:
+    zh: 评估结果：
+    en: 'Analysis result:'
+
+    ko: '분석 결과:'
+    ja: "分析結果："
+  accuracy.evaluate_error:
+    zh: 评估误差
+    en: Analyze error
+
+    ko: 오차 분석
+    ja: "誤差を分析"
+  accuracy.deploy_wizard:
+    zh: 部署向导
+    en: Deployment wizard
+
+    ko: 배포 마법사
+    ja: "設定ツール"
+  accuracy.drift_compensation:
+    zh: 系统漂移自动补偿
+    en: System drift auto-compensation
+
+    ko: 시스템 드리프트 자동 보정
+    ja: "ドリフト自動補正"
+  accuracy.robot_model:
+    zh: 机器人型号
+    en: Robot model
+
+    ko: 로봇 모델
+    ja: "ロボット型番"
+  accuracy.deploy_method:
+    zh: 部署方法和机器人控制方式
+    en: Deployment method and robot control mode
+
+    ko: 배포 방법 및 로봇 제어 모드
+    ja: "導入方法とロボットの制御方式"
+  accuracy.build_project:
+    zh: 搭建工程获取标定板位姿
+    en: Build project to obtain calibration board poses
+    ko: 캘리브레이션 보드 포즈를 얻기 위한 프로젝트 구축
+    ja: "キャリブレーションボードの位置姿勢を取得するためのプロジェクトを作成"
+  accuracy.point_rotation_method:
+    zh: 使用围绕尖点旋转法进行检测
+    en: Check by rotating around a pinpoint
+
+    ko: 끝단점을 중심으로 회전하여 검사
+    ja: "先端を中心とした回転法によるチェック"
+  accuracy.eih_photo_position:
+    zh: EIH拍照点位置检测
+    en: Check with image-capturing position in EIH setup
+    ko: EIH 설정에서 이미지 캡처 위치를 확인
+    ja: "撮影経路点をチェック（EIHの場合）"
+  accuracy.fixed_grasp_point:
+    zh: 固定抓取点检测
+    en: Check with fixed pick point in ETH setup
+    ko: ETH 설정에서 픽 포인트 확인
+    ja: "固定把持位置をチェック（ETHの場合）"
+  accuracy.repeatability_method:
+    zh: 机器人携带相机从不同位置拍摄标定板
+    en: The robot carries the camera to capture images of the calibration board from different positions
+
+    ko: EIH(Eye-in-hand)를 통해 다양한 위치에서 캘리브레이션 보드의 이미지를 캡처하기
+    ja: "ロボットアームにカメラを搭載し、異なる位置からキャリブレーションボードを撮影"
+  accuracy.fixed_grasp_repeatability_method:
+    zh: 机器人携带标定板从不同位姿移动到固定抓取点
+    en: The robot carries the calibration board and moves to the fixed pick point from different poses
+    ko: ETH(Eye-to-hand)를 통해 다양한 포즈에서 고정된 픽 포인트로 이동하기
+    ja: "ロボット先端にキャリブレーションボードを搭載し、異なる位置から固定把持位置に移動"
+  accuracy.eih_extrinsic_page_title:
+    zh: EIH外参误差分析
+    en: Analyze extrinsic parameter error in EIH setup
+
+    ko: EIH 설정의 외부 파라미터 오차 분석
+    ja: "外部パラメータ誤差を分析（EIHの場合）"
+  accuracy.eth_extrinsic_page_title:
+    zh: ETH外参误差分析
+    en: Analyze extrinsic parameter error in ETH setup
+
+    ko: ETH 설정의 외부 파라미터 오차 분석
+    ja: "外部パラメータ誤差を分析（ETHの場合）"
+  accuracy.eih_operation_area_hint:
+    zh: 工作区域内不同位置
+    en: different positions in the workspace
+
+    ko: 작업 공간의 다른 위치
+    ja: "稼働空間内の他の位置で外部パラメータをチェック"
   accuracy.camera_home_cards:
     zh:
       - 检查相机内参
-    en: []
+    en:
+      - Check intrinsic parameters
+    ko:
+    - 내부 파라미터 검사
+    ja: ["内部パラメータをチェック"]
+  accuracy.camera_home_card_description:
+    zh: 相机内参精度很大程度影响外参及定位精度。如果项目对精度要求较高，请使用Mech-Eye Viewer中的高精度模式对相机内参进行检查，以保证后续的识别定位效果。
+    en: "The accuracy of the camera’s intrinsic parameters significantly impacts extrinsic parameter accuracy and positioning accuracy. If the project requires high accuracy, please select the high-accuracy mode in Mech-Eye Viewer to check the intrinsic parameters, which guarantees optimal positioning performance."
+    ko: "카메라의 내부 파라미터의 정확도는 외부 파라미터의 정확도와 위치 지정 정확도에 큰 영향을 미칩니다. 프로젝트에 높은 정확도가 필요한 경우, 최적의 위치 지정 성능을 보장하기 위해 Mech-Eye Viewer에서 고정밀 모드를 선택하여 카메라의 내부 파라미터에 대해 검사하십시오."
+    ja: "カメラの内部パラメータの精度は、外部パラメータの精度と位置決め精度に大きく影響します。高精度が要求されるプロジェクトでは、その後の認識と位置決め精度を確保するために、Mech-Eye Viewerで高精度モードを使用してカメラの内部パラメータをチェックしてください。"
   accuracy.robot_home_cards:
     zh:
       - DH参数检查
       - 机器人绝对精度检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check DH parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+    ko:
+    - DH 파라미터 확인
+    - 로봇 절대 정확도를 확인
+    - 로봇 반복 정확도 검사
+    ja: ["DHパラメータをチェック", "ロボットの絶対精度をチェック", "ロボットの繰返し精度をチェック"]
   accuracy.extrinsic_home_cards:
     zh:
       - - EIH外参误差评估
         - ETH外参误差评估
       - - EIH外参误差分析
         - ETH外参误差分析
-    en: []
+    en:
+      - - Analyze extrinsic parameter error in EIH setup
+        - Analyze extrinsic parameter error in ETH setup
+    ko:
+    - - EIH 설정의 외부 파라미터 오차 분석
+      - ETH 설정의 외부 파라미터 오차 분석
+    ja: [["外部パラメータ誤差を分析（EIHの場合）", "外部パラメータ誤差を分析（ETHの場合）"]]
   accuracy.drift_home_cards:
     zh:
       - - EIH视觉系统漂移自校正
         - 该功能可保障Eye in Hand场景中视觉系统长时间连续运行时的稳定性，减少后期维护成本。
       - - ETH视觉系统漂移自校正
         - 该功能可保障Eye to Hand场景中视觉系统长时间连续运行时的稳定性，减少后期维护成本。
-    en: []
+    en:
+      - - Auto-correct accuracy drift in EIH vision system
+        - This feature ensures the stability of the vision system during long-term continuous operation in an eye-in-hand (EIH) setup, thereby reducing maintenance costs.
+      - - Auto-correct accuracy drift in ETH vision system
+        - This feature ensures the stability of the vision system during long-term continuous operation in an eye-to-hand (ETH) setup, thereby reducing maintenance costs.
+
+    ko:
+    - - EIH 비전 시스템의 정확도 드리프트 자동 보정
+      - 이 기능은 EIH(Eye-in-Hand) 시나리오에서 장기간 연속 작동 시 비전 시스템의 안정성을 보장하여 유지 관리 비용을 절약할 수 있습니다.
+    - - ETH 비전 시스템의 정확도 드리프트 자동 보정
+      - 이 기능은 ETH(Eye-to-Hand) 시나리오에서 장기간 연속 작동 시 비전 시스템의 안정성을 보장하여 유지 관리 비용을 절약할 수 있습니다.
+    ja: [["ドリフト自動補正（EIH）", "Eye in Handの場合、この機能により、長時間連続運転中のビジョンシステムの安定性が確保され、メンテナンスコストの削減が可能となります。"], ["ドリフト自動補正（ETH）", "Eye to Handの場合、この機能により、長時間連続運転中のビジョンシステムの安定性が確保され、メンテナンスコストの削減が可能となります。"]]
   accuracy.eih_drift_page_title:
     zh: EIH视觉系统漂移自校正
-    en: ""
+    en: Auto-correct accuracy drift in EIH vision system
+
+    ko: EIH 비전 시스템의 정확도 드리프트 자동 보정
+    ja: "ドリフト自動補正（EIH）"
   accuracy.eth_drift_page_title:
     zh: ETH视觉系统漂移自校正
-    en: ""
+    en: Auto-correct accuracy drift in ETH vision system
+
+    ko: ETH 비전 시스템의 정확도 드리프트 자동 보정
+    ja: "ドリフト自動補正（ETH）"
   accuracy.eih_intro_steps:
     zh:
       - - 采集工位信息
@@ -48,7 +319,26 @@ texts:
         - 在各拍照点统计标定球位姿的重复精度，以确保获得准确可靠的漂移校正数据。
       - - 启用自校正功能
         - 获取机器人程序后，还需启用自校正功能，用于在实际生产过程中校正视觉系统漂移。
-    en: []
+    en:
+      - - Collect workstation data
+        - Collect the calibration board poses on different target object layers, facilitating the calculation of required image-capturing points.
+      - - Fasten calibration spheres
+        - Obtain the recommended locations to fasten the calibration spheres based on the calibration board's location and the recommended robot flange pose.
+      - - Validate image-capturing points
+        - Calculate the repeatability of calibration sphere poses from each image-capturing point to ensure accurate and reliable data for accuracy drift correction.
+      - - Enable auto-correction
+        - After obtaining the robot program, enable the auto-correction function to correct the accuracy drift of the vision system during actual production.
+
+    ko:
+    - - 워크스테이션 데이터 수집
+      - 다양한 대상 물체 층에서 캘리브레이션 보드의 포즈를 캡처하여 필요한 이미지 캡처 포인트를 계산하는 데 도움을 줍니다.
+    - - 캘리브레이션 구 고정
+      - 캘리브레이션 보드의 위치와 권장 로봇 플랜지 포즈를 기반으로 캘리브레이션 구를 고정하기 위한 권장 위치를 찾습니다.
+    - - 이미지 캡처 포인트 검증
+      - 정확도 드리프트 보정을 위해 각 이미지 캡처 포인트에서 캘리브레이션 구 포즈의 반복성을 계산하여 정확하고 신뢰할 수 있는 데이터를 확보하세요.
+    - - 자동 보정 활성화
+      - 로봇 프로그램을 얻은 후, 실제 생산 과정에서 비전 시스템의 정확도 드리프트를 보정하기 위해 자동 보정 기능도 활성화해야 합니다.
+    ja: [["セル情報を取得", "異なるワーク層のキャリブレーションボードの位置姿勢を取得し、必要なキャリブレーションボールの撮影経路点を計算するために使用します。"], ["キャリブレーションボールを固定", "キャリブレーションボードの位置情報と推奨されるロボットフランジの位置姿勢に基づいて、キャリブレーションボールを固定する推奨位置を取得します。"], ["撮影経路点を検証", "各撮影経路点から取得したキャリブレーションボールの位置姿勢の繰り返し精度を統計し、正確で信頼度の高いドリフト補正データを取得できるようにします。"], ["自動補正機能を有効化", "ロボットプログラムを取得した後、実際の生産中に発生するビジョンシステムのドリフトを補正するために、自動補正機能も有効にする必要があります。"]]
   accuracy.eth_intro_steps:
     zh:
       - - 采集工位信息
@@ -61,93 +351,636 @@ texts:
         - 导出机器人程序，供后续在生产过程中采集标定球位姿并生成漂移校正数据。
       - - 启用自校正功能
         - 在视觉工程中的“输出”或“路径规划”步骤中勾选“自动校正视觉系统漂移”参数，用于在实际生产过程中校正视觉系统的漂移。
-    en: []
+    en:
+      - - Collect workstation data
+        - Enter the workstation data such as the camera and calibration sphere to calculate the number and distribution of the image-capturing points for the calibration sphere.
+      - - Plan calibration sphere image-capturing points
+        - Generate the number and distribution of the image-capturing points for the calibration sphere based on workstation data.
+      - - Manually validate image-capturing points
+        - Manually move the robot to each image-capturing point to validate the repeatability of the calibration sphere.
+      - - Generate example program
+        - Export the robot program for collecting calibration sphere poses and generating drift correction data in subsequent production processes.
+      - - Enable auto-correction
+        - Select the Auto-Correct Accuracy Drift in Vision System parameter in the "Output" or the “Path Planning” Step of the vision project to correct the accuracy drift of the vision system during actual production.
+
+    ko:
+    - - 워크스테이션 데이터 수집
+      - 카메라 및 캘리브레이션 구 등의 워크스테이션 데이터를 설정하여 캘리브레이션 구의 이미지 캡처 포인트 수와 분포를 자동으로 계산합니다.
+    - - 캘리브레이션 구의 이미지 캡처 포인트 계획
+      - 워크스테이션 데이터를 기반으로 캘리브레이션 구의 이미지 캡처 포인트 수와 분포를 생성합니다.
+    - - 이미지 캡처 포인트 수동 검증
+      - 로봇을 각 이미지 캡처 포인트로 수동 이동시켜 캘리브레이션 구의 반복 위치 정밀도를 검증합니다.
+    - - 예제 프로그램 생성
+      - 후속 생산 과정에서 캘리브레이션 구 포즈를 수집하고 드리프트 보정 데이터를 생성하기 위한 로봇 프로그램을 내보냅니다.
+    - - 자동 보정 활성화
+      - 비전 프로젝트의 "출력" 또는 "경로 계획" 스텝에서 "비전 시스템의 정확도 드리프트 자동 보정" 파라미터를 선택하여 실제 생산 과정에서 비전 시스템의 정확도 드리프트를 보정합니다.
+    ja: [["セル情報を取得", "カメラやキャリブレーションボールなどのセル情報を入力して、キャリブレーションボールの撮影経路点の数と分布を計算します。"], ["キャリブレーションボールの撮影経路点を計画", "セル情報に基づいて、キャリブレーションボールの撮影経路点の数と分布を生成します。"], ["撮影経路点を手動で検証", "ロボットを各撮影経路点に手動で移動させ、キャリブレーションボールの繰り返し精度を検証します。"], ["サンプルプログラムを生成", "ロボットプログラムをエクスポートします。このプログラムは、後続の生産プロセスでキャリブレーションボールの位置姿勢を取得し、ドリフト補正データを生成するために使用されます。"], ["自動補正機能を有効化", "ビジョンプロジェクトの「出力」または「経路計画」ステップで「ドリフト自動補正」パラメータにチェックを入れると、実際の生産時にビジョンシステムのドリフトが補正されます。"]]
   accuracy.unsaved_solution_title:
     zh: 当前方案未保存
-    en: ""
+    en: The current solution is not saved
+
+    ko: 현재 솔루션이 저장되지 않았습니다.
+    ja: "現在のソリューションは保存されていません"
   accuracy.unsaved_solution_body:
     zh: 当前方案为临时方案，请先对该方案进行保存。
-    en: ""
+    en: The current solution is a temporary solution. Please save it first.
+
+    ko: 현재 솔루션은 임시 솔루션입니다. 먼저 솔루션을 저장하세요.
+    ja: "現在のソリューションは一時的なものですので、まずそれを保存してください。"
   accuracy.invalid_solution_title:
     zh: 当前方案无效
-    en: ""
+    en: The current solution is invalid
+
+    ko: 현재 솔루션은 유효하지 않습니다.
+    ja: "現在のソリューションは無効です"
   accuracy.invalid_solution_body:
     zh: 请打开已保存且包含受支持的相机采集步骤的方案。
-    en: ""
+    en: Open a saved solution containing a supported camera acquisition Step.
+
+    ko: 지원되는 카메라 획득 스텝이 포함된 저장된 솔루션을 여십시오.
+    ja: "保存済みで、対応する画像取得ステップを含むソリューションを開いてください。"
   accuracy.confirm_button:
     zh: 确定
-    en: ""
+    en: OK
+
+    ko: 확인
+    ja: "OK"
+  accuracy.pose_input_title:
+    zh: 位姿输入
+    en: Pose input
+    ko: 포즈 입력
+    ja: "位置姿勢の入力"
+  accuracy.pose_input_confirm_button:
+    zh: 确定
+    en: OK
+    ko: 확인
+    ja: "OK"
+  accuracy.cancel_button:
+    zh: 取消
+    en: Cancel
+    ko: 취소
+    ja: "キャンセル"
   accuracy.evaluate_again_label:
     zh: 评估影响因素
-    en: ""
+    en: Analyze possible causes
+    ko: 가능한 원인 분석
+    ja: "考えられる原因を分析"
   accuracy.dh_page_title:
     zh: DH参数检查
-    en: ""
+    en: Check DH parameters
+    ko: DH 파라미터 확인
+    ja: "DHパラメータをチェック"
   accuracy.absolute_accuracy_page_title:
     zh: 机器人绝对精度检查
-    en: ""
+    en: Check robot absolute accuracy
+    ko: 로봇 절대 정확도를 확인
+    ja: "ロボットの絶対精度をチェック"
   accuracy.repeatability_page_title:
     zh: 机器人重复精度检查
-    en: ""
+    en: Check robot repeatability
+    ko: 로봇 반복 정확도 검사
+    ja: "ロボットの繰返し精度をチェック"
+  accuracy.dh_explanation:
+    zh: |-
+      为什么要检查DH参数？
+      当机器人与视觉系统之间通过关节角进行通信时，如果真实机器人DH参数与仿真用的机器人DH参数不一致，会引入机器人精度误差。
+      需特别注意，协作机器人在出厂时往往会单独校准DH参数，会与机器人手册中的DH参数不一致。
+      什么时候会使用到DH参数？
+      例如：部分机器人的主控标定场景；仅接收机器人关节角信息的EIH场景；路径规划后发送某路径点的关节角信息至机器人的场景。
+      如何检查机器人DH参数是否有问题？
+      由于各机器人DH参数不同，可通过查询机器人手册来查看实际所用机器人的当前DH参数，同时还可查看机器人库中对应机器人的DH参数。
+      详见：机器人模型参数校验教程
+      如何解决此类问题？
+      1. 尽量避免使用关节角进行通信，使用机器人法兰位姿进行通信，会提高机器人精度。
+      2. 如果无法避免使用关节角信息，需要在检查DH参数后，修改机器人参数文件。
+    en: |-
+      Why is it necessary to check the DH parameters?
+      When communication between the robot and the vision system is implemented through joint positions, a mismatch between the DH parameters of the real robot and those of the simulated robot introduces errors in the absolute accuracy of the robot.
+      It is crucial to note that collaborative robots are often calibrated separately for DH parameters at the factory, leading to inconsistencies with the DH parameters in the robot manual.
+      Which scenarios require the DH parameter?
+      For instance, in scenarios where hand-eye calibration is performed under Master-Control of certain robots, EIH scenarios where only joint positions can be received, and scenarios where joint positions for a specific waypoint need to be sent to the robot after path planning.
+      How to verify the robot DH parameters?
+      Since DH parameters vary among robots, consult the robot manual to check the DH parameters of the specific robot in use. In addition, you can check the corresponding robot's DH parameters in the robot model library.
+      Refer to: Guide for Robot Model Parameter Verification
+      How to address related issues?
+      1. Try to avoid using joint positions for communication. Instead, using the robot's flange pose for communication will enhance the absolute accuracy of the robot.
+      2. If it is inevitable to use joint positions, modify the robot parameter file after verifying the DH parameters.
+    ja: |-
+      DHパラメータをチェックする理由は何ですか？
+      ロボットとビジョンシステム間で関節角度を介して通信が行われる場合、ロボット実機のDHパラメータと仮想ロボットのDHパラメータが一致していないと、ロボットの絶対精度に誤差が生じます。
+      協働ロボットは通常、出荷前にDHパラメータのために個別に補正されるため、これがロボット取扱説明書に記載されているDHパラメータと一致していない可能性があります。
+      DHパラメータはどのような場合で使用されますか？
+      Vizティーチングにより一部ロボットのハンド・アイ・キャリブレーションを実行する場合、ロボットから関節角度情報のみを受信する場合（EIHカメラ取り付け方法）、経路計画後に経路点の関節角度情報をロボットに送信する場合など。
+      ロボットのDHパラメータをチェックする方法は何ですか？
+      DHパラメータはロボットによって異なるため、使用中の特定のロボットのDHパラメータを確認するには、ロボット取扱説明書をご参照ください。また、ロボットモデルライブラリで対応するロボットのDHパラメータを確認できます。
+      詳細については、「ロボットモデルパラメータの検証方法」をご参照ください
+      ロボット実機と仮想ロボットのDHパラメータの不一致による誤差を解決する方法は何ですか？
+      1.関節角度の使用を避け、代わりにロボットのフランジ位置姿勢を通信に使用すると、ロボットの絶対精度が向上します。
+      2.関節角度の使用を避けることができない場合は、DHパラメータをチェックした後にロボットのパラメータファイルを修正してください。
+    ko: |-
+      DH 파라미터를 확인해야 하는 이유
+      관절 각도를 통해 로봇과 비전 시스템 간의 통신이 구현될 때, 실제 로봇의 DH 파라미터와 시뮬레이션 로봇의 DH 파라미터가 일치하지 않으면 로봇의 절대 정확도에 오차가 발생합니다.
+      협동 로봇은 종종 공장에서 DH 파라미터에 대해 별도로 보정되므로 로봇 매뉴얼의 DH 파라미터와 불일치가 발생합니다.
+      DH 파라미터가 사용되는 시나리오
+      예를 들어, 특정 로봇의 마스터 컨트롤 모드에서 핸드-아이 캘리브레이션을 수행하는 시나리오, 관절 각도만 수신할 수 있는 EIH 시나리오, 경로 계획 후 특정 웨이포인트에 대한 관절 각도를 로봇에 전송해야 하는 시나리오 등이 있습니다.
+      로봇 DH 파라미터를 검사하는 방법
+      DH 파라미터는 로봇마다 다르므로 로봇 설명서를 참조하여 사용 중인 특정 로봇의 DH 파라미터를 확인할 수 있습니다. 또한 로봇 모델 라이브러리에서 해당 로봇의 DH 파라미터를 확인할 수 있습니다.
+      참조: 로봇 모델 파라미터 검증 가이드
+      관련된 문제를 해결하는 방법
+      1. 관절 각도 대신 로봇 플랜지 포즈를 사용하여 통신을 수행하십시오.
+      2. 부득이하게 관절 각도를 사용해야 하는 경우에는 DH 파라미터를 검사한 후 로봇 파라미터 파일을 수정하십시오.
+  accuracy.absolute_zero_instruction:
+    zh: 检查机器人各轴零点，具体参考各品牌机器人零点检查方法。
+    en: Check the zero position of each axis. Refer to the manufacturer's instructions for checking zero positions on the specific robot in use.
+    ja: |-
+      ロボットの各軸の原点をチェックします。
+      原点をチェックする方法については、お使いのロボットの取扱説明書をご参照ください。
+    ko: 각 축의 영점 위치를 확인합니다. 사용 중인 특정 로봇의 영점 위치를 확인하려면 제조업체의 지침을 참조하십시오.
+  accuracy.absolute_move_instruction:
+    zh: 在工作区域内使用示教器控制机器人沿固定方向（例如X、Y方向）移动一段距离，移动完成后将该距离与机器人实际移动距离进行对比并测量差值。
+    en: Use the teach pendant to control the robot to move a certain distance along a fixed direction (e.g., X or Y-direction) in the workspace. After the movement, compare the theoretical distance with the actual distance the robot moved and measure the difference.
+    ja: ティーチペンダントを使用して、ロボットを稼働空間内の固定方向（例えばX方向やY方向）に沿って一定距離を移動させます。移動後、実際の移動距離と比較して差を計算します。
+    ko: "티치 펜던트를 사용하여 작업 공간에서 고정된 방향(예: X 또는 Y 방향)을 따라 특정 거리를 이동하도록 로봇을 제어합니다. 이동 후 이론적인 거리와 로봇이 이동한 실제 거리를 비교하여 그 차이를 측정합니다."
+  accuracy.absolute_rotate_steps:
+    zh: |-
+      1. 在机器人法兰末端安装尖点。
+
+      2. 将当前尖点TCP的坐标输入到示教器，作为机器人TCP。
+
+      3. 在工作区域中添加另一个尖点并将其固定好。
+
+      4. 使用示教器移动机器人，使其尖点与工作区域中的尖点精准接触（尖对尖）。
+
+      5. 使用示教器控制机器人以当前TCP为中心进行旋转，观察两尖点的重合情况和距离波动范围。
+    en: |-
+      1. Mount a pinpoint at the end of the robot.
+
+      2. Enter the coordinates of the current pinpoint on the teach pendant to set it as the TCP of the robot.
+
+      3. Mount and fasten another pinpoint in the robot workspace.
+
+      4. Move the robot using the teach pendant and make the robot TCP exactly touch the pinpoint in the workspace.
+
+      5. Rotate the robot end around the pinpoint, check if the two pinpoints are still in contact, and record the distance fluctuation range if the two pinpoints depart.
+    ja: |-
+      1.ロボット先端にTCP先端を取り付けます。
+
+      2.現在の先端のTCP座標をロボットTCPとしてティーチペンダントに入力します。
+
+      3.他の先端をロボットの稼働空間に追加し、固定します。
+
+      4.ティーチペンダントを使用してロボットを移動させ、ロボット先端が追加した他の先端と正確にタッチ（先端と先端がタッチ）させます。
+
+      5.ティーチペンダントを使用してロボットを現在のTCPを中心に回転させ、2つの先端の重なりと距離の変動範囲を確認します。
+    ko: |-
+      1. 로봇 플랜지 말단에 끝단점을 설치하십시오.
+
+      2. 현재 끝단점 TCP 좌표를 티치 펜던트에 입력하여 로봇의 TCP로 사용합니다.
+
+      3. 로봇 작업 공간에 또 다른 끝단점을 추가하고 고정시킵니다.
+
+      4. 티치 펜던트를 이용하여 로봇을 이동시켜 로봇 TCP가 작업 공간의 끝단점에 정확히 닿도록 하십시오.
+
+      5. 끝단점을 중심으로 로봇 끝을 회전시켜 두 끝단점이 여전히 접촉하고 있는지 확인하고 두 끝단점이 이탈하면 거리 변동 범위를 기록합니다.
+  accuracy.repeatability_home_steps:
+    zh:
+      - - 添加相机采集步骤
+        - 新建工程并添加“从相机获取图像”或“从线扫相机获取图像”步骤，或选择当前已打开工程中的相应步骤。然后在步骤参数区点击“选择相机”按钮，选择并连接相机。
+      - - 添加“计算标定板位姿并检查相机内参”步骤
+        - 添加“计算标定板位姿并检查相机内参”步骤，并与前面添加的相机采集步骤连接。
+      - - 添加“输出”步骤
+        - 添加“输出”步骤，在端口类型参数中选择“抓取类视觉结果”，并将“计算标定板位姿并检查相机内参”步骤与“输出”步骤连接，用于输出计算后的标定板位姿。
+      - - 运行工程并查看结果
+        - 运行工程，在底部日志栏中查看标定板位姿的计算结果。
+    en:
+      - - Add the camera acquisition Step
+        - Create a new project and add the "Capture Images from Camera" or "Capture Images from Line Scan Camera" Step, or select the Step in an opened project. Then click the "Select camera" button in the Step Parameters panel to select and connect the camera.
+      - - Add Step "Calc Calibration Board Pose and Check Camera Intrinsic Parameters"
+        - Add the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step and connect it with the camera acquisition Step added previously.
+      - - Add the "Output" step
+        - Add the "Output" Step, set Port Type to "Vision results for picking", and connect the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step with the "Output" Step to output the calculated pose of the calibration board.
+      - - Run project and check result
+        - Run the project and check the calculation result of the calibration board pose in the Log panel at the bottom.
+    ja:
+      - - カメラ取得ステップを追加
+        - プロジェクトを新規作成し、「カメラから画像を取得」または「ラインスキャンカメラから画像を取得」ステップを追加します。もしくは、現在開かれているプロジェクトでこのステップを選択し、ステップパラメータで「カメラを選択」をクリックし、カメラを選択して接続します。
+      - - "「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップを追加"
+        - "「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップを追加し、先に追加したカメラ取得ステップに接続します。"
+      - - "「出力」ステップを追加"
+        - "「出力」ステップを追加し、ポートタイプのパラメータで「把持型のビジョン結果」を選択します。そして「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップと「出力」ステップを接続して、計算されたキャリブレーションボードの位置姿勢を出力します。"
+      - - プロジェクトを実行して結果を表示
+        - プロジェクトを実行し、下部のログバーにキャリブレーションボードの位置姿勢の計算結果を確認します。
+    ko:
+      - - 카메라 이미지 획득 스텝 추가
+        - 새 프로젝트를 만들고 "카메라에서 이미지 캡처" 또는 "라인스캔 카메라에서 이미지 캡처" 스텝을 추가하거나, 현재 열려 있는 프로젝트에서 해당 스텝을 선택합니다. 그런 다음 스텝 파라미터 패널에서 "카메라 선택" 버튼을 클릭하여 카메라를 선택하고 연결합니다.
+      - - "\"캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사\" 스텝 추가"
+        - "\"캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사\" 스텝을 추가하고 앞서 추가한 카메라 이미지 획득 스텝과 연결합니다."
+      - - "\"출력\" 스텝을 추가하기"
+        - "‘출력’ 스텝을 추가하고, 포트 유형을 ‘피킹용 비전 결과’로 설정한 후, ‘캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사’ 스텝을 ‘출력’ 스텝과 연결하여 캘리브레이션 보드의 계산된 포즈를 출력하십시오."
+      - - 프로젝트 실행 및 결과 확인
+        - 프로젝트를 실행하고 하단의 로그 패널에서 캘리브레이션 보드 포즈의 계산 결과를 확인하십시오.
+  accuracy.repeatability_operation_steps:
+    zh: |-
+      1. 机器人第一次拍照时的位置记作A点，并在该点运行工程，获取并记录相机坐标系下的标定板位姿。
+
+      2. 通过示教器移动真实机器人至抓取过程中拍照点前后的其他位置，且建议移动过程中存在平移或旋转。
+
+      3. 通过示教器移动机器人至A点，获取并记录标定板位姿。
+
+      4. 重复第二步和第三步获取并记录更多的标定板位姿，上述获取到的位姿将用于机器人重复精度检查。
+    en: |-
+      1. Record the position where the camera captures the image for the first time as point A and run the project at that point. Then obtain and record the calibration board pose in the camera reference frame.
+
+      2. Use the teach pendant to move the robot to another position next to the image-capturing point in the robot picking path. It is recommended to include both translation and rotation in the movement.
+
+      3. Use the teach pendant to move the robot to point A. Then obtain and record the calibration board pose.
+
+      4. Repeat steps 2 and 3 to obtain and record more calibration board poses. The poses obtained with the steps above will be used to check the robot repeatability.
+    ja: |-
+      1.初回の撮影経路点をポイントAとして記録し、その位置でプロジェクトを実行し、カメラ座標系におけるキャリブレーションボードの位置姿勢を取得して記録します。
+
+      2.ティーチペンダントでロボット実機を、把持中に撮影経路点の前後の別の位置に移動させ、移動中に並進や回転があることを推奨します。
+
+      3.ティーチペンダントでロボットをポイントAに移動させ、キャリブレーションボードの位置姿勢を取得して記録します。
+
+      4.手順2と3を繰り返し、さらにキャリブレーションボードの位置姿勢を取得し、記録します。これらの手順で取得したキャリブレーションボードの位置姿勢は、ロボットの繰返し精度をチェックするために使用されます。
+    ko: |-
+      1. 첫 번째 사진을 찍을 때 로봇의 위치는 A 지점으로 기록되며, 이 지점에서 프로젝트가 실행되어 카메라 기준 좌표계에서 캘리브레이션 보드 포즈를 획득하고 기록합니다.
+
+      2. 티치 펜던트를 사용하여 로봇 피킹 경로의 이미지 캡처 지점 옆에 있는 다른 위치로 로봇을 이동합니다. 이동에 변환과 회전을 모두 포함하는 것이 좋습니다.
+
+      3. 티치 펜던트를 사용하여 로봇을 A 지점으로 이동합니다. 그런 다음 캘리브레이션 보드 포즈를 얻어 기록합니다.
+
+      4. 더 많은 캘리브레이션 보드 포즈를 얻고 기록하려면 2단계와 3단계를 반복합니다. 위 단계를 통해 얻은 포즈는 로봇의 반복성 정확도를 확인하는 데 사용됩니다.
+  accuracy.fixed_grasp_repeatability_operation_steps:
+    zh: |-
+      1. 将机器人第一次抓取的位置记作A点，并在该点运行工程来获取并记录相机坐标系下的标定板位姿。
+
+      2. 通过示教器移动真实机器人至抓取过程中拍照点前后的其他位置，且建议移动过程中存在平移或旋转。
+
+      3. 通过示教器移动机器人至A点，获取并记录标定板位姿。
+
+      4. 重复第二步和第三步获取并记录更多的标定板位姿，上述获取到的位姿将用于机器人重复精度检查。
+    en: |-
+      1. Record the position where the robot performs picking for the first time as point A and run the project at that point. Then obtain and record the calibration board pose in the camera reference frame.
+
+      2. Use the teach pendant to move the real robot to another position from which the robot can reach point A. It is recommended to include both translation and rotation in the movement.
+
+      3. Use the teach pendant to move the robot to point A. Then obtain and record the calibration board pose.
+
+      4. Repeat steps 2 and 3 to obtain and record more calibration board poses. The poses obtained with the steps above will be used to check the robot repeatability.
+    ko: |-
+      1. 로봇이 처음으로 피킹을 하는 위치를 A지점으로 기록하고, 그 지점에서 프로젝트를 실행합니다. 그런 다음 카메라 기준 좌표계에서 캘리브레이션 보드 포즈를 얻어 기록합니다.
+
+      2. 티치 펜던트를 사용하여 실제 로봇을 로봇이 A 지점에 도달할 수 있는 다른 위치로 이동합니다. 이동에 병진 및 회전을 모두 포함하는 것이 좋습니다.
+
+      3. 티치 펜던트를 사용하여 로봇을 A 지점으로 이동합니다. 그런 다음 캘리브레이션 보드 포즈를 얻어 기록합니다.
+
+      4. 더 많은 캘리브레이션 보드 포즈를 얻고 기록하려면 2단계와 3단계를 반복합니다. 위 단계를 통해 얻은 포즈는 로봇의 반복성을 확인하는 데 사용됩니다.
+    ja: |-
+      1.最初の把持位置をポイントAとして記録し、その位置でプロジェクトを実行します。次に、カメラ座標系におけるキャリブレーションボードの位置姿勢を取得し記録します。
+
+      2.ティーチペンダントでロボット実機を、把持中に撮影経路点の前後の別の位置に移動させ、移動中に並進や回転があることを推奨します。
+
+      3.ティーチペンダントでロボットをポイントAまで移動させ、キャリブレーションボードの位置姿勢を取得して記録します。
+
+      4.手順2と3を繰り返し、さらにキャリブレーションボードの位置姿勢を取得し、記録します。これらの手順で取得したキャリブレーションボードの位置姿勢は、ロボットの繰返し精度を確認するために使用されます。
   accuracy.intrinsic_steps:
     zh:
       - 连接相机
       - 打开“内参工具”
       - 检查相机内参
       - 查看检查结果
-    en: []
+    en:
+      - Connect camera
+      - Open intrinsic parameter tool
+      - Check intrinsic parameters
+      - Check result
+    ko:
+    - 카메라 연결
+    - 내부 파라미터 도구 열기
+    - 내부 파라미터 검사
+    - 결과 확인
+    ja: ["カメラを接続", "内部パラメータツールを開く", "内部パラメータをチェック", "結果を表示"]
+  accuracy.intrinsic_step_descriptions:
+    zh:
+      - 启动Mech-Eye Viewer，然后选择正确的相机并连接。
+      - 在Mech-Eye Viewer的菜单栏-工具内找到“内参工具”并打开，位置如图所示。
+      - 按照Mech-Eye Viewer“内参工具”的步骤检查内参。
+      - 根据检查结果及提示进行优化。
+    en:
+      - Open Mech-Eye Viewer and choose the camera in use to connect.
+      - 'Click Tools in the menu bar of Mech-Eye Viewer and then select "Intrinsic Parameter Tool" to open the tool, as shown in the right figure.'
+      - 'Follow the steps suggested in "Intrinsic Parameter Tool" of Mech-Eye Viewer to check intrinsic parameters.'
+      - Improve the accuracy according to the check result and suggestions.
+    ko:
+      - Mech-Eye Viewer을(를) 열고 연결에 사용 중인 카메라를 선택하십시오.
+      - 'Mech-Eye Viewer의 메뉴 바에서 도구를 클릭한 후 "내부 파라미터 도구"를 선택하면 오른쪽 그림과 같이 도구가 열립니다.'
+      - 'Mech-Eye Viewer의 "내부 파라미터 도구"의 스텝에 따라 내부 파라미터를 확인하십시오.'
+      - 확인 결과 및 제안 사항에 따라 정확도를 향상시키십시오.
+    ja:
+      - Mech-Eye Viewerを起動し、使用するカメラを選択して接続します。
+      - Mech-Eye Viewerでは、メニューバーの「ツール」タブから「内部パラメータツール」を開きます。
+      - Mech-Eye Viewerの「内部パラメータツール」の指示に従って内部パラメータをチェックします。
+      - チェック結果と指示に従って最適化します。
   accuracy.intrinsic_camera_word:
     zh: 相机
-    en: ""
+    en: camera
+    ko: 카메라
+    ja: "カメラ"
   accuracy.intrinsic_tool_word:
     zh: 内参工具
-    en: ""
+    en: Intrinsic Parameter Tool
+    ko: 내부 파라미터 도구
+    ja: "内部パラメータツール"
   accuracy.intrinsic_check_word:
     zh: 检查
-    en: ""
+    en: check
+    ko: 검사
+    ja: "チェック"
   accuracy.intrinsic_result_word:
     zh: 结果
-    en: ""
+    en: result
+    ko: 결과
+    ja: "結果"
   accuracy.absolute_recommendations:
     zh:
       - 机器人绝对精度是影响识别和抓取精度的主要因素。
       - "1. 当通过前序步骤检测到的机器人绝对精度无法满足需求时，请优先联系机器人厂家进行精度校正。\n2. 若机器人厂家无法进行精度校正或校正后精度仍然无法满足要求，可尝试在不同位置制作不同的点云模板，或示教不同的抓取点，来补偿机器人绝对精度。"
-    en: []
+    en:
+      - Absolute accuracy is the primary factor influencing the accuracy of recognition and picking.
+      - '1. If the robot''s absolute accuracy, as determined by the previously outlined steps, cannot meet the requirements, please contact the robot manufacturer for accuracy correction first.
+      
+        2. If the robot manufacturer is unable to rectify the accuracy or the corrected accuracy still cannot meet the requirements, consider creating different point cloud models at different positions or jogging the robot to record different pick points to compensate for the robot''s absolute accuracy.'
+
+    ko:
+    - 로봇의 절대 정확도는 인식과 피킹의 정확도에 영향을 미치는 주요 요소입니다.
+    - '1. 앞서 설명한 스텝에 따라 결정된 로봇의 절대 정확도가 요구 사항을 충족할 수 없는 경우 먼저 로봇 제조업체에 문의하여 정확도 수정을 요청하십시오.
+    
+      2. 로봇 제조업체가 정확도를 수정할 수 없거나 수정된 정확도가 여전히 요구 사항을 충족할 수 없는 경우 다양한 위치에서 다양한 포인트 클라우드 모델을 생성하거나 로봇을 티칭하여 다양한 픽 포인트를 기록하여 로봇의 절대 정확도를 보상하는 것을 시도해 보십시오.'
+    ja: ["ロボットの絶対精度は、認識精度と把持精度に影響する主な要因です。", "1.前の手順で検出されたロボットの絶対精度が要件を満たさない場合は、まずロボットメーカーに連絡して精度補正を行ってください。\n2.もしメーカーが補正を行えない場合や補正後に要件を満たさない場合は、異なる位置で異なる点群モデルを作成するか、異なる把持位置姿勢をティーチングすることで、ロボットの絶対精度を補正できます。"]
   accuracy.eth_title_prefix:
     zh: ETH外参误差
-    en: ""
+    en: Analyze extrinsic parameter error in ETH
+
+    ko: ETH 외부 파라미터 오차 분석
+    ja: "ETHの場合、外部パラメータ誤差を分析"
   accuracy.eth_operation_point_cloud:
     zh: 同步机器人位姿，获取包含标定板点云的场景点云
-    en: ""
+    en: Synchronize the pose of the real robot and obtain the scene point cloud containing the calibration board point cloud
+
+    ko: 실제 로봇의 포즈를 동기화하고 캘리브레이션 보드 포인트 클라우드가 포함된 장면 포인트 클라우드를 얻습니다.
+    ja: "ロボット実機の位置姿勢を同期させ、キャリブレーションボードの点群を含むシーンの点群を取得"
   accuracy.eth_operation_virtual_tcp:
     zh: 创建标定板的虚拟TCP
-    en: ""
+    en: Create virtual TCP on the calibration board
+
+    ko: 캘리브레이션 보드에 가상 TCP 생성
+    ja: "キャリブレーションボードの仮想TCPを作成"
   accuracy.eth_operation_other_area:
     zh: 工作区域内其他位置外参评估
-    en: ""
+    en: Check extrinsic parameters at other positions in the workspace
+
+    ko: 작업 공간의 다른 위치에서 외부 파라미터 평가
+    ja: "稼働空間内の他の位置で外部パラメータをチェック"
   accuracy.eth_recommendation_heading:
     zh: 如果外参精度误差较大，请参考以下建议：
-    en: ""
+    en: 'If the error of the extrinsic parameters is unacceptable, please refer to the following recommendations:'
+
+    ko: 외부 파라미터의 오차가 허용되지 않는 경우 다음 권장 사항을 참조하십시오.
+    ja: "外部パラメータの精度誤差が大きい場合は、以下のアドバイスをご参照ください。"
+  accuracy.eih_project_steps:
+    zh:
+      - - 添加相机采集步骤
+        - 新建工程并添加“从相机获取图像”或“从线扫相机获取图像”步骤，或选择当前已打开工程中的相应步骤。然后在步骤参数区点击“选择相机”按钮，选择并连接相机。
+      - - 添加“计算标定板位姿并检查相机内参”步骤
+        - 添加“计算标定板位姿并检查相机内参”步骤，并与前面添加的相机采集步骤连接。
+      - - 添加“位姿变换”步骤
+        - 添加“位姿变换”步骤，并选择“CameraToRobot”转换方式。将“计算标定板位姿并检查相机内参”步骤与此步骤连接。
+      - - 添加“输出”步骤
+        - 添加“输出”步骤，在端口类型参数中选择“抓取类视觉结果”，并将“计算标定板位姿并检查相机内参”步骤与“输出”步骤连接，用于输出计算后的标定板位姿。
+      - - 运行工程并查看结果
+        - 运行工程，在底部日志栏中查看标定板位姿的计算结果。
+    en:
+      - - Add the camera acquisition Step
+        - Create a new project and add the "Capture Images from Camera" or "Capture Images from Line Scan Camera" Step, or select the Step in an opened project. Then click the "Select camera" button in the Step Parameters panel to select and connect the camera.
+      - - Add Step "Calc Calibration Board Pose and Check Camera Intrinsic Parameters"
+        - Add the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step and connect it with the camera acquisition Step added previously.
+      - - Add Step "Transform Poses"
+        - Add the "Transform Poses" Step and set Transformation Type to "CameraToRobot". Then connect the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step with this Step.
+      - - Add the "Output" step
+        - Add the "Output" Step, set Port Type to "Vision results for picking", and connect the "Calc Calibration Board Pose and Check Camera Intrinsic Parameters" Step with the "Output" Step to output the calculated pose of the calibration board.
+      - - Run project and check result
+        - Run the project and check the calculation result of the calibration board pose in the Log panel at the bottom.
+    ko:
+      - - 카메라 이미지 획득 스텝 추가
+        - 새 프로젝트를 만들고 "카메라에서 이미지 캡처" 또는 "라인스캔 카메라에서 이미지 캡처" 스텝을 추가하거나, 현재 열려 있는 프로젝트에서 해당 스텝을 선택합니다. 그런 다음 스텝 파라미터 패널에서 "카메라 선택" 버튼을 클릭하여 카메라를 선택하고 연결합니다.
+      - - '"캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사" 스텝 추가'
+        - '"캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사" 스텝을 추가하고 앞서 추가한 카메라 이미지 획득 스텝과 연결합니다.'
+      - - '"포즈 변환" 스텝 추가'
+        - '"포즈 변환" 스텝을 추가하고 변환 유형을 "CameraToRobot"으로 설정합니다. 그런 다음 "캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사" 스텝을 이 스텝에 연결합니다.'
+      - - '"출력" 스텝을 추가하기'
+        - '‘출력’ 스텝을 추가하고, 포트 유형을 ‘피킹용 비전 결과’로 설정한 후, ‘캘리브레이션 보드 포즈 계산 및 카메라 내부 파라미터 검사’ 스텝을 ‘출력’ 스텝과 연결하여 캘리브레이션 보드의 계산된 포즈를 출력하십시오.'
+      - - 프로젝트 실행 및 결과 확인
+        - 프로젝트를 실행하고 하단의 로그 패널에서 캘리브레이션 보드 포즈의 계산 결과를 확인하십시오.
+    ja:
+      - - カメラ取得ステップを追加
+        - プロジェクトを新規作成し、「カメラから画像を取得」または「ラインスキャンカメラから画像を取得」ステップを追加します。もしくは、現在開かれているプロジェクトでこのステップを選択し、ステップパラメータで「カメラを選択」をクリックし、カメラを選択して接続します。
+      - - 「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップを追加
+        - 「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップを追加し、先に追加したカメラ取得ステップに接続します。
+      - - 「位置姿勢を変換」ステップを追加
+        - 「位置姿勢を変換」ステップを追加し、変換方法を「CameraToRobot」に設定します。その後、「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップをこのステップにつなぎます。
+      - - 「出力」ステップを追加
+        - 「出力」ステップを追加し、ポートタイプのパラメータで「把持型のビジョン結果」を選択します。そして「キャリブレーションボードの位置姿勢の計算とカメラの内部パラメータのチェック」ステップと「出力」ステップを接続して、計算されたキャリブレーションボードの位置姿勢を出力します。
+      - - プロジェクトを実行して結果を表示
+        - プロジェクトを実行し、下部のログバーにキャリブレーションボードの位置姿勢の計算結果を確認します。
+  accuracy.eih_operation_steps:
+    zh: 机器人携带相机移动至工作区域内不同位置（建议移动过程中存在平移或旋转），然后通过运行工程采集图像，记录标定板位姿数据，用于EIH外参误差评估。
+    en: The robot carries the camera and moves to different positions in the workspace. It is recommended to include both translation and rotation in the movement. The camera will capture images after the project is run, and then the pose data of the calibration board will be recorded and used to analyze the extrinsic parameter error.
+    ko: 카메라가 장착된 로봇은 작업 공간의 다양한 위치로 이동합니다. 이동 과정에는 평행이동과 회전을 모두 포함하는 것이 좋습니다. 카메라는 프로젝트가 실행된 후 이미지를 캡처한 다음 캘리브레이션 보드의 포즈 데이터를 기록하고 외부 파라미터 오차를 분석하는 데 사용합니다.
+    ja: ロボットアームにカメラを搭載し、稼働空間の異なる位置に移動します（移動中に並進や回転があることが推奨される）。カメラはプロジェクト実行後に画像を撮影し、キャリブレーションボードの位置姿勢データを記録します。EIHの場合、外部パラメータ誤差を分析するために使用されます。
+  accuracy.eih_table_headers:
+    zh: ["拍照次序", "标定板位姿数据"]
+    en: ["Capturing sequence", "Calibration board pose data"]
+    ko: ["캡처 순서", "캘리브레이션 보드 포즈 데이터"]
+    ja: ["撮影順序", "キャリブレーションボードの位置姿勢データ"]
+  accuracy.eth_project_steps:
+    zh:
+      - - 添加相机采集步骤
+        - 新建工程并添加“从相机获取图像”或“从线扫相机获取图像”步骤，或选择当前已打开工程中的相应步骤。然后在步骤参数区点击“选择相机”按钮，选择并连接相机。
+      - - 添加“路径规划”步骤
+        - 添加“路径规划”步骤，将“从相机获取图像”步骤的“彩色点云”输出端口或“从线扫相机获取图像”步骤的“点云”输出端口连接至“路径规划”步骤的“碰撞点云”输入端口。
+      - - 添加“快捷创建位姿”步骤
+        - 添加“快捷创建位姿”步骤，并将位姿输出端口连接至“路径规划”步骤的位姿输入端口。
+      - - 进入仿真界面
+        - 从“路径规划”步骤点击“配置向导”进入三维仿真空间。
+    en:
+      - - Add the camera acquisition Step
+        - Create a new project and add the "Capture Images from Camera" or "Capture Images from Line Scan Camera" Step, or select the Step in an opened project. Then click the "Select camera" button in the Step Parameters panel to select and connect the camera.
+      - - Add Step "Path Planning"
+        - Add the "Path Planning" Step. Connect the Colored Point Cloud output port of the "Capture Images from Camera" Step or the Point Cloud output port of the "Capture Images from Line Scan Camera" Step with the Collision Point Cloud input port of the "Path Planning" Step.
+      - - Add Step "Easy Create Poses"
+        - Add the "Easy Create Poses" Step and connect the Poses output port with the Vision Points input port of the "Path Planning" Step.
+      - - Enter the simulation interface
+        - Click "Config wizard" in Step Parameters of the "Path Planning" Step to enter the 3D simulation area.
+    ko:
+      - - 카메라 이미지 획득 스텝 추가
+        - 새 프로젝트를 만들고 "카메라에서 이미지 캡처" 또는 "라인스캔 카메라에서 이미지 캡처" 스텝을 추가하거나, 현재 열려 있는 프로젝트에서 해당 스텝을 선택합니다. 그런 다음 스텝 파라미터 패널에서 "카메라 선택" 버튼을 클릭하여 카메라를 선택하고 연결합니다.
+      - - '"경로 계획" 스텝 추가'
+        - '"경로 계획" 스텝을 추가합니다. "카메라에서 이미지 캡처" 스텝의 "컬러 포인트 클라우드" 출력 포트 또는 "라인스캔 카메라에서 이미지 캡처" 스텝의 "포인트 클라우드" 출력 포트를 "경로 계획" 스텝의 "충돌 포인트 클라우드" 입력 포트에 연결합니다.'
+      - - '"포즈를 빠르게 만들기" 스텝 추가'
+        - '"포즈를 빠르게 만들기" 스텝을 추가하고 포즈 출력 포트를 "경로 계획" 스텝의 비전 포인트 입력 포트와 연결합니다.'
+      - - 시뮬레이션 인터페이스로 들어가기
+        - '"경로 계획" 스텝의 "구성 마법사"를 클릭하여 3D 시뮬레이션 영역에 들어갑니다.'
+    ja:
+      - - カメラ取得ステップを追加
+        - プロジェクトを新規作成し、「カメラから画像を取得」または「ラインスキャンカメラから画像を取得」ステップを追加します。もしくは、現在開かれているプロジェクトでこのステップを選択し、ステップパラメータで「カメラを選択」をクリックし、カメラを選択して接続します。
+      - - 「経路計画」ステップを追加
+        - 「経路計画」ステップを追加し、「カメラから画像を取得」ステップのカラー点群の出力ポート、または「ラインスキャンカメラから画像を取得」ステップの点群の出力ポートを、「経路計画」ステップの衝突点群の入力ポートに接続します。
+      - - 「位置姿勢をクイック作成」ステップを追加
+        - 「位置姿勢をクイック作成」ステップを追加し、位置姿勢の出力ポートを「経路計画」ステップの位置姿勢の入力ポートにつなぎます。
+      - - 仮想空間に入る
+        - 「経路計画」ステップから「設定ツール」をクリックして仮想空間に入ります。
+  accuracy.eth_operation_steps:
+    zh:
+      - |-
+        1. 从“路径规划”步骤点击“打开编辑器”进入三维仿真空间中。
+
+        2. 将真实机器人位姿同步至“路径规划”工具中，以保证仿真界面中机器人与真实机器人位姿相同。
+
+        3. 点击“仿真”按钮，可将含有标定板的场景点云进行可视化显示（点击“仿真”后的相关报错信息可忽略）。
+      - |-
+        1. 在“路径规划工具”的资源列表中添加末端工具。
+
+        2. 在三维仿真空间中观察末端工具的显示，调整参数使TCP与标定板圆心重合（位姿的X、Y轴与圆心十字重合，XOY平面与标定板平面重合）。
+
+        3. 输入名称后点击确定，完成虚拟TCP创建。
+      - |-
+        1. 操作真实机器人至工作区域其他位置。
+
+        2. 将真实机器人位姿同步至“路径规划”工具中，以保证仿真界面中机器人与真实机器人位姿相同。
+
+        3. 点击“仿真”按钮，获取新的标定板和场景点云。
+
+        4. 观察上一步中添加的虚拟TCP与标定板圆心是否重合。
+    en:
+      - |-
+        1. Click "Open the editor" in Step Parameters panel of "Path Planning" to enter the simulation interface.
+
+        2. Synchronize the pose of the real robot with that of the simulated robot in the "Path Planning" Step, so that the poses of the simulated robot in the 3D simulation area and the real robot will be the same.
+
+        3. Click the "Simulate" button to visualize the scene point cloud containing the calibration board. (Please ignore the error message after clicking "Simulate".)
+      - |-
+        1. Add an end tool to the resources in the path planning tool.
+
+        2. Check the visualization of the end tool in the 3D simulation area, and adjust the parameters to make the TCP coincide with a circle center on the calibration board (the pose axis should coincide with the cross in the circle and the XOY plane should be closely aligned with the calibration plane).
+
+        3. Enter a tool name and click OK to finish creating the virtual TCP.
+      - |-
+        1. Move the real robot using the teach pendant to other positions in the workspace.
+
+        2. Synchronize the pose of the real robot with that of the simulated robot in the "Path Planning" Step, so that the poses of the simulated robot in the 3D simulation area and the real robot will be the same.
+
+        3. Click the "Simulate" button to obtain the new scene point cloud containing the calibration board.
+
+        4. Check if the virtual TCP added previously coincides with the circle center on the calibration board.
+    ko:
+      - |-
+        1. "경로 계획"의 스텝 파라미터 패널에서 "편집기 열기"를 클릭하여 3D 시뮬레이션 인터페이스로 들어갑니다.
+
+        2. "경로 계획" 스텝에서 실제 로봇의 포즈와 시뮬레이션 로봇의 포즈를 동기화하여 3D 시뮬레이션 영역의 시뮬레이션 로봇과 실제 로봇의 포즈가 동일하도록 합니다.
+
+        3. "시뮬레이션" 버튼을 클릭하여 캘리브레이션 보드가 포함된 장면 포인트 클라우드를 시각화합니다("시뮬레이션"을 클릭한 후 관련 오류 메시지는 무시하십시오).
+      - |-
+        1. 경로 계획 도구의 리소스에 말단장치를 추가합니다.
+
+        2. 3D 시뮬레이션 영역에서 말단장치의 시각화를 확인하고 TCP가 캘리브레이션 보드의 원 중심과 일치하도록 파라미터를 조정합니다(포즈 축은 원의 십자와 일치해야 하며 XOY 평면은 캘리브레이션 보드 평면과 밀접하게 정렬됨).
+
+        3. 도구 이름을 입력하고 확인을 클릭하면 가상 TCP 생성이 완료됩니다.
+      - |-
+        1. 티치 펜던트를 사용하여 실제 로봇을 작업 공간의 다른 위치로 이동합니다.
+
+        2. "경로 계획" 스텝에서 실제 로봇의 포즈와 시뮬레이션 로봇의 포즈를 동기화하여 3D 시뮬레이션 영역의 시뮬레이션 로봇과 실제 로봇의 포즈가 동일하도록 합니다.
+
+        3. "시뮬레이션" 버튼을 클릭하여 캘리브레이션 보드가 포함된 새로운 장면 포인트 클라우드를 얻습니다.
+
+        4. 이전에 추가한 가상 TCP가 캘리브레이션 보드의 원 중심과 일치하는지 확인합니다.
+    ja:
+      - |-
+        1.「経路計画」ステップから「経路計画設定ツールを開く」をクリックし、仮想空間に入ります。
+
+        2.「経路計画」ステップのツールにロボット実機の位置姿勢を同期させ、仮想空間の仮想ロボットがロボット実機と同じ位置姿勢にあることを確認します。
+
+        3.「シミュレート」ボタンをクリックし、キャリブレーションボードを含むシーンの点群を可視化します（「シミュレート」をクリックした後のエラーメッセージは無視できます）。
+      - |-
+        1.「経路計画設定ツール」のリソースにロボットハンドを追加します。
+
+        2.仮想空間でロボットハンドの表示を確認し、TCPがキャリブレーションボードの白い円の中心と一致するようにパラメータを調整します（位置姿勢のX軸とY軸は円の中心の十字と一致し、XOY平面はキャリブレーションボードの平面と一致する必要があります)。
+
+        3.名前を入力し、「OK」をクリックして仮想TCPの作成を完了します。
+      - |-
+        1.ティーチペンダントでロボット実機を稼働空間の他の位置に移動させます。
+
+        2.ロボット実機の位置姿勢を「経路計画」ツールに同期させ、仮想空間の仮想ロボットとロボット実機の位置姿勢が同じになるようにします。
+
+        3.「シミュレート」ボタンをクリックし、新しいキャリブレーションボードとシーンの点群を取得します。
+
+        4.前の手順で追加した仮想TCPがキャリブレーションボード上の白い円の中心と一致しているか確認します。
+  accuracy.eth_recommendations:
+    zh:
+      - 如果外参精度误差较大，请参考以下建议：
+      - "1. 外参精度主要受机器人绝对精度影响，请检查机器人绝对精度。\n2. 可尝试在不同位置制作不同的点云模板，或示教不同的抓取点，来补偿机器人绝对精度。"
+    en:
+      - 'If the error of the extrinsic parameters is unacceptable, please refer to the following recommendations:'
+      - "1. The robot’s absolute accuracy is the primary factor influencing the accuracy of extrinsic parameters. Please check the absolute accuracy of the robot.\n2. You can create different point cloud models at different positions or jog the robot to record different pick points to compensate for the robot's absolute accuracy."
+    ko:
+      - 외부 파라미터의 오차가 허용되지 않는 경우 다음 권장 사항을 참조하십시오.
+      - "1. 로봇의 절대 정확도는 외부 파라미터의 정확도에 영향을 미치는 주요 요소입니다. 로봇의 절대 정확도를 확인하십시오.\n2. 다양한 위치에서 다양한 포인트 클라우드 모델을 생성하거나 로봇을 티칭하여 다양한 픽 포인트를 기록하여 로봇의 절대 정확도를 보상할 수 있습니다."
+    ja:
+      - "外部パラメータの精度誤差が大きい場合は、以下のアドバイスをご参照ください。"
+      - "1.外部パラメータの精度は主にロボットの絶対精度に影響されますので、まずはロボットの絶対精度を確認してください。\n2.異なる位置で異なる点群モデルを作成するか、異なる把持位置姿勢をティーチングすることで、ロボットの絶対精度を補正できます。"
   accuracy.pose_count_error:
     zh: 元素个数之和为7
-    en: ""
+    en: there are 7 elements
+
+    ko: 총 7개의 요소
+    ja: "合計7つ"
   accuracy.pose_zero_error:
     zh: 接近于空值
-    en: ""
+    en: close to null
+
+    ko: 널(null)에 가깝습니다
+    ja: "null に近くなります"
   accuracy.pose_norm_error:
     zh: 范数不接近1
-    en: ""
+    en: norm close to 1
+
+    ko: 놈(norm)은 1에 가깝지 않습니다
+    ja: "1に近いノルムがありません"
   accuracy.improvement_hint:
     zh: 改进提示
-    en: ""
+    en: Improvement tips
 
+    ko: 개선 도움말
+    ja: "改善アドバイス："
   accuracy.vis_013728.eih_yes:
     zh:
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013728.eih_no:
     zh:
       - 机器人绝对精度检查
@@ -156,13 +989,37 @@ texts:
       - 外参误差评估
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 로봇 절대 정확도를 확인
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["ロボットの絶対精度をチェック", "点群品質を向上", "カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013728.workpiece_near:
     zh:
       - 相机内参检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013728.workpiece_shift:
     zh:
       - 相机内参检查
@@ -170,7 +1027,20 @@ texts:
       - 点云质量提升
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 포인트 클라우드 품질 향상
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "点群品質を向上", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013728.workpiece_rotate:
     zh:
       - 外参误差评估
@@ -178,34 +1048,86 @@ texts:
       - 机器人绝对精度检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 외부 파라미터 오차 분석
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["外部パラメータの誤差を分析", "カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013728.quality_yes:
     zh:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 相机内参检查
-    en: []
+    en:
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+
+    ko:
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    ja: ["ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "カメラの内部パラメータをチェック"]
   accuracy.vis_013728.quality_no:
     zh:
       - 点云质量提升
       - 视觉工程逻辑、参数调整
       - 相机内参检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
 
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 카메라 내부 파라미터 검사
+    ja: ["点群品質を向上", "ビジョンプロジェクトのロジックやパラメータを調整", "カメラの内部パラメータをチェック"]
   accuracy.vis_013729.eih_yes_quality_yes:
     zh:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
+    ko:
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    ja: ["ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013729.eih_yes_quality_no:
     zh:
       - 点云质量提升
       - 视觉工程逻辑、参数调整
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "ビジョンプロジェクトのロジックやパラメータを調整", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013729.eih_no_quality_yes:
     zh:
       - 机器人绝对精度检查
@@ -214,7 +1136,22 @@ texts:
       - 相机内参检查
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
+    ko:
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 반복 정확도 검사
+    ja: ["ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013729.eih_no_quality_no:
     zh:
       - 点云质量提升
@@ -223,14 +1160,40 @@ texts:
       - 相机内参检查
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013729.eih_yes_workpiece_near:
     zh:
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013729.eih_yes_workpiece_shift:
     zh:
       - 相机内参检查
@@ -238,7 +1201,20 @@ texts:
       - 点云质量提升
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 포인트 클라우드 품질 향상
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "点群品質を向上", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013729.eih_yes_workpiece_rotate:
     zh:
       - 外参误差评估
@@ -247,7 +1223,22 @@ texts:
       - 机器人绝对精度检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 외부 파라미터 오차 분석
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["外部パラメータの誤差を分析", "点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013729.eih_no_workpiece_near:
     zh:
       - 机器人绝对精度检查
@@ -256,7 +1247,22 @@ texts:
       - 外参误差评估
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 로봇 절대 정확도를 확인
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["ロボットの絶対精度をチェック", "点群品質を向上", "カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013729.eih_no_workpiece_shift:
     zh:
       - 相机内参检查
@@ -265,7 +1271,22 @@ texts:
       - 外参误差评估
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 포인트 클라우드 품질 향상
+    - 외부 파라미터 오차 분석
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "点群品質を向上", "外部パラメータの誤差を分析", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013729.eih_no_workpiece_rotate:
     zh:
       - 外参误差评估
@@ -274,14 +1295,40 @@ texts:
       - 相机内参检查
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013729.workpiece_near_quality_yes:
     zh:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
+    ko:
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    ja: ["ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013729.workpiece_shift_quality_yes:
     zh:
       - 相机内参检查
@@ -289,7 +1336,20 @@ texts:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check robot repeatability
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 로봇 반복 정확도 검사
+    ja: ["カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013729.workpiece_rotate_quality_yes:
     zh:
       - 外参误差评估
@@ -298,14 +1358,40 @@ texts:
       - 相机内参检查
       - 机器人绝对精度检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+
+    ko:
+    - 외부 파라미터 오차 분석
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 로봇 반복 정확도 검사
+    ja: ["外部パラメータの誤差を分析", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013729.workpiece_near_quality_no:
     zh:
       - 点云质量提升
       - 视觉工程逻辑、参数调整
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "ビジョンプロジェクトのロジックやパラメータを調整", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013729.workpiece_shift_quality_no:
     zh:
       - 点云质量提升
@@ -313,7 +1399,20 @@ texts:
       - 机器人绝对精度检查
       - 视觉工程逻辑、参数调整
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013729.workpiece_rotate_quality_no:
     zh:
       - 点云质量提升
@@ -322,22 +1421,58 @@ texts:
       - 相机内参检查
       - 机器人绝对精度检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Analyze extrinsic parameter error
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
 
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 외부 파라미터 오차 분석
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "外部パラメータの誤差を分析", "ビジョンプロジェクトのロジックやパラメータを調整", "カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_yes_near_quality_yes:
     zh:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
+    ko:
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    ja: ["ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_yes_near_quality_no:
     zh:
       - 点云质量提升
       - 视觉工程逻辑、参数调整
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "ビジョンプロジェクトのロジックやパラメータを調整", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_no_near_quality_yes:
     zh:
       - 机器人绝对精度检查
@@ -346,7 +1481,22 @@ texts:
       - 相机内参检查
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
+    ko:
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 반복 정확도 검사
+    ja: ["ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_no_near_quality_no:
     zh:
       - 点云质量提升
@@ -355,7 +1505,22 @@ texts:
       - 相机内参检查
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_yes_shift_quality_yes:
     zh:
       - 相机内参检查
@@ -363,7 +1528,20 @@ texts:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check robot repeatability
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 로봇 반복 정확도 검사
+    ja: ["カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_yes_shift_quality_no:
     zh:
       - 点云质量提升
@@ -371,7 +1549,20 @@ texts:
       - 机器人绝对精度检查
       - 视觉工程逻辑、参数调整
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_no_shift_quality_yes:
     zh:
       - 相机内参检查
@@ -380,7 +1571,22 @@ texts:
       - 点云质量提升
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 외부 파라미터 오차 분석
+    - 로봇 반복 정확도 검사
+    ja: ["カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "外部パラメータの誤差を分析", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_no_shift_quality_no:
     zh:
       - 点云质量提升
@@ -389,7 +1595,22 @@ texts:
       - 视觉工程逻辑、参数调整
       - 外参误差评估
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Analyze extrinsic parameter error
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 외부 파라미터 오차 분석
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "外部パラメータの誤差を分析", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_yes_rotate_quality_yes:
     zh:
       - 外参误差评估
@@ -398,7 +1619,22 @@ texts:
       - 相机内参检查
       - 机器人绝对精度检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+
+    ko:
+    - 외부 파라미터 오차 분석
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 로봇 반복 정확도 검사
+    ja: ["外部パラメータの誤差を分析", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_yes_rotate_quality_no:
     zh:
       - 点云质量提升
@@ -407,7 +1643,22 @@ texts:
       - 相机内参检查
       - 机器人绝对精度检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Analyze extrinsic parameter error
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot absolute accuracy
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 외부 파라미터 오차 분석
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 카메라 내부 파라미터 검사
+    - 로봇 절대 정확도를 확인
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "外部パラメータの誤差を分析", "ビジョンプロジェクトのロジックやパラメータを調整", "カメラの内部パラメータをチェック", "ロボットの絶対精度をチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_no_rotate_quality_yes:
     zh:
       - 外参误差评估
@@ -416,7 +1667,22 @@ texts:
       - 点云质量提升
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
+    ko:
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    ja: ["外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_no_rotate_quality_no:
     zh:
       - 点云质量提升
@@ -425,7 +1691,22 @@ texts:
       - 视觉工程逻辑、参数调整
       - 相机内参检查
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check camera intrinsic parameters
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 카메라 내부 파라미터 검사
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "カメラの内部パラメータをチェック", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.eih_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -434,7 +1715,22 @@ texts:
       - 点云质量提升
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 포인트 클라우드 품질 향상
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "点群品質を向上", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013730.eih_no_shift_rotate:
     zh:
       - 相机内参检查
@@ -443,7 +1739,22 @@ texts:
       - 点云质量提升
       - 机器人重复精度检查
       - 视觉工程逻辑、参数调整
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Improve point cloud quality
+      - Check robot repeatability
+      - Adjust vision project logic or parameters
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 포인트 클라우드 품질 향상
+    - 로봇 반복 정확도 검사
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    ja: ["カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "点群品質を向上", "ロボットの繰返し精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整"]
   accuracy.vis_013730.quality_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -452,7 +1763,22 @@ texts:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check robot repeatability
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 로봇 반복 정확도 검사
+    ja: ["カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013730.quality_no_shift_rotate:
     zh:
       - 点云质量提升
@@ -461,8 +1787,22 @@ texts:
       - 机器人绝对精度检查
       - 视觉工程逻辑、参数调整
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check robot repeatability
 
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013731.eih_yes_quality_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -471,7 +1811,22 @@ texts:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check robot repeatability
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 로봇 반복 정확도 검사
+    ja: ["カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013731.eih_yes_quality_no_shift_rotate:
     zh:
       - 点云质量提升
@@ -480,7 +1835,22 @@ texts:
       - 机器人绝对精度检查
       - 视觉工程逻辑、参数调整
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013731.eih_no_quality_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -489,7 +1859,22 @@ texts:
       - 视觉工程逻辑、参数调整
       - 点云质量提升
       - 机器人重复精度检查
-    en: []
+    en:
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Improve point cloud quality
+      - Check robot repeatability
+
+    ko:
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 포인트 클라우드 품질 향상
+    - 로봇 반복 정확도 검사
+    ja: ["カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "点群品質を向上", "ロボットの繰返し精度をチェック"]
   accuracy.vis_013731.eih_no_quality_no_shift_rotate:
     zh:
       - 点云质量提升
@@ -498,4 +1883,989 @@ texts:
       - 机器人绝对精度检查
       - 视觉工程逻辑、参数调整
       - 机器人重复精度检查
-    en: []
+    en:
+      - Improve point cloud quality
+      - Check camera intrinsic parameters
+      - Analyze extrinsic parameter error
+      - Check robot absolute accuracy
+      - Adjust vision project logic or parameters
+      - Check robot repeatability
+
+    ko:
+    - 포인트 클라우드 품질 향상
+    - 카메라 내부 파라미터 검사
+    - 외부 파라미터 오차 분석
+    - 로봇 절대 정확도를 확인
+    - 비전 프로젝트 로직 또는 파라미터 조정
+    - 로봇 반복 정확도 검사
+    ja: ["点群品質を向上", "カメラの内部パラメータをチェック", "外部パラメータの誤差を分析", "ロボットの絶対精度をチェック", "ビジョンプロジェクトのロジックやパラメータを調整", "ロボットの繰返し精度をチェック"]
+  light_source.menu.camera:
+    zh: 相机助手(C)
+    en: Camera(C)
+    ko: 카메라 도우미(C)
+    ja: "カメラ(C)"
+  light_source.menu.tool:
+    zh: 光源管理
+    en: Light Source Management
+    ko: 조명 관리
+    ja: "照明管理"
+  light_source.window_title:
+    zh: 光源管理
+    en: Light Source Management
+    ko: 조명 관리
+    ja: "照明管理"
+  light_source.add_window_title:
+    zh: 添加设备
+    en: Add a Device
+    ko: 장치 추가
+    ja: "デバイスを追加"
+  light_source.rename_window_title:
+    zh: 重命名
+    en: Rename
+    ko: 이름 바꾸기
+    ja: "名前の変更"
+  light_source.empty_device:
+    zh: 暂无设备
+    en: No device added yet
+    ko: 아직 디바이스가 없음
+    ja: "まだデバイスがありません"
+  light_source.empty_property:
+    zh: 暂无内容
+    en: No content yet
+    ko: 아직 콘텐츠가 없음
+    ja: "内容はありません"
+  light_source.brand_label:
+    zh: 设备品牌
+    en: Device brand
+    ko: 디바이스 브랜드
+    ja: "デバイスのブランド"
+  light_source.name_label:
+    zh: 设备名称
+    en: Device name
+    ko: 디바이스 이름
+    ja: "デバイス名"
+  light_source.confirm:
+    zh: 确认
+    en: OK
+    ko: 확인
+    ja: "OK"
+  light_source.cancel:
+    zh: 取消
+    en: Cancel
+    ko: 취소
+    ja: "キャンセル"
+  light_source.menu.rename:
+    zh: 重命名
+    en: Rename
+    ko: 이름 바꾸기
+    ja: "名前の変更"
+  light_source.menu.delete:
+    zh: 删除
+    en: Delete
+    ko: 삭제
+    ja: "削除"
+  message_dialog.yes:
+    zh: 是(Y)
+    en: "Yes"
+    ko: 예(Y)
+    ja: "はい(Y)"
+  light_source.delete_confirm:
+    zh: 是(Y)
+    en: "Yes"
+    ko: 예(Y)
+    ja: "はい(Y)"
+  light_source.delete_cancel:
+    zh: 否(N)
+    en: "No"
+    ko: 아니요(N)
+    ja: "いいえ(N)"
+  light_source.delete_message:
+    zh: 确定要删除所选设备吗？
+    en: Are you sure you want to delete the selected device?
+    ko: 선택한 디바이스를 삭제하시겠습니까?
+    ja: "選択したデバイスを削除しますか？"
+  light_source.max_message:
+    zh: 支持添加最多16个光源设备。
+    en: Supports adding up to 16 light source devices.
+    ko: 광원 디바이스를 최대 16까지 추가할 수 있습니다.
+    ja: "最大で16個の照明デバイスを追加できます。"
+  light_source.max_confirm_prefix:
+    zh: 确定
+    en: Ok
+    ko: 확인
+    ja: "OK"
+  light_source.name_exists:
+    zh: 名称已存在。
+    en: Name already exists.
+    ko: 이름이 이미 존재합니다.
+    ja: "名前はすでに存在します。"
+  light_source.name_empty:
+    zh: 名称不得为空。
+    en: Name cannot be empty.
+    ko: 이름은 비워 둘 수 없습니다.
+    ja: "名前は空にできません。"
+  light_source.name_too_long:
+    zh: 名称不得超过30个字符。
+    en: The name length must not exceed 30 characters.
+
+    ko: 이름은 30자를 초과할 수 없습니다.
+    ja: "名前は30文字を超えることはできません。"
+  main.new_solution:
+    zh: 新建方案
+    en: New Solution
+    ko: 새로운 솔루션
+    ja: "ソリューションを新規作成"
+  main.new_solution_button:
+    zh: 新建方案
+    en: New solution
+    ko: 솔루션 새로 만들기
+    ja: "ソリューションを新規作成"
+  main.project_list:
+    zh: 工程列表
+    en: Project List
+    ko: 프로젝트 리스트
+    ja: "プロジェクトリスト"
+  project_list.menu.new_project:
+    zh: 新建工程
+    en: New Project
+    ko: 새로운 프로젝트
+    ja: "プロジェクトを新規作成"
+  project_list.menu.close_solution:
+    zh: 关闭方案
+    en: Close Solution
+    ko: 솔루션 닫기
+    ja: "ソリューションを閉じる"
+  project_list.menu.open_solution_folder:
+    zh: 打开方案文件夹
+    en: Open Solution in Explorer
+    ko: 탐색기에서 솔루션 열기
+    ja: "ソリューションの場所を開く"
+  project_list.menu.autoload:
+    zh: 自动加载当前方案
+    en: Autoload Solution
+    ko: 솔루션 자동 로드
+    ja: "ソリューションを自動的に読み込む"
+  project_list.menu.rename_solution:
+    zh: 重命名方案
+    en: Rename Solution
+    ko: 솔루션 이름 변경
+    ja: "ソリューションの名前を変更"
+  project_list.menu.access_control:
+    zh: 管理方案权限
+    en: Solution Access Control
+    ko: 솔루션 액세스 제어
+    ja: "ソリューションアクセス制御"
+  project_list.menu.backup:
+    zh: 备份方案
+    en: Back up Solution
+    ko: 솔루션 백업
+    ja: "ソリューションをバックアップ"
+  project_list.menu.reset_project_ids:
+    zh: 重置工程编号
+    en: Reset Project IDs
+    ko: 프로젝트 번호 재설정
+    ja: "プロジェクト番号をリセット"
+  solution.unsaved.temporary:
+    zh: 方案存储在临时目录
+    en: The solution is stored in a temporary directory. Do you want to save all the changes made to the solution and then close?
+    ko: 솔루션은 임시 디렉터리에 저장됩니다. 솔루션에 대한 모든 변경 사항을 저장하고 닫으시겠습니까?
+    ja: "ソリューションが一時ディレクトリに保存されています。変更を保存してから閉じますか？"
+  solution.unsaved.save:
+    zh: 保存
+    en: Save
+    ko: 저장
+    ja: "保存"
+  solution.unsaved.cancel:
+    zh: 取消
+    en: Cancel
+    ko: 취소
+    ja: "キャンセル"
+  solution.unsaved.discard:
+    zh: 丢弃
+    en: Discard
+    ko: 무시
+    ja: "変更を破棄"
+  global_variables.menu:
+    zh: 全局变量管理器
+    en: Global Variable Management
+    ko: 전역 변수 관리
+    ja: "グローバル変数管理ツール"
+  global_variables.window_title:
+    zh: 全局变量管理器
+    en: Global Variable Management
+    ko: 전역 변수 관리
+    ja: "グローバル変数管理ツール"
+  global_variables.reset:
+    zh: 重置变量编号
+    en: Reset variable IDs
+    ko: 변수 ID 리셋
+    ja: "変数IDをリセット"
+  global_variables.add:
+    zh: 添加变量
+    en: Add a variable
+    ko: 변수 추가
+    ja: "変数を追加"
+  global_variables.default_mode:
+    zh: 单次结果
+    en: Single result
+    ko: 단일 결과
+    ja: "単一結果"
+  global_variables.default_type:
+    zh: 跟随数据流
+    en: Matches data flow
+    ko: 데이터 흐름 따르기
+    ja: "データフローに一致"
+  global_variables.select_step_and_parameters:
+    zh: 选择步骤和参数
+    en: Select Step and Parameters
+    ko: 스텝 및 파라미터 선택하기
+    ja: "ステップとパラメータを選択"
+  global_variables.delete_prefix:
+    zh: 确定要删除全局变量
+    en: Are you sure you want to delete global variable
+    ko: 전역 변수
+    ja: "グローバル変数"
+  main.step_library:
+    zh: 步骤库
+    en: Step Library
+    ko: 스텝 라이브러리
+    ja: "ステップライブラリ"
+  main.step_parameters:
+    zh: 步骤参数
+    en: Step Parameters
+    ko: 스텝 파라미터
+    ja: "ステップパラメータ"
+  main.graphical_workspace:
+    zh: 工程编辑区
+    en: Graphical Programming Workspace
+    ko: 프로젝트 편집 구역
+    ja: "プロジェクト編集エリア"
+  main.default_project:
+    zh: 工程1
+    en: Project1
+    ko: 프로젝트1
+    ja: "プロジェクト1"
+  welcome.window_title:
+    zh: 欢迎使用Mech-Vision
+    en: Welcome to Mech-Vision
+    ko: Mech-Vision에 오신 것을 환영합니다
+    ja: "Mech-Visionへようこそ"
+  welcome.solution:
+    zh: 方案
+    en: Solution
+    ko: 솔루션
+    ja: "ソリューション"
+  welcome.project:
+    zh: 工程
+    en: Project
+    ko: 프로젝트
+    ja: "プロジェクト"
+  welcome.library_title:
+    zh: 案例库
+    en: Solution Library
+    ko: 솔루션 라이브러리
+    ja: "ソリューションライブラリ"
+  welcome.open_solution:
+    zh: 打开方案
+    en: Open solution
+    ko: 솔루션 열기
+    ja: "ソリューションを開く"
+  welcome.open_project:
+    zh: 打开工程
+    en: Open project
+    ko: 프로젝트 열기
+    ja: "プロジェクトを開く"
+  welcome.open_solution_dialog:
+    zh: 打开方案
+    en: Open Solution
+    ko: 솔루션 열기
+    ja: "ソリューションを開く"
+  welcome.open_project_dialog:
+    zh: 打开工程
+    en: Open Project
+    ko: 프로젝트 열기
+    ja: "プロジェクトを開く"
+  welcome.save_to_dialog:
+    zh: 保存至
+    en: Save To
+    ko: 저장 경로 선택
+    ja: "保存先"
+  welcome.toolbar_library:
+    zh: 从案例库新建
+    en: Create from Solution Library
+    ko: 솔루션 라이브러리에서 새로 만들기
+    ja: "ソリューションライブラリから新規作成"
+  welcome.create_from_library:
+    zh: 从案例库新建
+    en: "Create from \nsolution library"
+    ko: "솔루션 \n라이브러리에서 \n새로 만들기"
+    ja: "ソリューションラ\nイブラリから新規\n作成"
+  welcome.select_folder:
+    zh: 选择文件夹
+    en: 选择文件夹
+    ko: 폴더 선택
+    ja: "フォルダを選択"
+  welcome.folder_type:
+    zh: 文件夹
+    en: 文件夹
+    ko: 폴더
+    ja: "フォルダ"
+  welcome.invalid_folder:
+    zh: 文件夹名无效
+    en: 文件夹名无效
+    ko: 폴더 이름이 올바르지 않습니다
+    ja: "フォルダ名が無効です"
+  welcome.invalid_solution:
+    zh: 无效方案文件夹
+    en: Not a valid solution folder.
+    ko: 유효한 솔루션 폴더가 아닙니다.
+    ja: "無効なソリューションフォルダです。"
+  welcome.download_confirm:
+    zh: 确定
+    en: Confirm
+    ko: 확인
+    ja: "OK"
+  welcome.download_cancel:
+    zh: 取消
+    en: Cancel
+    ko: 취소
+    ja: "キャンセル"
+  welcome.download_message:
+    zh: 即将从网络服务器更新资源信息，请确保网络连接通畅
+    en: The resource information will be updated from the web server. Please ensure the network is connected.
+    ko: 리소스 정보는 웹 서버에서 업데이트됩니다. 네트워크가 연결되어 있는지 확인하십시오.
+    ja: "リソース情報は、Webサーバーから更新されます。ネットワークが接続されていることを確認してください。"
+  welcome.category.application:
+    zh: 应用模板
+    en: Application templates
+    ko: 애플리케이션 템플릿
+    ja: "アプリケーションテンプレート"
+  welcome.category.hands_on:
+    zh: 教学示例
+    en: Hands-on examples
+    ko: 실천 사례
+    ja: "実践例"
+  welcome.category.typical:
+    zh: 典型案例
+    en: Typical cases
+    ko: 일반적인 사례
+    ja: "代表的な導入事例"
+  welcome.sub.preprocessing:
+    zh: 预处理
+    en: Preprocessing
+    ko: 사전 처리
+    ja: "前処理"
+  welcome.sub.locating_3d:
+    zh: 3D定位
+    en: 3D locating
+    ko: 3D 위치 지정
+    ja: "3D位置決め"
+  welcome.sub.ordered_pick:
+    zh: 有序工件拣选
+    en: Neatly-arranged part picking
+    ko: 질서정연한 공작물 피킹
+    ja: "整列して並べられたワークのピッキング"
+  welcome.headers.solution:
+    zh:
+      - 名称
+      - 最近修改
+      - 打开文件夹
+    en:
+      - Name
+      - Time modified
+      - Open in explorer
+    ko:
+    - 이름
+    - 최근 수정
+    - 폴더 열기
+    ja: ["名前", "最終更新時刻", "フォルダ場所を開く"]
+  welcome.headers.project:
+    zh:
+      - 名称
+      - 版本号
+      - 最近修改
+      - 打开文件夹
+    en:
+      - Name
+      - Version
+      - Time modified
+      - Open in explorer
+    ko:
+    - 이름
+    - 버전
+    - 최근 수정
+    - 폴더 열기
+    ja: ["名前", "バージョン", "最終更新時刻", "フォルダ場所を開く"]
+  welcome.subgroups.hands_on:
+    zh:
+      - 预处理
+      - 3D定位
+      - 2D定位
+      - 深度学习
+      - 3D位姿调整
+      - 路径规划
+      - 防错过滤
+      - 逻辑判断
+      - 功能
+      - 其他
+    en:
+      - Preprocessing
+      - 3D locating
+      - 2D locating
+      - Deep learning
+      - 3D pose adjustment
+      - Path planning
+      - Error-prevention and filtering
+      - Logical judgment
+      - Feature
+      - Others
+    ko:
+    - 전체
+    - 3D 위치 지정
+    - 2D 위치 지정
+    - 딥 러닝
+    - 3D 포즈 조정
+    - 경로 계획
+    - 오류 방지 및 필터링
+    - 논리적 판단
+    ja: ["すべて", "3D位置決め", "2D位置決め", "ディープラーニング", "3D位置姿勢調整", "経路計画", "エラー防止", "論理判断"]
+  welcome.subgroups.typical:
+    zh:
+      - 有序工件拣选
+      - 无序工件拣选
+      - 定位装配
+      - 拆码垛
+      - 其他
+    en:
+      - Neatly-arranged part picking
+      - Randomly-stacked part picking
+      - Locating and assembly
+      - Palletizing and depalletizing
+      - Others
+    ko:
+    - 질서정연한 공작물 피킹
+    - 무질서한 공작물 피킹
+    - 위치 지정 및 어셈블리
+    - 팔레타이징 및 디팔레타이징
+    - 기타
+    ja: ["整列して並べられたワークのピッキング", "バラ積みされたワークのピッキング", "位置決め・組立て", "パレタイズ・デパレタイズ", "その他"]
+  deep_learning.menu:
+    zh: 深度学习(D)
+    en: Deep Learning(D)
+    ko: 딥 러닝(D)
+    ja: "ディープラーニング(D)"
+  deep_learning.tool:
+    zh: 深度学习模型包管理工具
+    en: Deep Learning Model Package Management Tool
+    ko: 딥 러닝 모델 패키지 관리 도구
+    ja: "ディープラーニングモデルパッケージ管理ツール"
+  deep_learning.window_title:
+    zh: 深度学习模型包管理
+    en: Deep Learning Model Package Management
+    ko: 딥 러닝 모델 패키지 관리
+    ja: "ディープラーニングモデルパッケージ管理ツール"
+  deep_learning.step:
+    zh: 深度学习模型包推理
+    en: Deep Learning Model Package Inference
+    ko: 딥 러닝 모델 패키지 추론
+    ja: "ディープラーニングモデルパッケージを推論"
+  deep_learning.parameter:
+    zh: 模型包管理工具
+    en: Model Manager Tool
+    ko: 모델 패키지 관리 도구
+    ja: "モデルパッケージ管理ツール"
+  deep_learning.file_dialog:
+    zh: 选择文件
+    en: Select Files
+    ko: 여러 개 파일 선택
+    ja: "ファイルを複数選択"
+  deep_learning.download_tip:
+    zh: 如需使用梅卡曼德通用模型，请前往下载中心下载相应深度学习模型包。
+    en: To use Mech-Mind general models, go to the Download Center to download the corresponding deep learning model packages.
+    ko: Mech-Mind 범용 모델을 사용하려면 다운로드 센터(으)로 이동하여 해당 딥 러닝 모델 패키지를 다운로드하십시오.
+    ja: "Mech-Mindが提供する汎用モデルを使用するには、ダウンロードセンターにアクセスして対応するディープラーニングモデルパッケージをダウンロードしてください。"
+  deep_learning.memory_pattern:
+    zh: '显存占用率：\s*\d+%\s*\([\d.]+GB/[\d.]+GB\)'
+    en: 'Memory usage:\s*\d+%\s*\([\d.]+GB/[\d.]+GB\)'
+    ko: 메모리 사용량:\s*\d+%\s*\([\d.]+GB/[\d.]+GB\)
+    ja: "メモリ使用率：\\s*\\d+%\\s*\\([\\d.]+GB/[\\d.]+GB\\)"
+  deep_learning.operation_mode:
+    zh: 运行模式
+    en: Operation mode
+    ko: 실행 모드
+    ja: "実行モード"
+  deep_learning.hardware_type:
+    zh: 硬件类型
+    en: Hardware type
+    ko: 하드웨어 유형
+    ja: "ハードウェアタイプ"
+  deep_learning.model_efficiency:
+    zh: 模型效率
+    en: Model efficiency
+    ko: 모델 효율성
+    ja: "モデル推論の効率"
+  deep_learning.operation_mode_phrases:
+    zh:
+      - 共享模式
+      - 排队推理
+      - 节省更多的运行资源
+      - 性能模式
+      - 并行推理
+      - 提高运行速度
+      - 消耗更多的运行资源
+    en:
+      - Sharing mode
+      - queued for inference
+      - saves runtime resources
+      - Performance mode
+      - inferences in parallel
+      - improves the running speed
+      - consumes more runtime resources
+    ko:
+    - 공유 모드
+    - 추론을 위해 대기
+    - 런타임 리소스를 절약
+    - 성능 모드
+    - 병렬로 추론
+    - 실행 속도를 향상
+    - 더 많은 런타임 리소스를 소비
+    ja: ["共有モード", "前の推論が完了してから次の推論を行います", "実行時のリソースを節約", "パフォーマンスモード", "同時に推論を行います", "実行速度を向上", "実行時リソースをより多く消費"]
+  deep_learning.hardware_phrases:
+    zh:
+      - CPU
+      - GPU（默认）
+      - GPU（优化）
+      - 推理时间会增加
+      - 识别精度会有所降低
+    en:
+      - CPU
+      - GPU (default)
+      - GPU (optimization)
+      - increase
+      - inference time
+      - reduce recognition accuracy
+    ko:
+    - CPU
+    - GPU (기본값)
+    - GPU (최적화)
+    - 길어지고
+    - 추론 시간
+    - 인식 정확도도 다소 낮아
+    ja: ["CPU", "GPU（デフォルト）", "GPU（最適化）", "長くなり", "推論時間", "認識精度が低下"]
+  deep_learning.hardware_duration:
+    zh: '预计需要\s*5\s*~\s*15\s*分钟'
+    en: 'expected to\s*take\s*5\s*to\s*15\s*minutes'
+    ko: 5\s*~\s*15\s*분
+    ja: "5\\s*～\\s*15\\s*分"
+  deep_learning.efficiency_phrase:
+    zh: 仅Mech-DLK 2.4.0之后导出的模型可进行效率配置
+    en: only supports models exported by Mech-DLK 2.4.0 or above
+    ko: Mech-DLK 2.4.0 이상에서 내보낸 모델만 지원
+    ja: "Mech-DLK 2.4.0以降のバージョンによってエクスポートされたモデルのみ"
+  deep_learning.headers:
+    zh:
+      - 缓存模型包名称
+      - 使用工程
+      - 模型包类型
+      - 运行模式
+      - 硬件类型
+      - 模型效率
+      - 模型包状态
+      - 操作
+    en:
+      - Available model package
+      - Project name
+      - Model package type
+      - Operation mode
+      - Hardware type
+      - Model efficiency
+      - Model package status
+      - Operation
+    ko:
+    - 사용 가능한 모델 패키지
+    - 프로젝트 이름
+    - 모델 패키지 유형
+    - 실행 모드
+    - 하드웨어 유형
+    - 모델 효율성
+    - 모델 패키지 상태
+    - 작업
+    ja:
+      - キャッシュモデルパッケージ名
+      - モデルを使用するプロジェクト
+      - モデルパッケージのタイプ
+      - 実行モード
+      - ハードウェアタイプ
+      - モデル推論の効率
+      - モデルパッケージの状態
+      - 操作
+  global_variables.headers:
+    zh:
+      - 编号
+      - 变量名称
+      - 备注
+      - 模式
+      - 数据类型
+      - 初始值
+      - 当前值
+      - 绑定参数
+      - 通信
+    en:
+      - ID
+      - Variable name
+      - Comment
+      - Mode
+      - Data type
+      - Initial value
+      - Current value
+      - Bound parameters
+      - Communication
+    ko:
+    - ID
+    - 변수 이름
+    - 비고
+    - 모드
+    - 데이터 유형
+    - 초기값
+    - 현재 값
+    - 파라미터 바인딩
+    - 통신
+    ja: ["ID", "変数名", "コメント", "モード", "データ型", "初期値", "現在値", "バインドされたパラメータ", "通信"]
+  camera.menu.manager:
+    zh: 2D相机管理
+    en: 2D Camera Management
+    ko: 2D 카메라 관리
+    ja: "2Dカメラ管理"
+  camera.menu.output:
+    zh: 2D相机输出信号配置
+    en: 2D Camera Output Signal Configuration
+    ko: 2D 카메라 출력 신호 구성
+    ja: "2Dカメラ出力信号設定"
+  camera.menu.rename:
+    zh: 重命名
+    en: Rename
+    ko: 이름 바꾸기
+    ja: "名前の変更"
+  camera.menu.delete:
+    zh: 删除
+    en: Delete
+    ko: 삭제
+    ja: "削除"
+  camera.message.yes:
+    zh: 是(Y)
+    en: "Yes"
+    ko: 예(Y)
+    ja: "はい(Y)"
+  camera.message.no:
+    zh: 否(N)
+    en: "No"
+    ko: 아니요(N)
+    ja: "いいえ(N)"
+  camera.quit_title:
+    zh: 设置未完成
+    en: Configuration not completed
+    ko: 구성이 완료되지 않음
+    ja: "設定未完了"
+  camera.quit_message:
+    zh: 退出后，所有操作将不会被保存，是否确认退出？
+    en: All configurations will not be saved after you exit. Are you sure you want to exit?
+    ko: 종료 후에는 모든 구성이 저장되지 않습니다. 종료하시겠습니까?
+    ja: "終了すると、すべての設定は保存されません。終了しますか？"
+  camera.delete_prefix:
+    zh: 确定要删除相机
+    en: Are you sure you want to delete camera
+    ko: 카메라
+    ja: "カメラ"
+  camera.connect_prefix:
+    zh: 连接相机
+    en: "Camera "
+    ko: '카메라 '
+    ja: "カメラ"
+  camera.connect_suffix:
+    zh: 成功。
+    en: " connected successfully."
+    ko: 이 성공적으로 연결되었습니다.
+    ja: "への接続に成功しました。"
+  camera.resolution_prefix:
+    zh: 相机分辨率：
+    en: "Camera resolution: "
+    ko: '카메라 해상도: '
+    ja: "カメラ解像度："
+  camera.log.connected:
+    zh: 已连接
+    en: ""
+    ko: 연결됨
+    ja: "接続済み"
+  camera.log.disconnected:
+    zh: 已断开
+    en: ""
+    ko: 연결 해제됨
+    ja: "未接続"
+  camera.log.connect_success:
+    zh: 连接成功
+    en: ""
+    ko: 연결 성공
+    ja: "接続成功"
+  camera.log.disconnect_success:
+    zh: 断开成功
+    en: ""
+    ko: 연결 해제 성공
+    ja: "切断成功"
+  camera.log.start_capture:
+    zh: 开始采集图像
+    en: ""
+    ko: 이미지 캡처 시작
+    ja: "画像取得を開始"
+  camera.log.stop_capture:
+    zh: 停止采集图像
+    en: ""
+    ko: 이미지 캡처 중지
+    ja: "画像取得を停止"
+  camera.manager.window_title:
+    zh: 2D相机管理
+    en: 2D Camera Management
+    ko: 2D 카메라 관리
+    ja: "2Dカメラ管理"
+  camera.manager.list_label:
+    zh: 相机列表
+    en: Camera List
+    ko: 카메라 리스트
+    ja: "カメラリスト"
+  camera.manager.add:
+    zh: 添加
+    en: Add
+    ko: 추가
+    ja: "新規作成"
+  camera.manager.empty_list:
+    zh: 暂无相机，请添加
+    en: "No camera added yet\nPlease add a camera first"
+    ko: '아직 추가된 카메라가 없습니다.
+    
+      먼저 카메라를 추가하십시오.'
+    ja: "カメラが追加されていません\nまずカメラを追加してください"
+  camera.manager.info_label:
+    zh: 相机信息
+    en: Camera Info
+    ko: 카메라 정보
+    ja: "カメラ情報"
+  camera.manager.supported_models:
+    zh: 支持的相机型号
+    en: Supported camera models
+    ko: 지원되는 카메라 모델
+    ja: "対応可能なカメラ型番"
+  camera.manager.serial_number:
+    zh: 序列号
+    en: Serial number
+    ko: 시리얼 넘버
+    ja: "シリアル番号"
+  camera.manager.ip_address:
+    zh: IP地址
+    en: IP address
+    ko: IP 주소
+    ja: "IP アドレス"
+  camera.manager.type:
+    zh: 类型
+    en: Type
+    ko: 유형
+    ja: "タイプ"
+  camera.manager.firmware:
+    zh: 固件版本
+    en: Firmware version
+    ko: 펌웨어 버전
+    ja: "ファームウェアバージョン"
+  camera.manager.empty_info:
+    zh:
+      - 序列号
+      - "-"
+      - IP地址
+      - "-"
+      - 类型
+      - "-"
+      - 固件版本
+      - "-"
+    en:
+      - Serial number
+      - "-"
+      - IP address
+      - "-"
+      - Type
+      - "-"
+      - Firmware version
+      - "-"
+    ko:
+    - 시리얼 넘버
+    - '-'
+    - IP 주소
+    - '-'
+    - 유형
+    - '-'
+    - 펌웨어 버전
+    - '-'
+    ja: ["シリアル番号", "-", "IP アドレス", "-", "タイプ", "-", "ファームウェアバージョン", "-"]
+  camera.manager.preview_label:
+    zh: 实时图像预览
+    en: Live Image Preview
+    ko: 실시간 이미지 미리보기
+    ja: "リアルタイム画像プレビュー"
+  camera.manager.no_image:
+    zh: 暂无图像
+    en: No image to display
+    ko: 표시할 이미지가 없음
+    ja: "表示する画像はありません"
+  camera.manager.message_label:
+    zh: 消息框
+    en: Messages
+    ko: 메시지 박스
+    ja: "メッセージ"
+  camera.manager.parameter_label:
+    zh: 相机参数
+    en: Camera Parameters
+    ko: 카메라 파라미터
+    ja: "カメラパラメータ"
+  camera.manager.common_parameters:
+    zh: 常用参数
+    en: Common parameters
+    ko: 공통 파라미터
+    ja: "よく使うパラメータ"
+  camera.manager.all_parameters:
+    zh: 全部参数
+    en: All parameters
+    ko: 모든 파라미터
+    ja: "すべてのパラメータ"
+  camera.manager.no_camera:
+    zh: 暂未连接相机
+    en: No camera connected
+    ko: 연결된 카메라가 없음
+    ja: "カメラが接続されていません"
+  camera.manager.acquire:
+    zh: 连续采集
+    en: Acquire continuously
+    ko: 연속 획득
+    ja: "連続キャプチャ"
+  camera.manager.acquiring_tip:
+    zh: 如有相机正在采集图像，不支持在相机列表中进行连接、断开连接等操作
+    en: When a camera is acquiring images, operations such as connecting or disconnecting in the camera list are not allowed.
+    ko: 카메라가 이미지를 획득 중인 경우, 카메라 리스트에서 연결 또는 연결 끊기 등의 작업은 지원되지 않습니다.
+    ja: "カメラが画像を取得中の場合、カメラリストでの接続や切断などの操作はサポートされていません。"
+  camera.manager.stop:
+    zh: 停止采集
+    en: ""
+    ko: 획득 중지
+    ja: "キャプチャを停止"
+  camera.add.window_title:
+    zh: 添加相机
+    en: Add Camera
+    ko: 카메라 추가
+    ja: "カメラを追加"
+  camera.add.confirm:
+    zh: 确定
+    en: OK
+    ko: 확인
+    ja: "OK"
+  camera.add.cancel:
+    zh: 取消
+    en: Cancel
+    ko: 취소
+    ja: "キャンセル"
+  camera.add.search_method:
+    zh: 相机搜索方式
+    en: Camera search method
+    ko: 카메라 검색 방법
+    ja: "カメラの検索方法"
+  camera.add.auto_search:
+    zh: 自动搜索
+    en: Automatic search
+    ko: 자동 검색
+    ja: "自動検索"
+  camera.add.ip_search:
+    zh: 通过IP地址搜索
+    en: Search by IP address
+    ko: IP 주소로 검색
+    ja: "IPアドレスで検索"
+  camera.add.search_results:
+    zh: 搜索结果
+    en: Search results
+    ko: 검색 결과
+    ja: "検索結果"
+  camera.add.message_label:
+    zh: 提示
+    en: Information
+    ko: 정보
+    ja: "インフォメーション"
+  camera.output.window_title:
+    zh: 2D相机输出信号配置
+    en: 2D Camera Output Signal Configuration
+    ko: 2D 카메라 출력 신호 구성
+    ja: "2Dカメラ出力信号設定"
+  camera.output.select_camera:
+    zh: 选择相机
+    en: Select camera
+    ko: 카메라 선택
+    ja: "カメラを選択"
+  camera.output.tooltip:
+    zh: 不支持配置未连接相机的参数。
+    en: Parameters cannot be configured for disconnected cameras.
+    ko: 연결되지 않은 카메라의 파라미터는 설정할 수 없습니다.
+    ja: "接続されていないカメラではパラメータを設定できません。"
+  camera.output.camera_management:
+    zh: 相机管理
+    en: Camera management
+    ko: 카메라 관리
+    ja: "カメラ管理"
+  camera.output.trigger_order_tab:
+    zh: 工程触发顺序
+    en: Project trigger order
+    ko: 프로젝트 트리거 순서
+    ja: "プロジェクトトリガー順序"
+  camera.output.output_tab:
+    zh: 输出通道配置
+    en: Output line configuration
+    ko: 출력 라인 구성
+    ja: "出力ライン設定"
+  camera.output.select_projects:
+    zh: 选择需触发的工程
+    en: Select the projects to trigger
+    ko: 트리거할 프로젝트를 선택하기
+    ja: "トリガーするプロジェクトを選択してください"
+  camera.output.select_project:
+    zh: 选择工程
+    en: Select project
+    ko: 프로젝트 선택
+    ja: "プロジェクトを選択"
+  camera.output.empty:
+    zh: 暂无内容，请先选择相机
+    en: "No content yet\nPlease select a camera first"
+    ko: '콘텐츠가 없습니다.
+    
+      먼저 카메라를 선택하십시오.'
+    ja: "内容がありません\nカメラを選択してください"
+  camera.output.hint:
+    zh: 此处只显示手动配置的输出通道。如需修改输出通道模式，可单击上方的“相机管理”按钮，在2D相机管理工具中进行修改。
+    en: Only output lines configured in “Manual control” mode are shown here. To modify the output mode, click the "Camera management" button above and make changes in the 2D Camera Management tool.
+    ko: 여기에는 수동으로 구성된 출력 라인만 표시됩니다. 출력 라인 모드를 수정하려면 상단의 ‘카메라 관리’ 버튼을 클릭하여 2D 카메라 관리 도구에서 변경하십시오.
+    ja: "ここには手動で設定された出力ラインのみが表示されます。出力ラインのモードを変更する場合は、上部の「カメラ管理」ボタンをクリックし、2Dカメラ管理ツールで変更してください。"
+  camera.output.confirm:
+    zh: 确认
+    en: OK
+    ko: 확인
+    ja: "OK"
+  camera.output.cancel:
+    zh: 取消
+    en: Cancel
+    ko: 취소
+    ja: "キャンセル"
+  camera.output.close:
+    zh: 关闭
+    en: Close
+    ko: 닫기
+    ja: "閉じる"
+  camera.output.connected:
+    zh: 已连接
+    en: Connected
+    ko: 연결됨
+    ja: "接続済み"
+  camera.output.not_connected:
+    zh: 未连接
+    en: Not connected
+    ko: 연결 해제됨
+    ja: "未接続"

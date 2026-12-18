@@ -4,6 +4,8 @@
 import uuid
 from urllib.parse import parse_qs, urlparse
 
+import pytest
+
 from pages.camera.dialogs import DeleteCameraConfirmDialog
 from pages.camera.output_signal_config_page import (
     CameraOutputSignalConfigPage,
@@ -18,6 +20,7 @@ from core.settings_config import load_links
 _SUPPORTED_CAMERA_MODELS_URL = load_links().camera_materials
 
 
+@pytest.mark.ui_smoke
 def test_open_camera_output_signal_config(
     main_page: MainWindowPage,
 ) -> None:
@@ -43,6 +46,7 @@ def test_open_camera_output_signal_config(
             page.close()
 
 
+@pytest.mark.ui_smoke
 def test_empty_content_text_without_project(
     main_page: MainWindowPage,
 ) -> None:
@@ -58,6 +62,7 @@ def test_empty_content_text_without_project(
             page.close()
 
 
+@pytest.mark.ui_smoke
 def test_camera_combobox_empty_by_default(
     main_page: MainWindowPage,
 ) -> None:
@@ -73,6 +78,7 @@ def test_camera_combobox_empty_by_default(
             page.close()
 
 
+@pytest.mark.ui_smoke
 def test_camera_help_tooltip_text(
     main_page: MainWindowPage,
 ) -> None:
@@ -99,6 +105,7 @@ def test_camera_help_tooltip_text(
             page.close()
 
 
+@pytest.mark.ui_smoke
 def test_output_channel_hint_text(
     main_page: MainWindowPage,
 ) -> None:
@@ -116,6 +123,7 @@ def test_output_channel_hint_text(
             page.close()
 
 
+@pytest.mark.ui_regression
 def test_open_camera_manager_keeps_config_open(
     main_page: MainWindowPage,
 ) -> None:
@@ -169,6 +177,7 @@ def test_open_camera_manager_keeps_config_open(
             page.close()
 
 
+@pytest.mark.ui_regression
 def test_open_add_camera_keeps_all_windows_open(
     main_page: MainWindowPage,
 ) -> None:
@@ -207,6 +216,7 @@ def test_open_add_camera_keeps_all_windows_open(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_select_camera_enables_select_project(
     added_camera,
 ) -> None:
@@ -218,13 +228,16 @@ def test_select_camera_enables_select_project(
             (
                 item
                 for item in items
-                if added_camera.serial_number
+                if added_camera.camera_name
+                in item.split(page.CAMERA_COMBOBOX_STATUS_SEPARATOR)[-1]
+                or added_camera.serial_number
                 in item.split(page.CAMERA_COMBOBOX_STATUS_SEPARATOR)[-1]
             ),
             None,
         )
         assert target is not None, (
-            f"下拉中未找到已添加相机 {added_camera.serial_number!r}，"
+            f"下拉中未找到已添加相机 {added_camera.camera_name!r}"
+            f"（序列号 {added_camera.serial_number!r}），"
             f"实际 {items!r}"
         )
         page.select_camera(target)
@@ -240,6 +253,7 @@ def test_select_camera_enables_select_project(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_camera_combobox_shows_added_cameras(
     added_camera,
 ) -> None:
@@ -259,7 +273,13 @@ def test_camera_combobox_shows_added_cameras(
                 f"下拉项应显示相机状态，实际 {text!r}"
             )
             status, name = text.split(page.CAMERA_COMBOBOX_STATUS_SEPARATOR, 1)
-            assert status, f"下拉项应包含状态，实际 {text!r}"
+            assert status in {
+                page.CONNECTED_STATUS_TEXT,
+                page.NOT_CONNECTED_STATUS_TEXT,
+            }, (
+                f"下拉项状态应为 {page.CONNECTED_STATUS_TEXT!r} 或 "
+                f"{page.NOT_CONNECTED_STATUS_TEXT!r}，实际 {text!r}"
+            )
             assert name, f"下拉项应包含相机名称，实际 {text!r}"
 
         list_items[0].click_input()
@@ -268,6 +288,7 @@ def test_camera_combobox_shows_added_cameras(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_open_camera_output_signal_config_after_adding_camera(
     main_page_with_added_camera: MainWindowPage,
 ) -> None:
@@ -293,6 +314,7 @@ def test_open_camera_output_signal_config_after_adding_camera(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_camera_manager_texts_after_adding_camera(
     added_camera,
 ) -> None:
@@ -367,6 +389,7 @@ def test_camera_manager_texts_after_adding_camera(
             page.close()
 
 
+@pytest.mark.ui_regression
 def test_supported_camera_models_opens_download_page(
     main_page: MainWindowPage,
 ) -> None:
@@ -377,14 +400,19 @@ def test_supported_camera_models_opens_download_page(
     try:
         manager = page.open_camera_manager()
         manager.supported_model_label().click_input()
+        expected = urlparse(_SUPPORTED_CAMERA_MODELS_URL)
+        # downloads.mech-mind.com 同时匹配国际站和 .com.cn。
+        materials_host = "downloads.mech-mind.com"
         browser_hwnd, _, actual_url = wait_for_docs_url_containing(
             "tab=tab-aic-materials",
-            host="downloads.mech-mind.com.cn",
+            host=materials_host,
             timeout=30,
         )
-        expected = urlparse(_SUPPORTED_CAMERA_MODELS_URL)
         actual = urlparse(actual_url)
-        assert actual.netloc.lower() == expected.netloc.lower(), (
+        assert actual.netloc.lower() in {
+            expected.netloc.lower(),
+            materials_host,
+        }, (
             f"下载页域名不符：期望 {expected.netloc!r}，实际 {actual_url!r}"
         )
         assert actual.path.rstrip("/") == expected.path.rstrip("/"), (
@@ -408,6 +436,7 @@ def test_supported_camera_models_opens_download_page(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_delete_added_camera(
     added_camera,
 ) -> None:
@@ -472,6 +501,7 @@ def test_delete_added_camera(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_rename_added_camera(
     added_camera,
 ) -> None:
@@ -516,6 +546,7 @@ def test_rename_added_camera(
             page.close()
 
 
+@pytest.mark.device_e2e
 def test_rename_added_camera_rejects_too_long_name(
     added_camera,
 ) -> None:

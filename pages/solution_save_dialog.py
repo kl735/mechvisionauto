@@ -11,6 +11,7 @@ from pywinauto import timings as pywinauto_timings
 from pywinauto.keyboard import send_keys
 
 from core.locator_config import LocatorConfig
+from core.ui_text import UiTextAttribute, ui_label
 from utils.window_helper import (
     process_id_from_window,
     visible_process_windows,
@@ -28,9 +29,13 @@ class UnsavedSolutionDialog:
     """
 
     CLASS_NAME = "mmind::StyledMessageBox"
-    MESSAGE = "方案存储在临时目录"
+    MESSAGE = UiTextAttribute("solution.unsaved.temporary")
     SAVED_MESSAGE = "未保存对工程所作的更改"
-    MESSAGES = (MESSAGE, SAVED_MESSAGE)
+
+    @classmethod
+    def messages(cls) -> tuple[str, ...]:
+        """返回用于识别提示框的正文片段。"""
+        return (cls.MESSAGE, cls.SAVED_MESSAGE)
 
     def __init__(self, window, timeout: float = 5) -> None:
         self.window = window
@@ -45,17 +50,16 @@ class UnsavedSolutionDialog:
     ) -> "UnsavedSolutionDialog | None":
         """等待提示框出现并返回；超时没有出现（方案无改动）返回 None。"""
         process_id = process_id_from_window(reference_hwnd)
-        app = Application(backend="uia").connect(process=process_id)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             for hwnd in visible_process_windows(process_id):
                 if hwnd == reference_hwnd:
                     continue
                 try:
-                    window = app.window(handle=hwnd)
+                    window = Application(backend="uia").connect(handle=hwnd).window(handle=hwnd)
                     if window.exists(timeout=0.2) and window.element_info.class_name == cls.CLASS_NAME:
                         texts = "\n".join(_texts(window))
-                        if any(message in texts for message in cls.MESSAGES):
+                        if any(message in texts for message in cls.messages()):
                             return cls(window, timeout)
                 except Exception:
                     continue
@@ -104,15 +108,15 @@ class UnsavedSolutionDialog:
 
     def discard(self) -> None:
         """点击“丢弃”：不保存，关闭方案并删除临时文件夹。"""
-        self._click_button_until_closed("丢弃", 10)
+        self._click_button_until_closed(ui_label("solution.unsaved.discard"), 10)
 
     def save(self) -> None:
         """点击“保存”：已保存过的方案直接保存并关闭（不弹另存为）。"""
-        self._click_button_until_closed("保存", 10)
+        self._click_button_until_closed(ui_label("solution.unsaved.save"), 10)
 
     def cancel(self) -> None:
         """点击“取消”：不关闭方案，留在当前方案。"""
-        self._click_button_until_closed("取消", 10)
+        self._click_button_until_closed(ui_label("solution.unsaved.cancel"), 10)
 
     def save_as(self, folder: str) -> None:
         """点击“保存”并把方案另存到指定文件夹（文件夹必须事先存在）。
@@ -120,7 +124,7 @@ class UnsavedSolutionDialog:
         临时方案的“保存”是“另存并关闭”：完成后方案被关闭。
         """
         handle = self.handle
-        self._button("保存").click_input()
+        self._button(ui_label("solution.unsaved.save")).click_input()
         wait_window_hidden(handle, self.timeout)
         SaveSolutionAsDialog.wait_for_open(self.handle, timeout=10).select_folder(folder)
 
@@ -163,6 +167,7 @@ class SaveSolutionAsDialog:
             self.window,
             "save_solution_as",
             "select_folder_button",
+            title=ui_label("welcome.select_folder"),
         )
         button.wait("exists visible", timeout=self.timeout)
         # “文件夹：”输入框是按钮上方最宽的 Edit（控件 ID 在不同版本中不固定）

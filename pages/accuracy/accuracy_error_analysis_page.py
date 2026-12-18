@@ -9,6 +9,7 @@ from pathlib import Path
 from pywinauto import Application
 
 from core.locator_config import LocatorConfig
+from core.ui_text import ui_label, ui_text
 from utils.window_helper import (
     bring_window_to_front,
     is_window_alive,
@@ -31,10 +32,31 @@ from .robot_panels import RobotAnalysisPanel
 class AccuracyErrorAnalysisPage:
     """封装“精度误差分析工具”打开的“误差分析”窗口。"""
 
-    TITLE = "误差分析"
     CLASS_NAME = "mmind::Dialog"
     AUTOMATION_ID = "mmind__Dialog"
     WIZARD_CLASS = "mmind::ErrorAnalysisWizard"
+
+    @classmethod
+    def window_title(cls) -> str:
+        """返回当前界面语言下的窗口名称。"""
+        return ui_label("accuracy.window_title")
+
+    @classmethod
+    def _has_wizard(cls, window) -> bool:
+        wizard = window.child_window(
+            class_name=cls.WIZARD_CLASS,
+            control_type="Window",
+        )
+        return wizard.exists(timeout=0.2)
+
+    @classmethod
+    def _is_accuracy_window(cls, window) -> bool:
+        info = window.element_info
+        return (
+            info.class_name == cls.CLASS_NAME
+            and info.automation_id == cls.AUTOMATION_ID
+            and cls._has_wizard(window)
+        )
 
     def __init__(self, window, timeout: float = 10) -> None:
         self.window = window
@@ -73,18 +95,13 @@ class AccuracyErrorAnalysisPage:
                 try:
                     app = Application(backend="uia").connect(handle=hwnd)
                     window = app.window(handle=hwnd)
-                    info = window.element_info
-                    if (
-                        info.name == cls.TITLE
-                        and info.class_name == cls.CLASS_NAME
-                        and info.automation_id == cls.AUTOMATION_ID
-                    ):
+                    if cls._is_accuracy_window(window):
                         return cls(window, timeout)
                 except Exception:
                     continue
             time.sleep(0.1)
 
-        raise TimeoutError(f"未出现窗口：{cls.TITLE}")
+        raise TimeoutError(f"未出现窗口：{cls.WIZARD_CLASS}")
 
     def _validate_window(self) -> None:
         """确认传入窗口确实是“误差分析”窗口。"""
@@ -94,15 +111,12 @@ class AccuracyErrorAnalysisPage:
             info.class_name,
             info.automation_id,
         )
-        expected = (
-            self.TITLE,
-            self.CLASS_NAME,
-            self.AUTOMATION_ID,
-        )
-        if actual != expected:
+        if not self._is_accuracy_window(self.window):
             raise ValueError(
                 "传入窗口不是误差分析窗口："
-                f"期望 {expected!r}，实际 {actual!r}"
+                f"期望 class_name={self.CLASS_NAME!r} "
+                f"automation_id={self.AUTOMATION_ID!r} "
+                f"wizard={self.WIZARD_CLASS!r}，实际 {actual!r}"
             )
 
     @property
@@ -130,8 +144,8 @@ class AccuracyErrorAnalysisPage:
         return bar
 
     def title_label(self):
-        """定位标题栏上的“误差分析”标题文本。"""
-        label = self._locator("title_label")
+        """定位标题栏上的窗口标题文本。"""
+        label = self._locator("title_label", title=self.window_title())
         label.wait("exists visible", timeout=self.timeout)
         return label
 
@@ -171,8 +185,30 @@ class AccuracyErrorAnalysisPage:
 
     def select_navigation(self, title: str) -> None:
         """点击左侧指定导航项。"""
-        self.focus()
-        self.navigation_item(title).click_input()
+        expected_classes = {
+            ui_label("accuracy.nav.tool_intro"): "mmind::ToolIntroductionPage",
+            ui_label("accuracy.nav.camera"): "mmind::CameraPage",
+            ui_label("accuracy.nav.robot"): "mmind::RobotPage",
+            ui_label("accuracy.nav.extrinsic"): "mmind::ExtriPage",
+            ui_label("accuracy.nav.drift"): "mmind::DriftPage",
+        }
+        expected_class = expected_classes.get(title)
+        for attempt in range(2):
+            self.focus()
+            self.navigation_item(title).click_input()
+            if expected_class is None:
+                return
+            deadline = time.monotonic() + min(2.0, self.timeout)
+            while time.monotonic() < deadline:
+                try:
+                    if self.current_page_class() == expected_class:
+                        return
+                except Exception:
+                    pass
+                time.sleep(0.1)
+            if attempt == 0:
+                continue
+        # 让调用方的既有 root() 等待逻辑生成完整的最终错误信息。
 
     def content_stack(self):
         """定位误差分析向导右侧顶层 QStackedWidget。"""
@@ -200,23 +236,25 @@ class AccuracyErrorAnalysisPage:
         """返回右侧当前可见子页面的 Qt 类名。"""
         return self.current_content_page().element_info.class_name or ""
 
+    def _navigation_panels(self) -> dict[str, object]:
+        return {
+            ui_label("accuracy.nav.tool_intro"): self.tool_introduction,
+            ui_label("accuracy.nav.camera"): self.camera,
+            ui_label("accuracy.nav.robot"): self.robot,
+            ui_label("accuracy.nav.extrinsic"): self.extrinsic_parameters,
+            ui_label("accuracy.nav.drift"): self.drift_correction,
+        }
+
     def is_navigation_open(self, title: str) -> bool:
         """判断左侧导航对应的右侧首页是否为当前页。"""
-        panels = {
-            "工具介绍": self.tool_introduction,
-            "相机": self.camera,
-            "机器人": self.robot,
-            "外参": self.extrinsic_parameters,
-            "视觉系统漂移自校正": self.drift_correction,
-        }
-        panel = panels.get(title)
+        panel = self._navigation_panels().get(title)
         if panel is None:
             raise ValueError(f"未知导航项：{title!r}")
         return panel.is_open()
 
     def is_tool_introduction_open(self) -> bool:
         """判断当前是否在工具介绍页（打开误差分析后的默认页）。"""
-        return self.is_navigation_open("工具介绍")
+        return self.is_navigation_open(ui_label("accuracy.nav.tool_intro"))
 
     def wait_for_page_class(self, expected_class: str):
         """等待右侧切换为指定类名的子页面。"""
@@ -237,22 +275,29 @@ class AccuracyErrorAnalysisPage:
     def wait_for_visible_class(self, expected_class: str):
         """在右侧当前页面及其子控件中等待指定 Qt 类名。"""
         deadline = time.monotonic() + self.timeout
+        actual_class = "<unavailable>"
         while time.monotonic() < deadline:
-            page = self.current_content_page()
-            if (
-                page.element_info.class_name == expected_class
-                and page.is_visible()
-            ):
-                return page
-            for control in page.descendants():
+            try:
+                page = self.current_content_page()
+                actual_class = page.element_info.class_name or "<empty>"
                 if (
-                    control.element_info.class_name == expected_class
-                    and control.is_visible()
+                    actual_class == expected_class
+                    and page.is_visible()
                 ):
-                    return control
+                    return page
+                for control in page.descendants():
+                    if (
+                        control.element_info.class_name == expected_class
+                        and control.is_visible()
+                    ):
+                        return control
+            except Exception:
+                # Qt 页面切换期间 UIA 子树可能暂时不可读，继续在超时范围内轮询。
+                pass
             time.sleep(0.1)
         raise TimeoutError(
-            f"误差分析右侧未找到可见控件类：{expected_class!r}"
+            f"误差分析右侧未找到可见控件类：{expected_class!r}；"
+            f"当前页面类：{actual_class!r}"
         )
 
     def content_scroll_area(self):
@@ -268,31 +313,31 @@ class AccuracyErrorAnalysisPage:
 
     def click_tool_introduction(self) -> ToolIntroductionPanel:
         """点击“工具介绍”并返回对应面板。"""
-        self.select_navigation("工具介绍")
+        self.select_navigation(ui_label("accuracy.nav.tool_intro"))
         self.tool_introduction.root()
         return self.tool_introduction
 
     def click_camera(self) -> CameraAnalysisPanel:
         """点击“相机”并返回对应面板。"""
-        self.select_navigation("相机")
+        self.select_navigation(ui_label("accuracy.nav.camera"))
         self.camera.root()
         return self.camera
 
     def click_robot(self) -> RobotAnalysisPanel:
         """点击“机器人”并返回对应面板。"""
-        self.select_navigation("机器人")
+        self.select_navigation(ui_label("accuracy.nav.robot"))
         self.robot.root()
         return self.robot
 
     def click_extrinsic_parameters(self) -> ExtrinsicParametersPanel:
         """点击“外参”并返回对应面板。"""
-        self.select_navigation("外参")
+        self.select_navigation(ui_label("accuracy.nav.extrinsic"))
         self.extrinsic_parameters.root()
         return self.extrinsic_parameters
 
     def click_drift_correction(self) -> DriftCorrectionPanel:
         """点击“视觉系统漂移自校正”并返回对应面板。"""
-        self.select_navigation("视觉系统漂移自校正")
+        self.select_navigation(ui_label("accuracy.nav.drift"))
         self.drift_correction.root()
         return self.drift_correction
 
@@ -311,12 +356,20 @@ class AccuracyErrorAnalysisPage:
 
     def evaluate_button(self):
         """定位“评估影响因素”或“重新评估影响因素”按钮。"""
-        button = self._locator("evaluate_button")
-        button.wait(
-            "exists visible enabled ready",
-            timeout=self.timeout,
-        )
-        return button
+        titles = ui_text("accuracy.evaluate_factors")
+        if not isinstance(titles, list):
+            titles = [titles]
+        deadline = time.monotonic() + self.timeout
+        while time.monotonic() < deadline:
+            for title in titles:
+                button = self.window.child_window(
+                    title=title,
+                    control_type="Button",
+                )
+                if button.exists(timeout=0.2):
+                    return button
+            time.sleep(0.1)
+        raise TimeoutError(f"未找到评估按钮：{titles!r}")
 
     def close(self) -> None:
         """关闭误差分析窗口并等待窗口隐藏。"""

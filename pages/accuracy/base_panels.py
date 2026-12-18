@@ -7,8 +7,23 @@ import re
 import time
 from typing import TYPE_CHECKING
 
+from core.ui_text import ui_label, ui_text
+
 if TYPE_CHECKING:
     from .accuracy_error_analysis_page import AccuracyErrorAnalysisPage
+
+
+def _visible_images(container) -> list:
+    """返回容器内可见图片，按从左到右排列。"""
+    images = []
+    for control in container.descendants(control_type="Image"):
+        try:
+            if control.is_visible():
+                images.append(control)
+        except Exception:
+            continue
+    images.sort(key=lambda control: control.rectangle().left)
+    return images
 
 
 class _AnalysisSubPanel:
@@ -53,6 +68,124 @@ class _AnalysisSubPanel:
                 bars.append(control)
         return bars
 
+    def _scroll_area_for_control(self, control):
+        """只查找祖先滚动区；DH 示意图与可滚动的说明文字是并列控件。"""
+        scroll_classes = {
+            self._panel_criteria(key)["class_name"]
+            for key in ("scroll_area", "step_scroll_area")
+        }
+        current = control.parent()
+        while current is not None:
+            class_name = current.element_info.class_name
+            if class_name in scroll_classes:
+                return current
+            if class_name == self.ROOT_CLASS:
+                break
+            current = current.parent()
+        return None
+
+    @staticmethod
+    def _vertical_scroll_bar(container):
+        """返回容器内占据最大高度的可见竖直滚动条。"""
+        bars = []
+        for control in container.descendants(control_type="ScrollBar"):
+            try:
+                rect = control.rectangle()
+                if control.is_visible() and rect.height() > rect.width():
+                    bars.append(control)
+            except Exception:
+                continue
+        return max(bars, key=lambda control: control.rectangle().height(), default=None)
+
+    @staticmethod
+    def _is_fully_in_viewport(control, area, scrollbar) -> bool:
+        """判断控件是否完全位于 QScrollArea 的实际内容视口内。"""
+        control_rect = control.rectangle()
+        area_rect = area.rectangle()
+        if scrollbar is None:
+            return (
+                control_rect.left >= area_rect.left
+                and control_rect.top >= area_rect.top
+                and control_rect.right <= area_rect.right
+                and control_rect.bottom <= area_rect.bottom
+            )
+        bar_rect = scrollbar.rectangle()
+        return (
+            control_rect.left >= area_rect.left
+            and control_rect.top >= bar_rect.top
+            and control_rect.right <= bar_rect.left
+            and control_rect.bottom <= bar_rect.bottom
+        )
+
+    @staticmethod
+    def _scroll_values(scrollbar) -> tuple[float, list[float]]:
+        """返回原始滚动值与覆盖完整范围的细粒度滚动值。"""
+        pattern = scrollbar.iface_range_value
+        minimum = pattern.CurrentMinimum
+        maximum = pattern.CurrentMaximum
+        step = max(pattern.CurrentSmallChange, 1)
+        values = list(range(int(minimum), int(maximum) + 1, int(step)))
+        if values[-1] != maximum:
+            values.append(maximum)
+        return pattern.CurrentValue, values
+
+    def capture_complete_control_image(self, control):
+        """滚动至控件完全可见后截图，并恢复原滚动位置。
+
+        Qt 的 ``is_visible`` 在控件被 QScrollArea 裁剪时仍可能为真，因此必须
+        以最近滚动容器的内容视口判断控件矩形是否完整落入可见范围。
+        """
+        area = self._scroll_area_for_control(control)
+        scrollbar = self._vertical_scroll_bar(area) if area is not None else None
+        if scrollbar is None:
+            viewport = area if area is not None else self.root()
+            before = control.rectangle()
+            time.sleep(0.1)
+            if before != control.rectangle():
+                return None
+            if not control.is_visible() or not self._is_fully_in_viewport(
+                control, viewport, None
+            ):
+                raise RuntimeError(
+                    f"控件未完整显示：control_rect={before!r}, "
+                    f"viewport={viewport.rectangle()!r}"
+                )
+            return control.capture_as_image()
+
+        original_value, values = self._scroll_values(scrollbar)
+        last_rect = None
+        try:
+            for value in values:
+                scrollbar.iface_range_value.SetValue(value)
+                deadline = time.monotonic() + self.page.timeout
+                while time.monotonic() < deadline:
+                    try:
+                        current_value = scrollbar.iface_range_value.CurrentValue
+                        before = control.rectangle()
+                    except Exception:
+                        break
+                    if abs(current_value - value) > 0.01:
+                        time.sleep(0.05)
+                        continue
+                    time.sleep(0.1)
+                    try:
+                        if before != control.rectangle():
+                            continue
+                        if self._is_fully_in_viewport(control, area, scrollbar):
+                            image = control.capture_as_image()
+                            if image is not None:
+                                return image
+                        last_rect = control.rectangle()
+                        break
+                    except Exception:
+                        break
+            raise RuntimeError(
+                "控件无法完整进入滚动内容视口："
+                f"control_rect={last_rect!r}"
+            )
+        finally:
+            scrollbar.iface_range_value.SetValue(original_value)
+
     def can_scroll_vertically(self) -> bool:
         """当前页内容是否可竖直滚动。"""
         area = self.scroll_area()
@@ -78,10 +211,38 @@ class _AnalysisSubPanel:
                 raise RuntimeError("当前页没有可滚动区域")
             bars[0].wheel_mouse_input(wheel_dist=-3)
 
+    def scroll_to_bottom(self) -> bool:
+        """将当前页的竖直滚动条移至末端，并等待实际滚动完成。
+
+        返回 ``False`` 表示页面没有可见竖直滚动条；返回 ``True`` 表示已确认
+        滚动值到达最大值。调用方应在滚动后重新定位并断言末屏控件。
+        """
+        scrollbar = self._vertical_scroll_bar(self.scroll_area())
+        if scrollbar is None:
+            scrollbar = self._vertical_scroll_bar(self.root())
+        if scrollbar is None:
+            return False
+
+        pattern = scrollbar.iface_range_value
+        maximum = pattern.CurrentMaximum
+        self.page.focus()
+        pattern.SetValue(maximum)
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            try:
+                if abs(pattern.CurrentValue - maximum) <= 0.01:
+                    time.sleep(0.1)
+                    return True
+            except Exception:
+                break
+            time.sleep(0.05)
+        raise TimeoutError(f"滚动条未到达末端：maximum={maximum!r}")
+
     def _find_visible(
         self,
         control_type: str,
         title: str | None = None,
+        titles: set[str] | None = None,
         title_re: str | None = None,
         class_name: str | None = None,
         found_index: int = 0,
@@ -90,6 +251,11 @@ class _AnalysisSubPanel:
         """在指定容器内按条件查找可见控件。"""
         scope = self.root() if container is None else container
         pattern = re.compile(title_re) if title_re is not None else None
+        allowed = None
+        if titles is not None:
+            allowed = {item for item in titles if item}
+        elif title is not None:
+            allowed = {title}
         deadline = time.monotonic() + self.page.timeout
         while time.monotonic() < deadline:
             matches = []
@@ -97,7 +263,7 @@ class _AnalysisSubPanel:
                 if not control.is_visible():
                     continue
                 text = control.window_text().strip()
-                if title is not None and text != title:
+                if allowed is not None and text not in allowed:
                     continue
                 if pattern is not None and not pattern.fullmatch(text):
                     continue
@@ -113,9 +279,17 @@ class _AnalysisSubPanel:
 
         raise TimeoutError(
             f"{self.ROOT_CLASS} 中未找到控件："
-            f"type={control_type!r}, title={title!r}, "
+            f"type={control_type!r}, title={title!r}, titles={titles!r}, "
             f"title_re={title_re!r}, class_name={class_name!r}, "
             f"found_index={found_index}"
+        )
+
+    def _visible_label(self, locator_id: str, key: str, **kwargs):
+        """用文案键定位 YAML 中带 ``{title}`` 的控件。"""
+        return self._configured_visible(
+            locator_id,
+            title=ui_label(key),
+            **kwargs,
         )
 
     def _panel_criteria(self, locator_id: str, **values) -> dict[str, object]:
@@ -237,51 +411,14 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
         return self.intro_banner_height() >= self.BANNER_EXPAND_THRESHOLD
 
     def intro_banner_toggle_button(self):
-        """定位顶部提示右侧的展开/收起按钮；没有则返回 None。"""
-        banner = self.intro_banner()
-        banner_rect = banner.rectangle()
-        candidates = []
-        for control_type in ("Button", "CheckBox"):
-            candidates.extend(banner.descendants(control_type=control_type))
-            candidates.extend(
-                self.root().descendants(control_type=control_type)
-            )
-        for control in candidates:
-            try:
-                if not control.is_visible():
-                    continue
-            except Exception:
-                continue
-            text = control.window_text().strip()
-            if text in ("评估影响因素", "重新评估影响因素"):
-                continue
-            if text in ("展开", "收起"):
-                return control
-            rect = control.rectangle()
-            inside = (
-                banner_rect.left <= rect.left
-                and rect.right <= banner_rect.right + 8
-                and abs(
-                    (rect.top + rect.bottom) / 2
-                    - (banner_rect.top + banner_rect.bottom) / 2
-                )
-                <= 24
-            )
-            compact = rect.width() <= 80 and rect.height() <= 80
-            if inside and compact:
-                return control
-        return None
+        """箭头没有名称，展开后移到横幅底部，按容器和控件类型重新定位。"""
+        return self._configured_visible(
+            "intro_banner_toggle", container=self.intro_banner()
+        )
 
     def _click_intro_banner_toggle(self) -> None:
-        """点击展开/收起按钮；找不到则点 FoldableLabel 右侧箭头位置。"""
-        self.page.focus()
-        button = self.intro_banner_toggle_button()
-        if button is not None:
-            button.click_input()
-            return
-        banner = self.intro_banner()
-        rect = banner.rectangle()
-        banner.click_input(coords=(rect.width() - 16, rect.height() // 2))
+        """触发横幅箭头，由调用方验证高度变化。"""
+        self.intro_banner_toggle_button().invoke()
 
     def expand_intro_banner(self) -> None:
         """展开顶部提示，直到高度达到展开临界值。"""
@@ -311,15 +448,30 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
 
     def prompt_label(self):
         """定位现场情况选择提示文本。"""
-        return self._configured_visible(
+        return self._visible_label(
             "scene_prompt",
+            "accuracy.scene_prompt",
             container=self.scroll_area(),
+        )
+
+    def _yes_no_choices(self) -> tuple[str, str]:
+        return (
+            ui_label("accuracy.choice.yes"),
+            ui_label("accuracy.choice.no"),
+        )
+
+    def _workpiece_choices(self) -> tuple[str, str, str]:
+        return (
+            ui_label("accuracy.choice.workpiece_near"),
+            ui_label("accuracy.choice.workpiece_shift"),
+            ui_label("accuracy.choice.workpiece_rotate"),
         )
 
     def eih_same_position_option(self, choice: str):
         """定位第 1 题的“是”或“否”选项。"""
-        if choice not in ("是", "否"):
-            raise ValueError(f"不支持的选项：{choice!r}，可选 '是' / '否'")
+        valid = self._yes_no_choices()
+        if choice not in valid:
+            raise ValueError(f"不支持的选项：{choice!r}，可选 {valid!r}")
         return self._configured_visible(
             "checkbox",
             title=choice,
@@ -329,7 +481,7 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
 
     def workpiece_position_option(self, choice: str):
         """定位第 2 题的工件位置关系选项。"""
-        valid = ("位置相近", "有明显的XYZ方向平移", "有明显的旋转")
+        valid = self._workpiece_choices()
         if choice not in valid:
             raise ValueError(f"不支持的选项：{choice!r}，可选 {valid!r}")
         return self._configured_visible(
@@ -340,8 +492,9 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
 
     def point_cloud_quality_option(self, choice: str):
         """定位第 3 题的“是”或“否”选项。"""
-        if choice not in ("是", "否"):
-            raise ValueError(f"不支持的选项：{choice!r}，可选 '是' / '否'")
+        valid = self._yes_no_choices()
+        if choice not in valid:
+            raise ValueError(f"不支持的选项：{choice!r}，可选 {valid!r}")
         return self._configured_visible(
             "checkbox",
             title=choice,
@@ -351,22 +504,54 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
 
     def point_cloud_quality_label(self):
         """定位第 3 题“点云质量是否正常?”标题。"""
+        label = ui_label("accuracy.point_cloud_quality")
+        pattern = re.escape(label.rstrip("?？")) + r"[?？]?"
         return self._configured_visible(
             "point_cloud_quality",
+            title_re=pattern,
             container=self.scroll_area(),
         )
 
     def evaluate_button(self):
         """定位“评估影响因素”或“重新评估影响因素”按钮。"""
-        return self._configured_visible(
-            "evaluate_factors",
-            container=self.scroll_area(),
+        titles = ui_text("accuracy.evaluate_factors")
+        if isinstance(titles, str):
+            titles = [titles]
+        allowed = {item for item in titles if item}
+        criteria = self._panel_criteria("evaluate_factors", title=titles[0])
+        control_type = str(criteria["control_type"])
+        deadline = time.monotonic() + self.page.timeout
+        while time.monotonic() < deadline:
+            for container in (self.scroll_area(), self.root()):
+                for control in container.descendants(control_type=control_type):
+                    try:
+                        if control.window_text().strip() not in allowed:
+                            continue
+                    except Exception:
+                        continue
+                    if control.is_visible():
+                        return control
+                    try:
+                        control.iface_scroll_item.ScrollIntoView()
+                    except Exception:
+                        try:
+                            self.scroll_down()
+                        except Exception:
+                            pass
+                    if control.is_visible():
+                        return control
+            time.sleep(0.1)
+        raise TimeoutError(
+            f"{self.ROOT_CLASS} 中未找到控件："
+            f"type={control_type!r}, title=None, titles={allowed!r}, "
+            f"title_re=None, class_name=None, found_index=0"
         )
 
     def suggested_check_label(self):
         """定位底部“建议检查”标题文本。"""
-        return self._configured_visible(
+        return self._visible_label(
             "suggested_check",
+            "accuracy.suggested_check",
             container=self.scroll_area(),
         )
 
@@ -442,14 +627,10 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
 
     def clear_all_options(self) -> None:
         """取消问卷中全部已选项。"""
-        for choice in ("是", "否"):
+        for choice in self._yes_no_choices():
             self.deselect_eih_same_position(choice)
             self.deselect_point_cloud_quality(choice)
-        for choice in (
-            "位置相近",
-            "有明显的XYZ方向平移",
-            "有明显的旋转",
-        ):
+        for choice in self._workpiece_choices():
             self.deselect_workpiece_position(choice)
 
     def is_evaluate_enabled(self) -> bool:
@@ -475,23 +656,30 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
             time.sleep(0.1)
         raise TimeoutError("评估后未出现建议检查结果")
 
-    _STATIC_INTRO_TEXTS = {
-        "建议检查",
-        "请根据现场实际情况进行如下选择：",
-        "是",
-        "否",
-        "位置相近",
-        "有明显的XYZ方向平移",
-        "有明显的旋转",
-        "评估影响因素",
-        "重新评估影响因素",
-    }
+    def _static_intro_texts(self) -> set[str]:
+        labels = {
+            ui_label("accuracy.suggested_check"),
+            ui_label("accuracy.scene_prompt"),
+            *self._yes_no_choices(),
+            *self._workpiece_choices(),
+        }
+        factors = ui_text("accuracy.evaluate_factors")
+        if isinstance(factors, str):
+            labels.add(factors)
+        else:
+            labels.update(str(item) for item in factors)
+        return labels
 
     def suggested_check_items(self) -> list[str]:
         """读取“建议检查”标题同一行及下方的 QLabel 结果文案。"""
         label = self.suggested_check_label()
         label_rect = label.rectangle()
         items: list[str] = []
+        quality = ui_label("accuracy.point_cloud_quality")
+        quality_pattern = re.compile(
+            re.escape(quality.rstrip("?？")) + r"[?？]?"
+        )
+        excluded = self._static_intro_texts()
         for control in self.root().descendants(control_type="Text"):
             try:
                 if control.element_info.class_name != "QLabel":
@@ -500,9 +688,9 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
                 rect = control.rectangle()
             except Exception:
                 continue
-            if not text or text in self._STATIC_INTRO_TEXTS:
+            if not text or text in excluded:
                 continue
-            if re.fullmatch(r"点云质量是否正常[?？]", text):
+            if quality_pattern.fullmatch(text):
                 continue
             if rect.bottom <= label_rect.top:
                 continue
@@ -539,6 +727,22 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
             for control in self.text_labels()
         ]
 
+    def title_label(self):
+        """返回内参引导页顶部的“检查相机内参”标题 QLabel。"""
+        title = ui_text("accuracy.camera_home_cards")[0]
+        candidates = [
+            control
+            for control in self.root().descendants(control_type="Text")
+            if (
+                control.is_visible()
+                and control.element_info.class_name == "QLabel"
+                and control.window_text().strip() == title
+            )
+        ]
+        if not candidates:
+            raise RuntimeError(f"内参引导页未找到顶部标题：{title!r}")
+        return min(candidates, key=lambda control: control.rectangle().top)
+
     def step_texts(self, title: str) -> list[str]:
         """返回指定步骤卡片内的标题和说明文字。"""
         card = self.card_button(title)
@@ -557,19 +761,19 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
 
     def connect_camera_description(self) -> str:
         """返回“连接相机”步骤下方的说明文字。"""
-        return self.step_description("连接相机")
+        return self.step_description(ui_text("accuracy.intrinsic_steps")[0])
 
     def open_intrinsic_tool_description(self) -> str:
         """返回“打开‘内参工具’”步骤下方的说明文字。"""
-        return self.step_description("打开“内参工具”")
+        return self.step_description(ui_text("accuracy.intrinsic_steps")[1])
 
     def check_intrinsic_description(self) -> str:
         """返回“检查相机内参”步骤下方的说明文字。"""
-        return self.step_description("检查相机内参")
+        return self.step_description(ui_text("accuracy.intrinsic_steps")[2])
 
     def view_result_description(self) -> str:
         """返回“查看检查结果”步骤下方的说明文字。"""
-        return self.step_description("查看检查结果")
+        return self.step_description(ui_text("accuracy.intrinsic_steps")[3])
 
     def step_descriptions(self) -> dict[str, str]:
         """返回四个检查步骤及其说明文字。"""
@@ -580,15 +784,30 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
 
     def detailed_document_label(self):
         """定位“详细文档”文本控件。"""
-        return self._configured_visible("detailed_document")
+        return self._visible_label(
+            "detailed_document",
+            "accuracy.detailed_document",
+        )
 
     def open_viewer_button(self):
         """定位“打开”按钮。"""
-        return self._configured_visible("open_button")
+        return self._visible_label("open_button", "accuracy.open_button")
+
+    def step_image_pairs(self) -> list[tuple]:
+        """按从上到下返回每个步骤卡片的左侧序号图和右侧示意图。"""
+        cards = self.card_buttons()
+        cards.sort(key=lambda card: card.rectangle().top)
+        pairs: list[tuple] = []
+        for card in cards:
+            images = _visible_images(card)
+            if len(images) < 2:
+                raise RuntimeError("内参步骤卡片中未找到序号图和示意图")
+            pairs.append((images[0], images[-1]))
+        return pairs
 
     def viewer_icon(self):
         """定位“连接相机”卡片中 Viewer 对应的图标控件。"""
-        card = self.card_button("连接相机")
+        card = self.card_button(ui_text("accuracy.intrinsic_steps")[0])
         for control in card.descendants():
             try:
                 if (
@@ -606,8 +825,9 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
 
     def previous_button(self):
         """定位底部“上一步”按钮。"""
-        return self._configured_visible(
+        return self._visible_label(
             "previous_button",
+            "accuracy.previous_button",
             container=self.page.current_content_page(),
         )
 
@@ -638,11 +858,18 @@ class CameraAnalysisPanel(_AnalysisSubPanel):
 
     def intrinsic_check_label(self):
         """定位“检查相机内参”文本控件。"""
-        return self.text_label("检查相机内参")
+        return self.text_label(ui_text("accuracy.camera_home_cards")[0])
 
     def intrinsic_check_button(self):
         """定位“检查相机内参”卡片按钮。"""
-        return self.card_button("检查相机内参")
+        return self.card_button(ui_text("accuracy.camera_home_cards")[0])
+
+    def intrinsic_check_icon(self):
+        """定位“检查相机内参”卡片左侧的图标。"""
+        images = _visible_images(self.intrinsic_check_button())
+        if not images:
+            raise RuntimeError("检查相机内参卡片中未找到图标")
+        return images[0]
 
     def click_intrinsic_check(self) -> CameraIntrinsicCheckPanel:
         """点击“检查相机内参”并返回检查步骤页面。"""

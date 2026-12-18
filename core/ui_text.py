@@ -17,7 +17,7 @@ DEFAULT_UI_TEXTS_FILE = (
     / "expectations"
     / "ui_texts.yaml"
 )
-_LANGUAGES = ("zh", "en")
+_LANGUAGES = ("zh", "en", "ja", "ko")
 
 
 class UiTextError(LookupError):
@@ -55,6 +55,30 @@ def ui_text(key: str, *, texts_path: str | Path | None = None) -> str | list[Any
     return _filled(catalog[key][language], f"{key}.{language}")
 
 
+def ui_label(key: str, *, texts_path: str | Path | None = None) -> str:
+    """返回当前语言下的单条文案，供窗口名和控件 Name 使用。"""
+    value = ui_text(key, texts_path=texts_path)
+    if not isinstance(value, str):
+        raise UiTextError(f"{key} 必须是字符串")
+    return value
+
+
+class UiTextAttribute:
+    """类属性：读取时才按当前语言取值，避免在类体里冻结文案。"""
+
+    def __init__(self, key: str, *, many: bool = False) -> None:
+        self.key = key
+        self.many = many
+
+    def __get__(self, obj: object, objtype: type | None = None):
+        if self.many:
+            value = ui_text(self.key)
+            if isinstance(value, list):
+                return list(value)
+            return value
+        return ui_label(self.key)
+
+
 def _load(path: Path) -> dict[str, dict[str, Any]]:
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -74,7 +98,7 @@ def _load(path: Path) -> dict[str, dict[str, Any]]:
         if not isinstance(key, str) or not key.strip():
             raise UiTextError("文案键必须是非空字符串")
         if not isinstance(entry, dict) or set(entry) != set(_LANGUAGES):
-            raise UiTextError(f"{key} 必须只包含 zh 和 en")
+            raise UiTextError(f"{key} 必须只包含 zh、en、ja 和 ko")
         for language in _LANGUAGES:
             _check_shape(entry[language], f"{key}.{language}")
         catalog[key] = entry

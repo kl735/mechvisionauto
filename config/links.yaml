@@ -1,23 +1,45 @@
 schema_version: 1
 
+# 文档 URL 中的 {language} 由当前 ui_language 填充：zh、en、ja 或 ko。
+# {version} 仍由用例按软件版本号填充。
+# 中文、英文、日语和韩语社区入口地址不同（站点、主题/分类 ID），按语言分别配置。
+
 docs_host: docs.mech-mind.net
-download_center: "https://downloads.mech-mind.com.cn/?tab=tab-dlmodels"
-camera_materials: "https://downloads.mech-mind.com.cn/?tab=tab-aic-materials"
-step_help: "https://docs.mech-mind.net/zh/home/latest/index.html"
+download_center:
+  zh: "https://downloads.mech-mind.com.cn/?tab=tab-dlmodels"
+  en: "https://downloads.mech-mind.com.cn/?tab=tab-dlmodels"
+  ja: "https://downloads.mech-mind.com/jp?tab=tab-dlmodels"
+  ko: "https://downloads.mech-mind.com/kr?tab=tab-dlmodels"
+camera_materials:
+  zh: "https://downloads.mech-mind.com.cn/?tab=tab-aic-materials"
+  en: "https://downloads.mech-mind.com.cn/?tab=tab-aic-materials"
+  ja: "https://downloads.mech-mind.com/jp?tab=tab-aic-materials"
+  ko: "https://downloads.mech-mind.com/kr?tab=tab-aic-materials"
+step_help: "https://docs.mech-mind.net/{language}/home/latest/index.html"
 
 application_templates:
-  有序工件上料: "https://docs.mech-mind.net/zh/suite-tutorial/latest/application-templates/loading-neatly-arranged-target-objects/loading-neatly-arranged-target-objects.html"
-  无序工件上料: "https://docs.mech-mind.net/zh/suite-tutorial/latest/application-templates/loading-randomly-stacked-target-objects/loading-randomly-stacked-target-objects.html"
-  高精度定位装配: "https://docs.mech-mind.net/zh/suite-tutorial/latest/application-templates/high-precision-positioning-and-assembly/high-precision-positioning-and-assembly.html"
-  单品类拆垛: "https://docs.mech-mind.net/zh/suite-tutorial/latest/application-templates/single-case-carton-depalletizing/single-case-carton-depalletizing.html"
+  有序工件上料: "https://docs.mech-mind.net/{language}/suite-tutorial/latest/application-templates/loading-neatly-arranged-target-objects/loading-neatly-arranged-target-objects.html"
+  无序工件上料: "https://docs.mech-mind.net/{language}/suite-tutorial/latest/application-templates/loading-randomly-stacked-target-objects/loading-randomly-stacked-target-objects.html"
+  高精度定位装配: "https://docs.mech-mind.net/{language}/suite-tutorial/latest/application-templates/high-precision-positioning-and-assembly/high-precision-positioning-and-assembly.html"
+  单品类拆垛: "https://docs.mech-mind.net/{language}/suite-tutorial/latest/application-templates/single-case-carton-depalletizing/single-case-carton-depalletizing.html"
 
-# {language} 先写死 zh
 help_links:
-  有什么新功能？: "https://docs.mech-mind.net/zh/suite-software-manual/{version}/vision-release-notes.html"
-  用户手册: "https://docs.mech-mind.net/zh/suite-software-manual/{version}/vision-quick-facts/user-interface-intro.html"
-  Mech-Vision简介: "https://docs.mech-mind.net/zh/suite-software-manual/{version}/vision-quick-facts/user-interface-intro.html"
-  快速入门: "https://docs.mech-mind.net/zh/suite-tutorial/{version}/index.html"
-  步骤参考指南: "https://docs.mech-mind.net/zh/suite-software-manual/{version}/vision-steps/steps.html"
-  视频教程: "https://community.mech-mind.com.cn/t/topic/1587"
-  问答反馈: "https://community.mech-mind.com.cn/c/e997aee7ad94e58cba/5"
-  在线社区: "https://community.mech-mind.com.cn/"
+  有什么新功能？: "https://docs.mech-mind.net/{language}/suite-software-manual/{version}/vision-release-notes.html"
+  用户手册: "https://docs.mech-mind.net/{language}/suite-software-manual/{version}/vision-quick-facts/user-interface-intro.html"
+  Mech-Vision简介: "https://docs.mech-mind.net/{language}/suite-software-manual/{version}/vision-quick-facts/user-interface-intro.html"
+  快速入门: "https://docs.mech-mind.net/{language}/suite-tutorial/{version}/index.html"
+  步骤参考指南: "https://docs.mech-mind.net/{language}/suite-software-manual/{version}/vision-steps/steps.html"
+  视频教程:
+    zh: "https://community.mech-mind.com.cn/t/topic/1587"
+    en: "https://community.mech-mind.com/t/topic/1002"
+    ko: "https://community.mech-mind.com/t/topic/1002"
+  问答反馈:
+    zh: "https://community.mech-mind.com.cn/c/e997aee7ad94e58cba/5"
+    en: "https://community.mech-mind.com/c/support/8"
+    ja: "https://community.mech-mind.co.jp/c/5-category/5"
+    ko: "https://community.mech-mind.com/t/topic/18"
+  在线社区:
+    zh: "https://community.mech-mind.com.cn/"
+    en: "https://community.mech-mind.com/"
+    ja: "https://community.mech-mind.co.jp/"
+    ko: "https://community.mech-mind.com/"

@@ -3,6 +3,8 @@
 
 import uuid
 
+import pytest
+
 from pages.global_variables_page import (
     GlobalVariablesPage,
     SelectStepAndParameterDialog,
@@ -10,6 +12,7 @@ from pages.global_variables_page import (
 from pages.main_window_page import MainWindowPage
 
 
+@pytest.mark.ui_smoke
 def test_global_variables_empty_page_structure(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -42,6 +45,7 @@ def _assert_rows_numbered_and_named_uniquely(
     )
 
 
+@pytest.mark.ui_smoke
 def test_add_variable_default_values(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -99,6 +103,7 @@ def test_add_variable_default_values(
     _assert_rows_numbered_and_named_uniquely(second_rows)
 
 
+@pytest.mark.ui_regression
 def test_drag_variable_changes_row_order(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -126,6 +131,7 @@ def test_drag_variable_changes_row_order(
     )
 
 
+@pytest.mark.ui_smoke
 def test_open_global_variables_from_toolbox(
     main_page: MainWindowPage,
 ) -> None:
@@ -142,6 +148,7 @@ def test_open_global_variables_from_toolbox(
         page.close()
 
 
+@pytest.mark.ui_regression
 def test_reset_variable_numbers_after_delete_middle(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -175,6 +182,7 @@ def test_reset_variable_numbers_after_delete_middle(
     )
 
 
+@pytest.mark.ui_smoke
 def test_click_add_variable_adds_one_row(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -190,6 +198,7 @@ def test_click_add_variable_adds_one_row(
     )
 
 
+@pytest.mark.ui_regression
 def test_add_one_hundred_variables(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -208,6 +217,7 @@ def test_add_one_hundred_variables(
     )
 
 
+@pytest.mark.ui_regression
 def test_cannot_add_more_than_one_hundred_variables(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -228,6 +238,7 @@ def test_cannot_add_more_than_one_hundred_variables(
     )
 
 
+@pytest.mark.ui_regression
 def test_lowercase_name_allowed_when_uppercase_exists(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -256,6 +267,7 @@ def test_lowercase_name_allowed_when_uppercase_exists(
     )
 
 
+@pytest.mark.ui_regression
 def test_remark_mixed_chars_and_name_length_128(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -282,6 +294,8 @@ def test_remark_mixed_chars_and_name_length_128(
     )
 
 
+@pytest.mark.ui_regression
+@pytest.mark.ocr
 def test_follow_data_flow_blocks_initial_value_and_binding(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -319,6 +333,7 @@ def test_follow_data_flow_blocks_initial_value_and_binding(
     )
 
 
+@pytest.mark.ui_smoke
 def test_number_type_allows_initial_value_input(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
@@ -339,6 +354,7 @@ def test_number_type_allows_initial_value_input(
     )
 
 
+@pytest.mark.ui_smoke
 def test_string_type_allows_initial_value_input(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
