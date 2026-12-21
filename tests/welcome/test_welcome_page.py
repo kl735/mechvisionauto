@@ -4,6 +4,7 @@
 import json
 import shutil
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from turtle import title
@@ -986,12 +987,97 @@ def test_VIS_018794_2(welcome_page_with_recent_data) -> None:
     assert name in main_page.project_list.project_names(), f"双击后未打开对应的工程：{name}"
     
 
-ORDERED_LOADING_CARD = "有序工件上料"
+RENAMED_LIBRARY_GROUP = "新的分组名称"
+RENAMED_LIBRARY_SUBGROUP = "新的子分组名称"
+ADDED_LIBRARY_SUBGROUP = "自动化新增子分组"
+
+
+@dataclass(frozen=True)
+class _LibraryGroupRename:
+    original: str
+    renamed: str
+
+
+@dataclass(frozen=True)
+class _LibrarySubgroupRename:
+    parent: str
+    original: str
+    renamed: str
+
+
+@dataclass(frozen=True)
+class _LibrarySubgroupAdd:
+    parent: str
+    name: str
+
+
+@dataclass(frozen=True)
+class _LibrarySubgroupRemove:
+    parent: str
+    removed: str
+    remaining: tuple[str, ...]
+
+
+def _application_template_card_names() -> list[str]:
+    app_name = ui_label("welcome.category.application")
+    for category in online_category_catalog():
+        if category["name"] != app_name:
+            continue
+        names: list[str] = []
+        names.extend(category["cards"])
+        for sub in category["subgroups"]:
+            names.extend(sub["cards"])
+        return names
+    return []
+
+
+def _pick_application_template_card() -> str:
+    cards = _application_template_card_names()
+    if not cards:
+        raise AssertionError(
+            "应用模板下没有可用的 online 卡片，"
+            f"当前分类={ui_label('welcome.category.application')!r}"
+        )
+    return cards[0]
+
+
+def _pick_mutatable_library_group() -> str:
+    categories = library_categories()
+    if not categories:
+        raise AssertionError("library_group.json 中没有可用一级分组")
+    app_name = ui_label("welcome.category.application")
+    candidates = [item for item in categories if item["name"] != app_name]
+    if not candidates:
+        candidates = categories
+    chosen = candidates[1] if len(candidates) >= 2 else candidates[0]
+    return chosen["name"]
+
+
+def _pick_subgroup_mutation_category() -> tuple[str, str, tuple[str, ...]]:
+    for category in library_categories():
+        subs = category["subgroups"]
+        if len(subs) < 2:
+            continue
+        original = subs[0]["name"]
+        remaining = tuple(sub["name"] for sub in subs[1:])
+        return category["name"], original, remaining
+    raise AssertionError("没有找到至少含 2 个子分组的一级分组")
+
+
+def _other_library_group(exclude: str) -> dict:
+    for category in library_categories():
+        if category["name"] != exclude:
+            return category
+    raise AssertionError(f"没有找到除 {exclude!r} 外的一级分组")
+
+
 @pytest.fixture
 def without_ordered_loading_card():
-    """软件启动前删除应用模板中的有序工件上料。"""
-    remove_online_card(ORDERED_LOADING_CARD)
-    yield
+    """软件启动前从应用模板删除一张当前 online 中真实存在的卡片。"""
+    card = _pick_application_template_card()
+    removed = remove_online_card(card)
+    assert removed is not None, f"online 中未找到卡片：{card}"
+    yield card
 
 
 @pytest.fixture
@@ -999,7 +1085,7 @@ def welcome_page_without_ordered_loading(
     without_ordered_loading_card,
     welcome_page: WelcomePage,
 ) -> WelcomePage:
-    """提供已删除有序工件上料后再启动的欢迎页。"""
+    """提供已删除一张应用模板卡片后再启动的欢迎页。"""
     return welcome_page
 
 
@@ -1007,8 +1093,9 @@ def welcome_page_without_ordered_loading(
 @pytest.mark.backup_data("library_group", "online")
 def test_welcome_page_without_ordered_loading(
     welcome_page_without_ordered_loading: WelcomePage,
+    without_ordered_loading_card: str,
 ) -> None:
-    """验证后台删除案例分组（有序工件上料）后，下载案例库资源后能够正确新增案例。"""
+    """验证后台删除应用模板卡片后，下载案例库资源能够正确恢复该卡片。"""
     library = welcome_page_without_ordered_loading.create_from_library()
     assert library.is_open(), "案例库页面未打开"
     assert library.is_application_templates_selected(), "默认不是应用模板标签页"
@@ -1032,10 +1119,13 @@ def test_welcome_page_without_ordered_loading(
     new_names = set(after_names) - set(before_names)
     print(f"下载后新增方案：{sorted(new_names)}")
 
+    display_name = card_display_name(without_ordered_loading_card)
+    restored = {without_ordered_loading_card, display_name}
     assert new_names, "下载后没有新增任何方案"
-
-
-REMOVED_LIBRARY_GROUP = ui_label("welcome.category.hands_on")
+    assert restored & set(after_names), (
+        f"下载后未恢复已删除卡片：期望其一 {sorted(restored)!r}，"
+        f"当前卡片={after_names}"
+    )
 
 
 @pytest.fixture
@@ -1050,9 +1140,11 @@ def isolated_library_group():
 
 @pytest.fixture
 def without_library_group(isolated_library_group):
-    """启动软件前删除公共目录中的案例分组。"""
-    removed = remove_library_group(REMOVED_LIBRARY_GROUP)
-    assert removed is not None, f"library_group.json 中没有分组：{REMOVED_LIBRARY_GROUP}"
+    """启动软件前删除公共目录中的一个真实一级分组。"""
+    name = _pick_mutatable_library_group()
+    removed = remove_library_group(name)
+    assert removed is not None, f"library_group.json 中没有分组：{name}"
+    yield name
 
 
 @pytest.fixture
@@ -1069,12 +1161,13 @@ def welcome_page_without_library_group(
 @pytest.mark.backup_data("library_group", "online")
 def test_download_does_not_restore_deleted_library_group(
     welcome_page_without_library_group: WelcomePage,
+    without_library_group: str,
 ) -> None:
     """删除 group 字段中的案例分组后，下载资源不能恢复该分组。"""
     library = welcome_page_without_library_group.create_from_library()
     try:
-        assert REMOVED_LIBRARY_GROUP not in library.tab_titles(), (
-            f"删除后界面仍显示案例分组：{REMOVED_LIBRARY_GROUP}"
+        assert without_library_group not in library.tab_titles(), (
+            f"删除后界面仍显示案例分组：{without_library_group}"
         )
 
         library.click_download()
@@ -1084,42 +1177,35 @@ def test_download_does_not_restore_deleted_library_group(
         dialog.confirm()
         library.wait_until_download_complete(timeout=300)
 
-        assert REMOVED_LIBRARY_GROUP not in library.tab_titles(), (
-            f"下载资源后错误恢复了案例分组：{REMOVED_LIBRARY_GROUP}"
+        assert without_library_group not in library.tab_titles(), (
+            f"下载资源后错误恢复了案例分组：{without_library_group}"
         )
     finally:
         if library.is_open():
             library.back_to_welcome()
     
 
-RENAMED_LIBRARY_GROUP = "新的分组名称"
-
-
 @pytest.fixture
 def renamed_library_group(isolated_library_group):
-    """启动软件前重命名教学示例，用例结束后恢复原文件。"""
-    renamed = rename_library_group(
-        REMOVED_LIBRARY_GROUP,
-        RENAMED_LIBRARY_GROUP,
-    )
-    assert renamed, f"没有找到分组：{REMOVED_LIBRARY_GROUP}"
+    """启动软件前重命名一个真实一级分组，用例结束后由原文件备份恢复。"""
+    original = _pick_mutatable_library_group()
+    renamed = rename_library_group(original, RENAMED_LIBRARY_GROUP)
+    assert renamed, f"没有找到分组：{original}"
 
-    local_group_names = [
-        category["name"]
-        for category in library_categories()
-    ]
+    local_group_names = [category["name"] for category in library_categories()]
     assert RENAMED_LIBRARY_GROUP in local_group_names, (
         f"本地分组名称修改失败：{local_group_names}"
     )
-    assert REMOVED_LIBRARY_GROUP not in local_group_names, (
+    assert original not in local_group_names, (
         f"本地仍存在旧分组名称：{local_group_names}"
     )
+    return _LibraryGroupRename(original=original, renamed=RENAMED_LIBRARY_GROUP)
 
 
 @pytest.mark.ui_regression
 @pytest.mark.backup_data("library_group", "online")
 def test_VIS_018825(
-    renamed_library_group,
+    renamed_library_group: _LibraryGroupRename,
     welcome_page: WelcomePage,
 ) -> None:
     """验证软件启动前修改的案例分组名称会显示在案例库中。"""
@@ -1139,61 +1225,47 @@ def test_VIS_018825(
     try:
         titles = library.tab_titles()
         print(f"titles: {titles}")
-        assert RENAMED_LIBRARY_GROUP in titles, (
-            f"案例库未显示新分组名称：{RENAMED_LIBRARY_GROUP}；实际={titles}"
+        assert renamed_library_group.renamed in titles, (
+            f"案例库未显示新分组名称：{renamed_library_group.renamed}；实际={titles}"
         )
-        assert REMOVED_LIBRARY_GROUP not in titles, (
-            f"案例库仍显示旧分组名称：{REMOVED_LIBRARY_GROUP}"                                     
+        assert renamed_library_group.original not in titles, (
+            f"案例库仍显示旧分组名称：{renamed_library_group.original}"
         )
     finally:
         if library.is_open():
             library.back_to_welcome()
 
 
-SUBGROUP_PARENT = ui_label("welcome.category.hands_on")
-ORIGINAL_LIBRARY_SUBGROUP = ui_label("welcome.sub.preprocessing")
-RENAMED_LIBRARY_SUBGROUP = "新的子分组名称"
-
-
 @pytest.fixture
 def renamed_library_subgroup(isolated_library_group):
-    """启动软件前重命名教学示例子分组，用例结束后恢复原文件。"""
-    renamed = rename_library_subgroup(
-        SUBGROUP_PARENT,
-        ORIGINAL_LIBRARY_SUBGROUP,
-        RENAMED_LIBRARY_SUBGROUP,
-    )
-    assert renamed, (
-        f"没有找到子分组："
-        f"{SUBGROUP_PARENT}/{ORIGINAL_LIBRARY_SUBGROUP}"
-    )
+    """启动软件前重命名一个真实子分组，用例结束后由备份恢复。"""
+    parent, original, _ = _pick_subgroup_mutation_category()
+    renamed = rename_library_subgroup(parent, original, RENAMED_LIBRARY_SUBGROUP)
+    assert renamed, f"没有找到子分组：{parent}/{original}"
 
     category = next(
-        (
-            item
-            for item in library_categories()
-            if item["name"] == SUBGROUP_PARENT
-        ),
+        (item for item in library_categories() if item["name"] == parent),
         None,
     )
-    assert category is not None, f"没有找到一级分组：{SUBGROUP_PARENT}"
-    subgroup_names = [
-        subgroup["name"]
-        for subgroup in category["subgroups"]
-    ]
+    assert category is not None, f"没有找到一级分组：{parent}"
+    subgroup_names = [subgroup["name"] for subgroup in category["subgroups"]]
     assert RENAMED_LIBRARY_SUBGROUP in subgroup_names, (
         f"本地子分组名称修改失败：{subgroup_names}"
     )
-    assert ORIGINAL_LIBRARY_SUBGROUP not in subgroup_names, (
+    assert original not in subgroup_names, (
         f"本地仍存在原子分组名称：{subgroup_names}"
     )
-
+    return _LibrarySubgroupRename(
+        parent=parent,
+        original=original,
+        renamed=RENAMED_LIBRARY_SUBGROUP,
+    )
 
 
 @pytest.mark.ui_regression
 @pytest.mark.backup_data("library_group", "online")
 def test_VIS_018828(
-    renamed_library_subgroup,
+    renamed_library_subgroup: _LibrarySubgroupRename,
     welcome_page: WelcomePage,
 ) -> None:
     """验证下载资源不会覆盖修改后的子分组，其他分组显示正常。"""
@@ -1225,31 +1297,28 @@ def test_VIS_018828(
             )
             latest_dialog.confirm()
 
+        info = renamed_library_subgroup
         library.select_category(
-            SUBGROUP_PARENT,
-            expected_subcategory=RENAMED_LIBRARY_SUBGROUP,
+            info.parent,
+            expected_subcategory=info.renamed,
         )
-        assert library.has_subcategory(RENAMED_LIBRARY_SUBGROUP), (
-            f"未显示修改后的子分组：{RENAMED_LIBRARY_SUBGROUP}"
+        assert library.has_subcategory(info.renamed), (
+            f"未显示修改后的子分组：{info.renamed}"
         )
-        assert not library.has_subcategory(ORIGINAL_LIBRARY_SUBGROUP), (
-            f"仍显示原子分组名称：{ORIGINAL_LIBRARY_SUBGROUP}"
+        assert not library.has_subcategory(info.original), (
+            f"仍显示原子分组名称：{info.original}"
         )
 
-        library.select_category(
-            ui_label("welcome.category.typical"),
-            expected_subcategory=ui_label("welcome.sub.ordered_pick"),
-        )
-        for subgroup in ui_text("welcome.subgroups.typical"):
-            assert library.has_subcategory(subgroup), (
-                f"典型案例缺少子分组：{subgroup}"
+        other = _other_library_group(info.parent)
+        first_sub = other["subgroups"][0]["name"] if other["subgroups"] else None
+        library.select_category(other["name"], expected_subcategory=first_sub)
+        for subgroup in other["subgroups"]:
+            assert library.has_subcategory(subgroup["name"]), (
+                f"{other['name']} 缺少子分组：{subgroup['name']}"
             )
 
-        library.select_category(
-            SUBGROUP_PARENT,
-            expected_subcategory=RENAMED_LIBRARY_SUBGROUP,
-        )
-        assert library.has_subcategory(RENAMED_LIBRARY_SUBGROUP), (
+        library.select_category(info.parent, expected_subcategory=info.renamed)
+        assert library.has_subcategory(info.renamed), (
             "切换分组后修改的子分组名称未保留"
         )
     finally:
@@ -1257,50 +1326,34 @@ def test_VIS_018828(
             library.back_to_welcome()
     
 
-ADDED_SUBGROUP_PARENT = ui_label("welcome.category.hands_on")
-ADDED_LIBRARY_SUBGROUP = "自动化新增子分组"
-
-
 @pytest.fixture
 def added_library_subgroup(isolated_library_group):
-    """启动软件前新增教学示例子分组，用例结束后恢复原文件。"""
-    subgroup_id = add_library_subgroup(
-        ADDED_SUBGROUP_PARENT,
-        ADDED_LIBRARY_SUBGROUP,
-    )
+    """启动软件前在一个真实一级分组下新增子分组，用例结束后由备份恢复。"""
+    parent, _, _ = _pick_subgroup_mutation_category()
+    subgroup_id = add_library_subgroup(parent, ADDED_LIBRARY_SUBGROUP)
     assert subgroup_id is not None, (
-        f"新增失败或子分组已存在："
-        f"{ADDED_SUBGROUP_PARENT}/{ADDED_LIBRARY_SUBGROUP}"
+        f"新增失败或子分组已存在：{parent}/{ADDED_LIBRARY_SUBGROUP}"
     )
 
     category = next(
-        (
-            item
-            for item in library_categories()
-            if item["name"] == ADDED_SUBGROUP_PARENT
-        ),
+        (item for item in library_categories() if item["name"] == parent),
         None,
     )
-    assert category is not None, (
-        f"没有找到一级分组：{ADDED_SUBGROUP_PARENT}"
-    )
-    subgroup_names = [
-        subgroup["name"]
-        for subgroup in category["subgroups"]
-    ]
+    assert category is not None, f"没有找到一级分组：{parent}"
+    subgroup_names = [subgroup["name"] for subgroup in category["subgroups"]]
     assert ADDED_LIBRARY_SUBGROUP in subgroup_names, (
         f"本地未写入新增子分组：{subgroup_names}"
     )
-    return subgroup_id
+    return _LibrarySubgroupAdd(parent=parent, name=ADDED_LIBRARY_SUBGROUP)
 
 
 @pytest.mark.ui_regression
 @pytest.mark.backup_data("library_group", "online")
 def test_VIS_018826(
-    added_library_subgroup,
+    added_library_subgroup: _LibrarySubgroupAdd,
     welcome_page: WelcomePage,
 ) -> None:
-    """验证教学示例新增子分组后下载资源仍保留该子分组。"""
+    """验证新增子分组后下载资源仍保留该子分组。"""
     library = welcome_page.create_from_library()
     try:
         library.click_download()
@@ -1318,62 +1371,46 @@ def test_VIS_018826(
         else:
             latest_dialog.confirm()
 
-        library.select_category(
-            ADDED_SUBGROUP_PARENT,
-            expected_subcategory=ADDED_LIBRARY_SUBGROUP,
-        )
-        assert library.has_subcategory(ADDED_LIBRARY_SUBGROUP), (
-            f"教学示例未显示新增子分组：{ADDED_LIBRARY_SUBGROUP}"
+        info = added_library_subgroup
+        library.select_category(info.parent, expected_subcategory=info.name)
+        assert library.has_subcategory(info.name), (
+            f"未显示新增子分组：{info.name}"
         )
     finally:
         if library.is_open():
             library.back_to_welcome()
 
 
-REMOVED_SUBGROUP_PARENT = ui_label("welcome.category.hands_on")
-REMOVED_LIBRARY_SUBGROUP = ui_label("welcome.sub.preprocessing")
-
-
 @pytest.fixture
 def removed_library_subgroup(isolated_library_group):
-    """启动软件前删除教学示例子分组，用例结束后恢复原文件。"""
-    removed = remove_library_subgroup(
-        REMOVED_SUBGROUP_PARENT,
-        REMOVED_LIBRARY_SUBGROUP,
-    )
-    assert removed is not None, (
-        f"没有找到子分组："
-        f"{REMOVED_SUBGROUP_PARENT}/{REMOVED_LIBRARY_SUBGROUP}"
-    )
+    """启动软件前删除一个真实子分组，用例结束后由备份恢复。"""
+    parent, original, remaining = _pick_subgroup_mutation_category()
+    removed = remove_library_subgroup(parent, original)
+    assert removed is not None, f"没有找到子分组：{parent}/{original}"
 
     category = next(
-        (
-            item
-            for item in library_categories()
-            if item["name"] == REMOVED_SUBGROUP_PARENT
-        ),
+        (item for item in library_categories() if item["name"] == parent),
         None,
     )
-    assert category is not None, (
-        f"没有找到一级分组：{REMOVED_SUBGROUP_PARENT}"
-    )
-    subgroup_names = [
-        subgroup["name"]
-        for subgroup in category["subgroups"]
-    ]
-    assert REMOVED_LIBRARY_SUBGROUP not in subgroup_names, (
+    assert category is not None, f"没有找到一级分组：{parent}"
+    subgroup_names = [subgroup["name"] for subgroup in category["subgroups"]]
+    assert original not in subgroup_names, (
         f"本地仍存在已删除子分组：{subgroup_names}"
     )
-    return removed
+    return _LibrarySubgroupRemove(
+        parent=parent,
+        removed=original,
+        remaining=remaining,
+    )
 
 
 @pytest.mark.ui_regression
 @pytest.mark.backup_data("library_group", "online")
 def test_VIS_018827(
-    removed_library_subgroup,
+    removed_library_subgroup: _LibrarySubgroupRemove,
     welcome_page: WelcomePage,
 ) -> None:
-    """验证删除教学示例子分组后，下载资源不会恢复该子分组。"""
+    """验证删除子分组后，下载资源不会恢复该子分组。"""
     library = welcome_page.create_from_library()
     try:
         library.click_download()
@@ -1391,18 +1428,18 @@ def test_VIS_018827(
         else:
             latest_dialog.confirm()
 
+        info = removed_library_subgroup
+        assert info.remaining, "删除后没有剩余子分组可用于切换"
         library.select_category(
-            REMOVED_SUBGROUP_PARENT,
-            expected_subcategory=ui_label("welcome.sub.locating_3d"),
+            info.parent,
+            expected_subcategory=info.remaining[0],
         )
-        assert not library.has_subcategory(REMOVED_LIBRARY_SUBGROUP), (
-            f"下载后错误恢复了子分组：{REMOVED_LIBRARY_SUBGROUP}"
+        assert not library.has_subcategory(info.removed), (
+            f"下载后错误恢复了子分组：{info.removed}"
         )
-        for subgroup in ui_text("welcome.subgroups.hands_on"):
-            if subgroup == ui_label("welcome.sub.preprocessing"):
-                continue
-            assert library.has_subcategory(subgroup), (
-                f"教学示例缺少其他子分组：{subgroup}"
+        for name in info.remaining:
+            assert library.has_subcategory(name), (
+                f"{info.parent} 缺少其他子分组：{name}"
             )
     finally:
         if library.is_open():
@@ -1541,7 +1578,7 @@ def created_library_project(mech_app, welcome_page: WelcomePage, tmp_path: Path)
         try:
             welcome_handle = welcome_page.main_window.handle
             library = welcome_page.create_from_library()
-            card_name = card_display_name(ORDERED_LOADING_CARD)
+            card_name = _pick_application_template_card()
             assert library.select_card_by_name(card_name) == card_name
 
             # 保留卡片原名，用临时父目录隔离用户已有的同名方案。
