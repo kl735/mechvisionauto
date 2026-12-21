@@ -13,6 +13,7 @@ from pywinauto.timings import wait_until
 from pages.folder_dialog import FolderDialog
 from pages.message_dialog import DownloadConfirmDialog
 from core.locator_config import LocatorConfig
+from core.mech_vision_app import wait_for_main_window
 from core.ui_text import UiTextConfig, ui_label, ui_text
 from utils.window_helper import (
     is_window_alive,
@@ -131,6 +132,14 @@ class RecentUsePanel:
             if item.window_text().strip() == name:
                 return item
         return None
+
+    def row_by_name(self, name: str):
+        """只操作唯一匹配的记录，避免同名方案或工程选错行。"""
+        rows = self.rows_items()
+        names = [row[0].window_text().strip() for row in rows]
+        if names.count(name) != 1:
+            raise LookupError(f"最近使用中应有唯一的 {name!r}，当前记录：{names!r}")
+        return rows[names.index(name)]
 
     def folder_items_by_name(self):
         """按名称收集其对应的文件夹控件。"""
@@ -916,6 +925,43 @@ class WelcomePage:
             ui_label("welcome.open_project_dialog"),
             timeout=self.timeout,
         )
+
+    def wait_for_project_main_window(self, process_id: int, timeout: float = 60) -> int:
+        """独立工程加载时可能先出现版本警告，只确认明确表示加载成功的弹窗。"""
+        # 先按进程和原生标题查找，再按句柄连接 UIA，避免 UIA 枚举整个桌面。
+        app = Application(backend="win32").connect(process=process_id)
+        (criteria,) = self._locators.criteria(
+            "welcome", "project_version_warning",
+            title=ui_label("welcome.project_version_warning"),
+        )
+        native = app.window(title=criteria["title"])
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if native.exists(timeout=0.2) and native.is_visible():
+                handle = native.handle
+                warning = Application(backend="uia").connect(handle=handle).window(handle=handle)
+                if warning.element_info.class_name != criteria["class_name"]:
+                    raise RuntimeError(f"版本弹窗类型不符：{warning.element_info.class_name}")
+                loaded = ui_label("welcome.project_loaded_warning")
+                messages = [
+                    item.window_text() for item in warning.descendants(control_type="Text")
+                    if item.is_visible()
+                ]
+                if not any(text.partition("\n")[0].strip() == loaded for text in messages):
+                    raise RuntimeError(f"未识别的工程版本提示：{messages!r}")
+                group = self._locators.resolve(warning, "welcome", "project_warning_buttons")
+                button = self._locators.resolve(group, "welcome", "project_warning_confirm")
+                button.wait("exists visible enabled", timeout=5)
+                button.invoke()
+                wait_window_hidden(handle, timeout=5)
+                return wait_for_main_window(
+                    process_id=process_id, timeout=max(0, deadline - time.monotonic())
+                )
+            try:
+                return wait_for_main_window(process_id=process_id, timeout=0.5)
+            except TimeoutError:
+                continue
+        raise TimeoutError(f"打开独立工程后未进入主窗口：进程={process_id}")
 
     def create_from_library_button(self):
         """定位“从案例库新建”按钮。"""

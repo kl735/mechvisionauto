@@ -34,10 +34,14 @@ class ExplorerWindow:
         cls,
         folder_name: str | None = None,
         timeout: float = 10,
+        *,
+        exclude_handles: set[int] | None = None,
     ) -> "ExplorerWindow":
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             for hwnd in visible_explorer_windows():
+                if exclude_handles and hwnd in exclude_handles:
+                    continue
                 title = win32gui.GetWindowText(hwnd)
                 if cls.TITLE_SUFFIX not in title:
                     continue

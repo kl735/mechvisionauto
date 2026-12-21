@@ -1,5 +1,5 @@
 # coding: utf-8
-"""案例库本地 online 资源的读取与清理。"""
+"""管理公共目录下的案例库分组配置和在线资源缓存。"""
 
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from core.settings_config import load_settings
 
 
 SOLUTION_LIBRARY_DIR = load_paths().solution_library_dir
-ONLINE_DIR = SOLUTION_LIBRARY_DIR / "online"
 LIBRARY_GROUP_PATH = SOLUTION_LIBRARY_DIR / "library_group.json"
+ONLINE_DIR = SOLUTION_LIBRARY_DIR / "online"
 CURRENT_VERSION = load_settings().solution_library.version
 # 教学示例卡片的难度排序权重
 DIFFICULTY_ORDER = {
@@ -83,7 +83,7 @@ def _group_parts(group: str) -> tuple[str, ...]:
 
 def _display_name_key() -> str:
     """案例库分组在当前界面语言下使用的名称字段。"""
-    return "name_en" if load_settings().ui_language == "en" else "name_zh"
+    return f"name_{load_settings().ui_language}"
 
 
 def _display_name(item: dict) -> str:

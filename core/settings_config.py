@@ -17,7 +17,7 @@ DEFAULT_LINKS_FILE = _CONFIG_DIR / "links.yaml"
 DEFAULT_SETTINGS_FILE = _CONFIG_DIR / "settings.yaml"
 _CAMERA_SN_ENV = "CAMERA_SN"
 _UI_LANGUAGE_ENV = "MECH_UI_LANGUAGE"
-_UI_LANGUAGES = {"zh", "en", "ja", "ko"}
+UI_LANGUAGES = ("zh", "en", "ja", "ko", "de", "es")
 
 
 class SettingsConfigurationError(ValueError):
@@ -172,8 +172,8 @@ def _validate_settings(raw: Mapping[str, Any], path: Path) -> AppSettings:
         f"环境配置 {path.name}",
     )
     ui_language = _text(raw, "ui_language", env_name=_UI_LANGUAGE_ENV)
-    if ui_language not in _UI_LANGUAGES:
-        raise SettingsConfigurationError("ui_language 只能是 zh、en、ja 或 ko")
+    if ui_language not in UI_LANGUAGES:
+        raise SettingsConfigurationError(f"ui_language 只能是 {'/'.join(UI_LANGUAGES)}")
     library = _group(
         raw,
         "solution_library",
@@ -277,11 +277,11 @@ def _localized_text(value: Any, language: str | None, label: str) -> str:
     if isinstance(value, str) and value.strip():
         return value.strip()
     if not isinstance(value, Mapping):
-        raise SettingsConfigurationError(f"{label} 必须是非空字符串或 zh/en 映射")
-    extra = set(value) - _UI_LANGUAGES
+        raise SettingsConfigurationError(f"{label} 必须是非空字符串或界面语言映射")
+    extra = set(value).difference(UI_LANGUAGES)
     if extra:
         raise SettingsConfigurationError(
-            f"{label} 只允许 zh/en/ja/ko，多余键：{sorted(extra)}"
+            f"{label} 只允许 {'/'.join(UI_LANGUAGES)}，多余键：{sorted(extra)}"
         )
     if language is None:
         raise SettingsConfigurationError(f"{label} 按语言配置时必须传入 language")

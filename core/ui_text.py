@@ -8,7 +8,7 @@ from typing import Any
 
 import yaml
 
-from core.settings_config import load_settings
+from core.settings_config import UI_LANGUAGES, load_settings
 
 
 DEFAULT_UI_TEXTS_FILE = (
@@ -17,7 +17,6 @@ DEFAULT_UI_TEXTS_FILE = (
     / "expectations"
     / "ui_texts.yaml"
 )
-_LANGUAGES = ("zh", "en", "ja", "ko")
 
 
 class UiTextError(LookupError):
@@ -97,9 +96,9 @@ def _load(path: Path) -> dict[str, dict[str, Any]]:
     for key, entry in texts.items():
         if not isinstance(key, str) or not key.strip():
             raise UiTextError("文案键必须是非空字符串")
-        if not isinstance(entry, dict) or set(entry) != set(_LANGUAGES):
-            raise UiTextError(f"{key} 必须只包含 zh、en、ja 和 ko")
-        for language in _LANGUAGES:
+        if not isinstance(entry, dict) or set(entry) != set(UI_LANGUAGES):
+            raise UiTextError(f"{key} 必须只包含 {'、'.join(UI_LANGUAGES)}")
+        for language in UI_LANGUAGES:
             _check_shape(entry[language], f"{key}.{language}")
         catalog[key] = entry
     return catalog

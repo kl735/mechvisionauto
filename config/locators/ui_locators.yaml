@@ -29,6 +29,15 @@ pages:
       recent_table:
         auto_id: ${page.vars.recent_prefix}.recentUseTableWidget
         control_type: Table
+      project_version_warning:
+        class_name: QMessageBox
+        title: "{title}"
+      project_warning_buttons:
+        class_name: QDialogButtonBox
+        control_type: Group
+      project_warning_confirm:
+        class_name: QPushButton
+        control_type: Button
       library_root:
         auto_id: ${page.vars.template_prefix}
         control_type: Group

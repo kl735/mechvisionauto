@@ -109,7 +109,7 @@ class InvalidSolutionDialog(StyledMessageDialog):
 class LatestLibraryResourceDialog(StyledMessageDialog):
     """封装“当前已是最新案例库资源”提示框。"""
 
-    EXPECTED_TEXT = "当前已是最新案例库资源"
+    EXPECTED_TEXT = UiTextAttribute("welcome.library_up_to_date")
 
 
 class DuplicateNameDialog(StyledMessageDialog):
@@ -231,8 +231,19 @@ class DownloadConfirmDialog:
         ]
         return "\n".join(dict.fromkeys(texts))
 
+    def _download_button(self, key: str):
+        """已识别下载提示正文时，只匹配当前语言下唯一可见的按钮。"""
+        title = ui_label(key)
+        matches = [
+            button for button in self.window.descendants(control_type="Button")
+            if button.is_visible() and button.window_text().strip() == title
+        ]
+        return matches[0] if len(matches) == 1 else None
+
     def yes_button_control(self):
-        """定位“是”或“确定”按钮，找不到时返回 None。"""
+        """定位下载确认按钮；创建方案等其他提示保留原有定位方式。"""
+        if self.EXPECTED_TEXT in self.message_text():
+            return self._download_button("welcome.download_confirm")
         try:
             buttons = self.window.descendants(control_type="Button")
         except Exception:
@@ -257,6 +268,8 @@ class DownloadConfirmDialog:
 
     def cancel_button(self):
         """定位“取消”按钮，找不到时返回 None。"""
+        if self.EXPECTED_TEXT in self.message_text():
+            return self._download_button("welcome.download_cancel")
         try:
             buttons = self.window.descendants(control_type="Button")
         except Exception:

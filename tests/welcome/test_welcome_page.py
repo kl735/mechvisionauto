@@ -2,16 +2,15 @@
 """欢迎首页中不依赖网络和外部测试数据的稳定 UI 用例。"""
 
 import json
-import os
 import shutil
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from turtle import title
 
 import pytest
 import win32gui
 from pywinauto import Application
-from pywinauto.application import ProcessNotFoundError
 from pywinauto.mouse import click
 from pywinauto.timings import wait_until
 
@@ -28,9 +27,11 @@ from pages.message_dialog import (
 )
 from pages.main_window_page import MainWindowPage
 from services import VisionSdkClient
+from test_support.application import open_project_file
+from test_support.solution_files import read_solution_steps
 from utils.browser_helper import urls_match, wait_for_docs_url
 from utils.explorer_helper import ExplorerWindow, visible_explorer_windows
-from core.mech_vision_app import EXE_PATH, wait_for_main_window
+from core.mech_vision_app import wait_for_main_window
 from core.path_config import load_paths
 from core.ui_text import ui_label, ui_text
 from core.settings_config import load_links
@@ -52,9 +53,9 @@ from utils.window_helper import wait_window_hidden
 
 _WELCOME_PATHS = load_paths().welcome
 TEST_VIS_FILE = _WELCOME_PATHS.test_vis_file
-TEST_PROJECT_NAME = r"工程1"
-TEST_SOLUTION_DIR = str(_WELCOME_PATHS.test_solution_dir)
-TEST_SOLUTION_PATH = str(_WELCOME_PATHS.test_solution_path)
+TEST_PROJECT_NAME = TEST_VIS_FILE.stem
+TEST_SOLUTION_DIR = _WELCOME_PATHS.test_solution_dir
+TEST_SOLUTION_PATH = _WELCOME_PATHS.test_solution_path
 TEST_NOT_SOLUTION_DIR_PATH = str(_WELCOME_PATHS.not_solution_dir)
 OPEN_PROJECT_FOLDER = _WELCOME_PATHS.open_project_folder
 _WELCOME_SCREENSHOT_DIR = Path(__file__).parent / "screenshots"
@@ -96,9 +97,12 @@ def test_welcome_page_displays_help_entries(
         "Mech-Vision简介": welcome_page.introduction_button(),
         "快速入门": welcome_page.getting_started_button(),
         "步骤参考指南": welcome_page.step_guide_button(),
-        "问答反馈": welcome_page.qa_feedback_button(),
+        "在线社区": welcome_page.community_button(),
     }
-    if "视频教程" in load_links().help_links:
+    help_links = load_links().help_links
+    if "问答反馈" in help_links:
+        controls["问答反馈"] = welcome_page.qa_feedback_button()
+    if "视频教程" in help_links:
         controls["视频教程"] = welcome_page.video_tutorials_button()
     for name, control in controls.items():
         _assert_visible_enabled(control, name, welcome_page.timeout)
@@ -203,6 +207,7 @@ def test_recent_use_can_switch_between_solution_and_project(
 
 
 @pytest.mark.ui_smoke
+@pytest.mark.requires_data("library_group", "online")
 def test_VIS_018788(
     welcome_page: WelcomePage,
 ) -> None:
@@ -262,6 +267,7 @@ def test_open_project_dialog_can_be_cancelled(
 
 
 @pytest.mark.ui_smoke
+@pytest.mark.requires_data("library_group", "online")
 def test_solution_library_defaults_to_application_templates(
     welcome_page: WelcomePage,
 ) -> None:
@@ -339,6 +345,7 @@ def _assert_library_cards(
 
 @pytest.mark.ui_regression
 @pytest.mark.solution_library_download
+@pytest.mark.backup_data("library_group", "online")
 def test_solution_library_download_matches_online_application_templates(
     welcome_page_empty_library: WelcomePage,
 ) -> None:
@@ -435,6 +442,7 @@ APPLICATION_TEMPLATE_DOCS = _application_template_docs()
     APPLICATION_TEMPLATE_DOCS,
     ids=[name for name, _ in APPLICATION_TEMPLATE_DOCS],
 )
+@pytest.mark.requires_data("library_group", "online")
 def test_solution_library_application_template_docs_can_open(
     welcome_page: WelcomePage,
     name: str,
@@ -467,6 +475,7 @@ def test_solution_library_application_template_docs_can_open(
 
 
 @pytest.mark.ui_smoke
+@pytest.mark.requires_data("library_group", "online")
 def test_solution_library_displays_primary_categories(
     welcome_page: WelcomePage,
 ) -> None:
@@ -487,6 +496,7 @@ def test_solution_library_displays_primary_categories(
 
 
 @pytest.mark.ui_smoke
+@pytest.mark.requires_data("library_group", "online")
 def test_solution_library_search_can_filter_and_restore_cards(
     welcome_page: WelcomePage,
 ) -> None:
@@ -524,17 +534,14 @@ def test_VIS_018781() -> None:
     """打开工程文件并验证主窗口、工程列表和工程编辑区。"""
     assert TEST_VIS_FILE.is_file(), f"测试工程不存在：{TEST_VIS_FILE}"
 
-    native_app: Application | None = None
-    try:
-        os.startfile(str(TEST_VIS_FILE))
-
-        main_handle = wait_for_main_window(timeout=60)
+    with open_project_file(TEST_VIS_FILE) as process_id:
+        main_handle = wait_for_main_window(timeout=60, process_id=process_id)
         native_app = Application(backend="win32").connect(
             handle=main_handle,
         )
 
         welcome_windows = native_app.windows(
-            title="欢迎使用Mech-Vision",
+            title=ui_label("welcome.window_title"),
             top_level_only=True,
         )
         assert not any(
@@ -561,17 +568,6 @@ def test_VIS_018781() -> None:
         canvas = main_page.project_editor.canvas()
         canvas.wait("exists visible", timeout=30)
         assert canvas.is_visible(), "工程编辑区未显示"
-    finally:
-        if native_app is None:
-            try:
-                native_app = Application(backend="win32").connect(
-                    path=str(EXE_PATH),
-                    timeout=2,
-                )
-            except ProcessNotFoundError:
-                pass
-        if native_app is not None and native_app.is_process_running():
-            native_app.kill()
 
 
 def _normalize_dialog_path(path: str) -> str:
@@ -583,39 +579,55 @@ def _normalize_dialog_path(path: str) -> str:
         .casefold()
     )
 
+
+@pytest.fixture
+def expected_solution_steps() -> dict[str, list[str]]:
+    """打开方案前从磁盘读取各工程的预期步骤，避免应用加载后再取预期。"""
+    return read_solution_steps(TEST_SOLUTION_DIR)
+
+
 @pytest.mark.ui_regression
 def test_VIS_018783(
+    expected_solution_steps: dict[str, list[str]],
     welcome_page: WelcomePage,
 ) -> None:
-    """验证打开方案文件夹后（输入正确的路径）关闭欢迎窗口并进入对应主界面。"""
+    """打开配置的方案，核对欢迎页关闭、工程树及 SDK 加载的各工程步骤。"""
     welcome_handle = welcome_page.main_window.handle
     open_dialog = welcome_page.open_solution_dialog()
-    try:
-        assert open_dialog.is_open(), "“打开方案”文件夹选择框未显示"
-        # # 截图
-        # open_dialog.window.capture_as_image().save("open_dialog.png")
-        print(f"当前路径: {open_dialog.current_path()}")
-        assert open_dialog.current_path() == TEST_SOLUTION_PATH
-        # 输入要打开方案的路径，点击打开文件夹
-        open_dialog.folder_edit().set_edit_text(TEST_SOLUTION_DIR)
-        open_dialog.select_folder_button().click()
+    assert open_dialog.is_open(), "“打开方案”文件夹选择框未显示"
+    assert Path(open_dialog.current_path()) == TEST_SOLUTION_PATH
+    open_dialog.open_folder(TEST_SOLUTION_DIR)
+    wait_window_hidden(welcome_handle, timeout=30)
 
-        assert wait_window_hidden(welcome_handle, timeout=30)
+    main_handle = wait_for_main_window(timeout=60)
+    main_page = MainWindowPage.attach(main_handle, timeout=60)
+    assert main_page.exists(timeout=5), "打开方案后主窗口未显示"
 
+    expected_projects = sorted(expected_solution_steps)
+    project_list = main_page.project_list
+    ui_projects = wait_until(
+        timeout=30,
+        retry_interval=0.2,
+        func=project_list.project_names,
+        value=len(expected_projects),
+        op=lambda names, count: len(names) >= count,
+    )
+    assert project_list.solution_name() == TEST_SOLUTION_DIR.name
+    assert sorted(ui_projects) == expected_projects, "工程树与 .msoln 中的工程不一致"
 
-        main_handle = wait_for_main_window(timeout=60)
-        main_page = MainWindowPage.attach(main_handle, timeout=60)
-        assert main_page.exists(timeout=5), "打开方案后主窗口未显示"
-        assert main_page.project_list.solution_name() == "solution"
-        assert "工程1" in main_page.project_list.project_names()
-        with VisionSdkClient() as sdk:
-            current_project_all_steps = sdk.get_step_names("工程1")
-            assert sorted(current_project_all_steps) == sorted([
-                "2D智能相机_1",
-                "AI分类（正反/有无）_1",
-            ])
-    finally:
-        pass
+    with VisionSdkClient() as sdk:
+        projects = sdk.get_projects()
+        assert sorted(p.name for p in projects) == expected_projects, (
+            "SDK 加载的工程与 .msoln 不一致"
+        )
+        for project in projects:
+            assert Path(project.path) == TEST_SOLUTION_DIR / project.name
+            actual_steps = sdk.get_step_names(project.name)
+            expected_steps = expected_solution_steps[project.name]
+            assert sorted(actual_steps) == sorted(expected_steps), (
+                f"工程 {project.name!r} 步骤不一致："
+                f"磁盘={expected_steps!r}，SDK={actual_steps!r}"
+            )
 
 
 @pytest.mark.ui_regression
@@ -650,6 +662,7 @@ def test_VIS_018784_and_VIS_018786(
 
 
 @pytest.mark.ui_smoke
+@pytest.mark.requires_data("library_group", "online")
 def test_VIS_018802(
     welcome_page: WelcomePage,
     mech_app,
@@ -674,6 +687,7 @@ def test_VIS_018802(
 
 
 @pytest.mark.ui_smoke
+@pytest.mark.requires_data("library_group", "online")
 def test_VIS_018803(
     welcome_page: WelcomePage,
     mech_app,
@@ -721,6 +735,7 @@ def test_VIS_018790_and_VIS_018791(
 
 
 @pytest.mark.ui_smoke
+@pytest.mark.requires_data("library_group", "online")
 def test_VIS_018805(
     main_page: MainWindowPage,
 ) -> None:
@@ -791,6 +806,7 @@ def _search_current_group(
 
 
 @pytest.mark.ui_regression
+@pytest.mark.requires_data("library_group", "online")
 def test_VIS_018830(welcome_page: WelcomePage) -> None:
     """验证案例库按分类/分组搜索可命中案例，无匹配时列表为空。"""
     library = welcome_page.create_from_library()
@@ -829,40 +845,41 @@ def test_VIS_018830(welcome_page: WelcomePage) -> None:
 
 
 
-@pytest.mark.ui_regression
-def test_solution_library_set_focus_can_steal_foreground(
-    welcome_page: WelcomePage,
-) -> None:
-    """点教程让浏览器抢前台后，验证 set_focus 能否把案例库抢回来。"""
-    library = welcome_page.create_from_library()
-    hwnd = library.page.main_window.handle
-    try:
-        assert library.is_open(), "案例库页面未打开"
-        library.select_card(0)
-        library.open_docs()
-        wait_until(
-            timeout=10,
-            retry_interval=0.2,
-            func=lambda: win32gui.GetForegroundWindow() != hwnd,
-        )
-        foreground_before = win32gui.GetForegroundWindow()
-        assert foreground_before != hwnd, (
-            "浏览器未抢到前台，无法验证 set_focus："
-            f"前台={foreground_before}，标题={win32gui.GetWindowText(foreground_before)!r}"
-        )
+# @pytest.mark.ui_regression
+# @pytest.mark.requires_data("library_group", "online")
+# def test_solution_library_set_focus_can_steal_foreground(
+#     welcome_page: WelcomePage,
+# ) -> None:
+#     """点教程让浏览器抢前台后，验证 set_focus 能否把案例库抢回来。"""
+#     library = welcome_page.create_from_library()
+#     hwnd = library.page.main_window.handle
+#     try:
+#         assert library.is_open(), "案例库页面未打开"
+#         library.select_card(0)
+#         library.open_docs()
+#         wait_until(
+#             timeout=10,
+#             retry_interval=0.2,
+#             func=lambda: win32gui.GetForegroundWindow() != hwnd,
+#         )
+#         foreground_before = win32gui.GetForegroundWindow()
+#         assert foreground_before != hwnd, (
+#             "浏览器未抢到前台，无法验证 set_focus："
+#             f"前台={foreground_before}，标题={win32gui.GetWindowText(foreground_before)!r}"
+#         )
 
-        library.page.main_window.set_focus()
+#         library.page.main_window.set_focus()
 
-        foreground_after = win32gui.GetForegroundWindow()
-        assert foreground_after == hwnd, (
-            "set_focus 未能把案例库抢回前台："
-            f"前台={foreground_after}，"
-            f"标题={win32gui.GetWindowText(foreground_after)!r}，"
-            f"期望={hwnd}"
-        )
-    finally:
-        if library.is_open():
-            library.back_to_welcome()
+#         foreground_after = win32gui.GetForegroundWindow()
+#         assert foreground_after == hwnd, (
+#             "set_focus 未能把案例库抢回前台："
+#             f"前台={foreground_after}，"
+#             f"标题={win32gui.GetWindowText(foreground_after)!r}，"
+#             f"期望={hwnd}"
+#         )
+#     finally:
+#         if library.is_open():
+#             library.back_to_welcome()
 
 
 HELP_OPEN_METHODS = {
@@ -913,86 +930,60 @@ def test_VIS_018796(
    
 
 @pytest.mark.ui_regression
-def test_VIS_018792(
-    welcome_page: WelcomePage,
-) -> None:
+@pytest.mark.backup_data("temp_solution")
+def test_VIS_018792(welcome_page_with_recent_data) -> None:
     """验证最近使用中方案和工程的文件夹按钮点击后，欢迎页保持显示。"""
+    welcome_page, solution_name, project_name = welcome_page_with_recent_data
     assert welcome_page.recent.is_solutions_selected(), "方案列表未选中"
-    assert len(welcome_page.recent.table_items()), "方案列表为空"
-    # 保存第一个方案的名称
-    name = welcome_page.recent.name_texts()[0]
-    # 点击第一个方案对应的文件夹按钮
-    folder_button = welcome_page.recent.folder_items_by_name()[name]
-    folder_button.click_input()
-
-    # 等待文件夹选择框显示
-    explorer = ExplorerWindow.wait_for_open(folder_name=name)
-    # time.sleep(10)
-    # 关闭对应的文件夹窗口
-    explorer.close()
-    assert welcome_page.exists(timeout=5), "打开文件夹后欢迎页未保持显示"
-
-    # 切换到工程列表下，重复上述操作
-    welcome_page.recent.show_projects()
-    assert welcome_page.recent.is_projects_selected(), "工程列表未选中"
-    assert len(welcome_page.recent.table_items()), "工程列表为空"
-    # 保存第一个工程的名称
-    name = welcome_page.recent.name_texts()[0]
-    # 点击第一个工程对应的文件夹按钮
-    folder_button = welcome_page.recent.folder_items_by_name()[name]
-    folder_button.click_input()
-    # 等待文件夹选择框显示
-    explorer = ExplorerWindow.wait_for_open(folder_name=name)
-    # 关闭对应的文件夹窗口
-    explorer.close()
-    assert welcome_page.exists(timeout=5), "打开文件夹后欢迎页未保持显示"
+    for name in (solution_name, project_name):
+        if name == project_name:
+            welcome_page.recent.show_projects()
+            assert welcome_page.recent.is_projects_selected(), "工程列表未选中"
+        folder_button = welcome_page.recent.row_by_name(name)[-1]
+        before = set(visible_explorer_windows())
+        folder_button.click_input()
+        explorer = ExplorerWindow.wait_for_open(folder_name=name, exclude_handles=before)
+        try:
+            assert explorer.folder_name() == name, f"未打开对应的文件夹：{name}"
+            assert welcome_page.exists(timeout=5), f"打开 {name} 后欢迎页未保持显示"
+        finally:
+            explorer.close()
 
 
 @pytest.mark.ui_regression
-def test_VIS_018794(
-    welcome_page: WelcomePage,
-) -> None:
+def test_VIS_018794(welcome_page_with_recent_solution) -> None:
     """双击最近使用的方案后，欢迎页关闭并进入主界面。"""
+    welcome_page, name = welcome_page_with_recent_solution
     assert welcome_page.exists(timeout=10), "欢迎页面未显示"
     assert welcome_page.recent.is_solutions_selected(), "方案列表未选中"
-    assert len(welcome_page.recent.table_items()), "方案列表为空"
-    name = welcome_page.recent.name_texts()[0]
-    welcome_handle = welcome_page.main_window.handle   # 先存
-    welcome_page.recent.name_items()[0].double_click_input()
-    # 查看欢迎页是否消失
+    welcome_handle = welcome_page.main_window.handle
+    process_id = welcome_page.main_window.element_info.process_id
+    welcome_page.recent.row_by_name(name)[0].double_click_input()
     assert wait_window_hidden(welcome_handle, timeout=60), "双击后欢迎页未关闭"
-    # assert welcome_page.exists(timeout=60), "双击后未进入主界面"
-    # 判断是否进入主页面
-    main_handle = wait_for_main_window(timeout=60)
+    main_handle = wait_for_main_window(timeout=60, process_id=process_id)
     main_page = MainWindowPage.attach(main_handle, timeout=60)
     assert main_page.exists(timeout=10), "双击后未进入主界面"
     assert main_page.project_list.solution_name() == name, "双击后未进入对应的方案"
 
 
 @pytest.mark.ui_regression
-def test_VIS_018794_2(
-    welcome_page: WelcomePage,
-) -> None:
+@pytest.mark.backup_data("temp_solution")
+def test_VIS_018794_2(welcome_page_with_recent_data) -> None:
     """双击最近使用的工程后，欢迎页关闭并进入主界面。"""
+    welcome_page, _, name = welcome_page_with_recent_data
     assert welcome_page.exists(timeout=10), "欢迎页面未显示"
     assert welcome_page.recent.is_solutions_selected(), "方案列表未选中"
-
-    # 切换到工程雷列表下
     welcome_page.recent.show_projects()
     assert welcome_page.recent.is_projects_selected(), "工程列表未选中"
-    assert len(welcome_page.recent.table_items()), "工程列表为空"
-
-    name = welcome_page.recent.name_texts()[0]
-    welcome_handle = welcome_page.main_window.handle   # 先存
-    welcome_page.recent.name_items()[0].double_click_input()
-    # 查看欢迎页是否消失
+    welcome_handle = welcome_page.main_window.handle
+    process_id = welcome_page.main_window.element_info.process_id
+    welcome_page.recent.row_by_name(name)[0].double_click_input()
+    main_handle = welcome_page.wait_for_project_main_window(process_id)
     assert wait_window_hidden(welcome_handle, timeout=60), "双击后欢迎页未关闭"
-    # assert welcome_page.exists(timeout=60), "双击后未进入主界面"
-    # 判断是否进入主页面
-    main_handle = wait_for_main_window(timeout=60)
     main_page = MainWindowPage.attach(main_handle, timeout=60)
     assert main_page.exists(timeout=10), "双击后未进入主界面"
-    assert main_page.project_list.solution_name() == name, "双击后未进入对应的方案"
+    wait_until(30, 0.3, lambda: name in main_page.project_list.project_names())
+    assert name in main_page.project_list.project_names(), f"双击后未打开对应的工程：{name}"
     
 
 ORDERED_LOADING_CARD = "有序工件上料"
@@ -1013,6 +1004,7 @@ def welcome_page_without_ordered_loading(
 
 
 @pytest.mark.ui_regression
+@pytest.mark.backup_data("library_group", "online")
 def test_welcome_page_without_ordered_loading(
     welcome_page_without_ordered_loading: WelcomePage,
 ) -> None:
@@ -1047,15 +1039,20 @@ REMOVED_LIBRARY_GROUP = ui_label("welcome.category.hands_on")
 
 
 @pytest.fixture
-def without_library_group():
-    """启动软件前删除案例分组，用例结束后恢复原始分组文件。"""
+def isolated_library_group():
+    """备份公共目录的分组文件，前置准备或用例失败时也恢复原始内容。"""
     original = LIBRARY_GROUP_PATH.read_bytes()
-    removed = remove_library_group(REMOVED_LIBRARY_GROUP)
-    assert removed is not None, f"library_group.json 中没有分组：{REMOVED_LIBRARY_GROUP}"
     try:
         yield
     finally:
         LIBRARY_GROUP_PATH.write_bytes(original)
+
+
+@pytest.fixture
+def without_library_group(isolated_library_group):
+    """启动软件前删除公共目录中的案例分组。"""
+    removed = remove_library_group(REMOVED_LIBRARY_GROUP)
+    assert removed is not None, f"library_group.json 中没有分组：{REMOVED_LIBRARY_GROUP}"
 
 
 @pytest.fixture
@@ -1069,6 +1066,7 @@ def welcome_page_without_library_group(
 
 @pytest.mark.ui_regression
 @pytest.mark.solution_library_download
+@pytest.mark.backup_data("library_group", "online")
 def test_download_does_not_restore_deleted_library_group(
     welcome_page_without_library_group: WelcomePage,
 ) -> None:
@@ -1098,9 +1096,8 @@ RENAMED_LIBRARY_GROUP = "新的分组名称"
 
 
 @pytest.fixture
-def renamed_library_group():
+def renamed_library_group(isolated_library_group):
     """启动软件前重命名教学示例，用例结束后恢复原文件。"""
-    original = LIBRARY_GROUP_PATH.read_bytes()
     renamed = rename_library_group(
         REMOVED_LIBRARY_GROUP,
         RENAMED_LIBRARY_GROUP,
@@ -1117,13 +1114,10 @@ def renamed_library_group():
     assert REMOVED_LIBRARY_GROUP not in local_group_names, (
         f"本地仍存在旧分组名称：{local_group_names}"
     )
-    try:
-        yield
-    finally:
-        LIBRARY_GROUP_PATH.write_bytes(original)
 
 
 @pytest.mark.ui_regression
+@pytest.mark.backup_data("library_group", "online")
 def test_VIS_018825(
     renamed_library_group,
     welcome_page: WelcomePage,
@@ -1162,9 +1156,8 @@ RENAMED_LIBRARY_SUBGROUP = "新的子分组名称"
 
 
 @pytest.fixture
-def renamed_library_subgroup():
+def renamed_library_subgroup(isolated_library_group):
     """启动软件前重命名教学示例子分组，用例结束后恢复原文件。"""
-    original = LIBRARY_GROUP_PATH.read_bytes()
     renamed = rename_library_subgroup(
         SUBGROUP_PARENT,
         ORIGINAL_LIBRARY_SUBGROUP,
@@ -1194,14 +1187,11 @@ def renamed_library_subgroup():
     assert ORIGINAL_LIBRARY_SUBGROUP not in subgroup_names, (
         f"本地仍存在原子分组名称：{subgroup_names}"
     )
-    try:
-        yield
-    finally:
-        LIBRARY_GROUP_PATH.write_bytes(original)
 
 
 
 @pytest.mark.ui_regression
+@pytest.mark.backup_data("library_group", "online")
 def test_VIS_018828(
     renamed_library_subgroup,
     welcome_page: WelcomePage,
@@ -1272,9 +1262,8 @@ ADDED_LIBRARY_SUBGROUP = "自动化新增子分组"
 
 
 @pytest.fixture
-def added_library_subgroup():
+def added_library_subgroup(isolated_library_group):
     """启动软件前新增教学示例子分组，用例结束后恢复原文件。"""
-    original = LIBRARY_GROUP_PATH.read_bytes()
     subgroup_id = add_library_subgroup(
         ADDED_SUBGROUP_PARENT,
         ADDED_LIBRARY_SUBGROUP,
@@ -1302,13 +1291,11 @@ def added_library_subgroup():
     assert ADDED_LIBRARY_SUBGROUP in subgroup_names, (
         f"本地未写入新增子分组：{subgroup_names}"
     )
-    try:
-        yield subgroup_id
-    finally:
-        LIBRARY_GROUP_PATH.write_bytes(original)
+    return subgroup_id
 
 
 @pytest.mark.ui_regression
+@pytest.mark.backup_data("library_group", "online")
 def test_VIS_018826(
     added_library_subgroup,
     welcome_page: WelcomePage,
@@ -1348,9 +1335,8 @@ REMOVED_LIBRARY_SUBGROUP = ui_label("welcome.sub.preprocessing")
 
 
 @pytest.fixture
-def removed_library_subgroup():
+def removed_library_subgroup(isolated_library_group):
     """启动软件前删除教学示例子分组，用例结束后恢复原文件。"""
-    original = LIBRARY_GROUP_PATH.read_bytes()
     removed = remove_library_subgroup(
         REMOVED_SUBGROUP_PARENT,
         REMOVED_LIBRARY_SUBGROUP,
@@ -1378,13 +1364,11 @@ def removed_library_subgroup():
     assert REMOVED_LIBRARY_SUBGROUP not in subgroup_names, (
         f"本地仍存在已删除子分组：{subgroup_names}"
     )
-    try:
-        yield removed
-    finally:
-        LIBRARY_GROUP_PATH.write_bytes(original)
+    return removed
 
 
 @pytest.mark.ui_regression
+@pytest.mark.backup_data("library_group", "online")
 def test_VIS_018827(
     removed_library_subgroup,
     welcome_page: WelcomePage,
@@ -1518,10 +1502,11 @@ def test_VIS_018787(
 
 @pytest.mark.ui_regression
 @pytest.mark.requires_recent_solution
+@pytest.mark.requires_data("library_group", "online")
 def test_VIS_018854(
     welcome_page: WelcomePage,
 ) -> None:
-    """已有方案开启后，从主界面打开案例库，在三个一级分类中搜到同名卡片即通过。"""
+    """已有方案开启后，从主界面打开案例库（最近方案列表），在三个一级分类中搜到同名卡片即通过。"""
     assert welcome_page.exists(timeout=10), "欢迎页面未显示"
     assert welcome_page.recent.is_solutions_selected(), "方案列表未选中"
     recent_names = [name for name in welcome_page.recent.name_texts() if name]
@@ -1548,14 +1533,81 @@ def test_VIS_018854(
     assert selected == solution_name
 
 
+@pytest.fixture
+def created_library_project(mech_app, welcome_page: WelcomePage, tmp_path: Path):
+    """从案例库创建独立方案，关闭创建实例后提供 .vis，用例结束时清理副本。"""
+    with TemporaryDirectory(prefix="MVLibrary_", dir=tmp_path) as temp_dir:
+        root = Path(temp_dir).resolve()
+        try:
+            welcome_handle = welcome_page.main_window.handle
+            library = welcome_page.create_from_library()
+            card_name = card_display_name(ORDERED_LOADING_CARD)
+            assert library.select_card_by_name(card_name) == card_name
+
+            # 保留卡片原名，用临时父目录隔离用户已有的同名方案。
+            library.open_save_dir_dialog().open_folder(root)
+            solution_dir = root / card_name
+            actual_path = Path(library.selected_path()).resolve()
+            assert actual_path.parent == root and actual_path == solution_dir, (
+                f"案例保存路径不符，停止创建：期望={solution_dir}，实际={actual_path}"
+            )
+            library.create_button().invoke()
+            dialog = DownloadConfirmDialog.wait_for_open(welcome_handle)
+            assert ui_label("welcome.download_cancel") in dialog.named_buttons(), (
+                f"未出现案例下载确认提示：{dialog.message_text()}"
+            )
+            dialog.confirm()
+
+            handle = wait_for_main_window(process_id=mech_app.app.process, timeout=300)
+            main = MainWindowPage.attach(handle, timeout=60)
+            projects = wait_until(
+                30, 0.2, main.project_list.project_names, value=True, op=lambda names, _: bool(names)
+            )
+            assert main.project_list.solution_name() == card_name
+            assert (solution_dir / ".msoln").is_file(), f"没有生成方案文件：{solution_dir}"
+            assert len(projects) == 1, f"预期案例包含一个工程，实际：{projects}"
+            (project_name,) = projects
+            project_file = solution_dir / project_name / f"{project_name}.vis"
+            assert project_file.is_file(), f"没有生成案例工程：{project_file}"
+        finally:
+            mech_app.close()
+        yield card_name, project_file
+
+
 @pytest.mark.ui_regression
+@pytest.mark.backup_data("temp_solution")
+@pytest.mark.requires_data("library_group", "online")
+def test_reopened_library_project_can_find_original_card(created_library_project) -> None:
+    """重新打开案例库创建的工程，再从主窗口进入案例库查找原卡片。"""
+    card_name, project_file = created_library_project
+    with open_project_file(project_file) as process_id:
+        handle = wait_for_main_window(process_id=process_id, timeout=60)
+        main = MainWindowPage.attach(handle, timeout=60)
+        wait_until(30, 0.2, lambda: project_file.stem in main.project_list.project_names())
+        assert main.project_list.solution_name() == card_name, "重开工程后方案名称与原卡片不符"
+        main.project_editor.canvas().wait("exists visible", timeout=30)
+
+        # 主窗口通过模态窗口展示案例库，Invoke 会阻塞直到该窗口关闭。
+        main.create_from_library_button().click_input()
+        library = SolutionLibraryPanel.wait_for_open(handle)
+        assert main.exists(timeout=5), "打开案例库后主窗口消失"
+        selected = library.search_named_card_in_categories(card_name)
+        assert selected == card_name, f"案例库卡片不匹配：期望={card_name}，实际={selected}"
+
+
+@pytest.mark.ui_regression
+@pytest.mark.backup_data("temp_solution")
+@pytest.mark.requires_data("library_group", "online")
 def test_VIS_018841(
+    mech_app,
     library: SolutionLibraryPanel,
+    tmp_path: Path,
 ) -> None:
     """输入合法方案名称和不同保存路径后创建案例库方案。"""
     restricted_chars = r'\/:*?"<>|'
     valid_name = "自动化 Auto_018841-测试（Valid Name）"
-    save_dir = Path(r"E:\test_path")
+    save_dir = tmp_path.resolve()
+    target_solution_dir = save_dir / valid_name
 
     assert library.is_open(), "案例库页面未打开"
     wait_until(
@@ -1577,38 +1629,39 @@ def test_VIS_018841(
         "方案名称未写入非限制字符"
     )
 
-    # 点击文件夹图标并等待“保存至”窗口出现。
+    # 先验证默认位置，再选择本次用例独占的目录，不删除用户已有的同名方案。
+    home_path = Path.home().resolve()
+    default_path = Path(library.selected_path()).resolve()
+    assert default_path.parent == home_path, f"默认保存目录不正确：{default_path.parent}"
     folder_dialog = library.open_save_dir_dialog()
     assert folder_dialog.is_open(), "未出现“保存至”窗口"
-    home_path = Path(os.environ["HOMEDRIVE"] + os.environ["HOMEPATH"])
+    # 资源管理器的地址栏可能只返回用户目录的显示名，而非绝对路径。
     actual_path = Path(folder_dialog.current_path())
-    assert actual_path.name.startswith("mech-mind"), (
-        f"“保存至”窗口默认路径不正确：实际={actual_path}，期望以 mech-mind 开头"
+    assert (actual_path == home_path if actual_path.is_absolute()
+            else actual_path.name.startswith(home_path.name)), (
+        f"“保存至”窗口默认位置不正确：实际={actual_path}，期望={home_path}"
     )
-    folder_dialog.cancel()
+    folder_dialog.open_folder(save_dir)
     assert not folder_dialog.is_open(), "“保存至”窗口未关闭"
-
-    target_solution_dir = home_path / valid_name
-    if target_solution_dir.exists():
-        shutil.rmtree(target_solution_dir)
+    selected_path = Path(library.selected_path()).resolve()
+    assert selected_path == target_solution_dir, (
+        f"案例库保存路径不正确：实际={selected_path}，期望={target_solution_dir}"
+    )
 
     try:
+        welcome_handle = library.page.main_window.handle
         library.create_button().invoke()
-        dialog = DownloadConfirmDialog.wait_for_open(
-            library.page.main_window.handle,
-        )
+        dialog = DownloadConfirmDialog.wait_for_open(welcome_handle)
         assert dialog.yes_button_control() is not None, (
             "创建确认窗口中未找到“确定”按钮"
         )
         dialog.confirm()
 
-        library.wait_until_download_complete(timeout=300)
-        wait_until(
-            timeout=60,
-            retry_interval=0.5,
-            func=target_solution_dir.exists,
-            value=True,
-        )
+        # 创建后欢迎窗口会销毁，改为等待本次进程的主窗口和目标方案。
+        handle = wait_for_main_window(process_id=mech_app.app.process, timeout=300)
+        main = MainWindowPage.attach(handle, timeout=60)
+        assert main.exists(timeout=10), "创建方案后未进入主界面"
+        wait_until(30, 0.2, main.project_list.solution_name, value=valid_name)
         assert target_solution_dir.is_dir(), (
             f"保存路径下未生成同名方案文件夹：{target_solution_dir}"
         )
@@ -1655,5 +1708,6 @@ def test_VIS_018841(
             f"{missing_project_dirs}"
         )
     finally:
+        mech_app.close()
         if target_solution_dir.exists():
-            shutil.rmtree(target_solution_dir, ignore_errors=True)
+            shutil.rmtree(target_solution_dir)

@@ -30,7 +30,7 @@ class UnsavedSolutionDialog:
 
     CLASS_NAME = "mmind::StyledMessageBox"
     MESSAGE = UiTextAttribute("solution.unsaved.temporary")
-    SAVED_MESSAGE = "未保存对工程所作的更改"
+    SAVED_MESSAGE = UiTextAttribute("solution.unsaved.saved")
 
     @classmethod
     def messages(cls) -> tuple[str, ...]:
