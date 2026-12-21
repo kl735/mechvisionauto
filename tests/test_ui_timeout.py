@@ -94,3 +94,41 @@ def test_next(label, mech_app):
     assert sorted(report["status"] for report in reports) == ["failed", "passed"]
     assert "硬超时" in (tmp_path / "report.xml").read_text(encoding="utf-8")
     assert "test_blocked" in (tmp_path / "report.html").read_text(encoding="utf-8")
+
+
+def test_isolated_skips_show_reasons_and_continue(tmp_path):
+    """详细输出和跳过汇总都应能读取子进程的跳过原因。"""
+    root = Path(__file__).resolve().parents[1]
+    (tmp_path / "conftest.py").write_text(
+        'pytest_plugins = ["test_support.ui_timeout"]\n', encoding="utf-8",
+    )
+    (tmp_path / "test_cases.py").write_text(
+        """
+import pytest
+
+pytestmark = pytest.mark.hard_timeout(30)
+
+@pytest.mark.skip(reason="功能暂不支持")
+def test_marked_skip():
+    pytest.fail("带跳过标记的用例不应执行")
+
+def test_runtime_skip():
+    pytest.skip("缺少测试数据")
+
+def test_after_skips():
+    from pathlib import Path
+    Path("continued").touch()
+""",
+        encoding="utf-8",
+    )
+    env = dict(os.environ, PYTEST_ADDOPTS="")
+    env["PYTHONPATH"] = os.pathsep.join([str(root), env.get("PYTHONPATH", "")])
+    result = subprocess.run(
+        [sys.executable, "-X", "utf8", "-B", "-m", "pytest", "-v", "-rs", "--color=no"],
+        env=env, cwd=tmp_path, capture_output=True, encoding="utf-8", timeout=45,
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "功能暂不支持" in output and "缺少测试数据" in output, output
+    assert "1 passed, 2 skipped" in output, output
+    assert (tmp_path / "continued").exists()

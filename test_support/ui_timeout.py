@@ -183,6 +183,10 @@ def _run_worker(item, seconds, temp):
     data = json.loads(result.read_text(encoding="utf-8"))
     if not data or any(row["nodeid"] != item.nodeid for row in data):
         raise RuntimeError("子进程没有返回目标用例的报告")
+    for row in data:
+        # JSON 将跳过信息 (文件, 行号, 原因) 变成列表，pytest 输出跳过原因时要求元组。
+        if row["outcome"] == "skipped" and isinstance(row.get("longrepr"), list):
+            row["longrepr"] = tuple(row["longrepr"])
     return [item.ihook.pytest_report_from_serializable(config=item.config, data=row) for row in data]
 
 
