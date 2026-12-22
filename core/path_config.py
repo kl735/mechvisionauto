@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import cached_property
 import os
 from pathlib import Path
 from typing import Any
@@ -17,7 +18,6 @@ DEFAULT_PATHS_FILE = (
 )
 _ENV_OVERRIDES = {
     ("mech_vision_exe",): "MECH_VISION_EXE",
-    ("solution_library_dir",): "SOLUTION_LIBRARY_DIR",
     ("camera", "solution_dir"): "CAMERA_SOLUTION_DIR",
     ("camera", "solution_backup_dir"): "CAMERA_SOLUTION_BACKUP_DIR",
     ("deep_learning", "solution_dir"): "DL_SOLUTION_DIR",
@@ -26,6 +26,29 @@ _ENV_OVERRIDES = {
 
 class PathConfigurationError(ValueError):
     """路径配置缺失、类型错误或包含未知字段。"""
+
+
+def _file_version(exe: Path) -> tuple[int, int, int]:
+    """读取 Windows 文件版本的前三段，不依赖安装文件夹名称或构建号。"""
+    import win32api
+
+    if exe.name.lower() != "mmind_vision.exe" or not exe.is_file():
+        raise PathConfigurationError(f"请检查 Mech-Vision 启动路径：{exe}")
+    try:
+        info = win32api.GetFileVersionInfo(str(exe), "\\")
+        ms, ls = info["FileVersionMS"], info["FileVersionLS"]
+    except (win32api.error, KeyError) as exc:
+        raise PathConfigurationError(f"无法读取 Mech-Vision 文件版本：{exe}") from exc
+    version = (ms >> 16, ms & 0xFFFF, ls >> 16)
+    if version == (0, 0, 0):
+        raise PathConfigurationError(f"Mech-Vision 文件版本无效：{exe}")
+    return version
+
+
+def _public_documents() -> Path:
+    from win32com.shell import shell, shellcon
+
+    return Path(shell.SHGetFolderPath(0, shellcon.CSIDL_COMMON_DOCUMENTS, 0, 0))
 
 
 @dataclass(frozen=True)
@@ -59,12 +82,38 @@ class AppPaths:
     """仓库里需要按机器调整的固定路径。"""
 
     mech_vision_exe: Path
-    solution_library_dir: Path
     text_font: Path
     dl_model_cache: Path
     welcome: WelcomePaths
     camera: CameraPaths
     deep_learning: DeepLearningPaths
+
+    @cached_property
+    def mech_vision_version(self) -> tuple[int, int, int]:
+        return _file_version(self.mech_vision_exe)
+
+    @property
+    def solution_library_dir(self) -> Path:
+        """只允许操作启动版本的公共案例库，不回退到安装目录或其他版本。"""
+        version = ".".join(map(str, self.mech_vision_version))
+        root = _public_documents() / "Mech-Mind"
+        product = root / f"Mech-Vision-{version}"
+        library = product / "resource" / "solution_library"
+        override = os.environ.get("SOLUTION_LIBRARY_DIR", "").strip()
+        if override and Path(override) != library:
+            raise PathConfigurationError(
+                f"SOLUTION_LIBRARY_DIR={override} 与启动版本不符，请清除此变量。"
+                f"预期案例库：{library}"
+            )
+        for path in (root, product, library.parent, library, library / "library_group.json", library / "online"):
+            if path.is_symlink() or path.is_junction():
+                raise PathConfigurationError(f"案例库路径不能使用符号链接或目录联接：{path}")
+        if not library.is_dir():
+            raise PathConfigurationError(
+                f"Mech-Vision {version} 公共案例库不存在：{library}。"
+                f"请先启动 {self.mech_vision_exe} 并初始化案例库。"
+            )
+        return library
 
 
 class PathConfig:
@@ -114,9 +163,6 @@ class PathConfig:
         return AppPaths(
             mech_vision_exe=_leaf(
                 paths, "mech_vision_exe", repo_root
-            ),
-            solution_library_dir=_leaf(
-                paths, "solution_library_dir", repo_root
             ),
             text_font=_leaf(paths, "text_font", repo_root),
             dl_model_cache=_leaf(paths, "dl_model_cache", repo_root),

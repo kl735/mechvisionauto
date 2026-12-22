@@ -10,8 +10,9 @@ pywinauto==0.6.9
 pywin32==312
 comtypes==1.4.17
 
-# 配置
+# 配置和 Mech-Vision 工程文件
 PyYAML==6.0.3
+cbor2==6.1.5
 
 # OCR / 截图匹配
 rapidocr==3.10.0

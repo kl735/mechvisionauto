@@ -13,6 +13,7 @@ from pywinauto.timings import wait_until
 from pages.folder_dialog import FolderDialog
 from pages.message_dialog import DownloadConfirmDialog
 from core.locator_config import LocatorConfig
+from core.mech_vision_app import wait_for_main_window
 from core.ui_text import UiTextConfig, ui_label, ui_text
 from utils.window_helper import (
     is_window_alive,
@@ -131,6 +132,14 @@ class RecentUsePanel:
             if item.window_text().strip() == name:
                 return item
         return None
+
+    def row_by_name(self, name: str):
+        """只操作唯一匹配的记录，避免同名方案或工程选错行。"""
+        rows = self.rows_items()
+        names = [row[0].window_text().strip() for row in rows]
+        if names.count(name) != 1:
+            raise LookupError(f"最近使用中应有唯一的 {name!r}，当前记录：{names!r}")
+        return rows[names.index(name)]
 
     def folder_items_by_name(self):
         """按名称收集其对应的文件夹控件。"""
@@ -557,9 +566,7 @@ class SolutionLibraryPanel:
         while True:
             self._dismiss_message_boxes()
             tab = self.category_tab(title)
-            self.page.main_window.set_focus()
-            point = tab.wrapper_object().rectangle().mid_point()
-            _click_screen(point.x, point.y)
+            tab.wrapper_object().click_input()
             if expected_subcategory is None:
                 return
             if self._subcategory_visible(expected_subcategory):
@@ -581,11 +588,51 @@ class SolutionLibraryPanel:
         return tab
 
     def select_subcategory(self, title: str) -> None:
-        """点击切换二级分类标签。"""
-        tab = self.subcategory_tab(title)
+        """Qt 对被裁剪的标签仍报告可见，先滚动到标签中心可点击。"""
         self.page.main_window.set_focus()
-        point = tab.wrapper_object().rectangle().mid_point()
-        _click_screen(point.x, point.y)
+        (area_query,) = self.page._locators.criteria("welcome", "library_category_viewport")
+        (button_query,) = self.page._locators.criteria("welcome", "library_category_scroll_button")
+        deadline = time.monotonic() + self.page.timeout
+        while True:
+            tab = self.subcategory_tab(title).wrapper_object()
+            point = tab.rectangle().mid_point()
+            # 一级和二级分类分别有一个 QScrollArea，只操作目标标签所在行。
+            areas = [
+                area for area in self.category_group().wrapper_object().descendants(**area_query)
+                if area.is_visible() and area.rectangle().top <= point.y < area.rectangle().bottom
+            ]
+            if len(areas) != 1:
+                raise RuntimeError(f"二级分类“{title}”匹配到 {len(areas)} 个滚动区域")
+            area = areas[0]
+            view = area.rectangle()
+            if view.left <= point.x < view.right:
+                tab.click_input()
+                return
+
+            right = point.x >= view.right
+            direction = "右" if right else "左"
+            buttons = [
+                button for button in area.parent().descendants(**button_query)
+                if button.is_visible() and button.is_enabled()
+                and (button.rectangle().left >= view.right if right
+                     else button.rectangle().right <= view.left)
+            ]
+            if len(buttons) != 1 or time.monotonic() >= deadline:
+                raise RuntimeError(
+                    f"无法向{direction}滚动到“{title}”：按钮数={len(buttons)}，"
+                    f"标签={tab.rectangle()}，可视区={view}"
+                )
+            buttons[0].click_input()
+            # 重新定位并等待动画停止，避免连续点击越过目标或点击旧坐标。
+            previous_x = point.x
+            while time.monotonic() < deadline:
+                x = self.subcategory_tab(title).rectangle().mid_point().x
+                if x != point.x and x == previous_x:
+                    break
+                previous_x = x
+                time.sleep(0.08)
+            else:
+                raise TimeoutError(f"向{direction}滚动后二级分类“{title}”位置未稳定")
 
     def card_list(self):
         """定位中间案例卡片 List 容器。"""
@@ -605,41 +652,49 @@ class SolutionLibraryPanel:
         return self.card_list().wrapper_object().descendants(
             control_type="ListItem",
         )
+
     def card_names(self) -> list[str]:
-        """读出当前分类下全部方案名称。"""
+        """按选中项的 UIA 标识遍历虚拟列表，名称相同的卡片也分别计入。"""
         items = self.card_items()
         if not items:
             return []
-
-        item = items[0]
-        rect = item.rectangle()
-        item.click_input(
-            coords=(rect.width() // 2, rect.height() // 2),
+        view = self.card_list().wrapper_object()
+        bounds = view.rectangle()
+        item = next(
+            (row for row in items if bounds.top <= row.rectangle().mid_point().y < bounds.bottom),
+            None,
         )
+        if item is None:
+            raise RuntimeError("案例列表没有可点击的卡片")
+        item.click_input()
 
-        first_name = self.selected_solution_name()
-        if not first_name:
-            return []
-
-        names = [first_name]
-        while len(names) < 200:
-            previous = names[-1]
-            keyboard.send_keys("{DOWN}", vk_packet=False)
-
-            current = previous
-            deadline = time.monotonic() + 2
+        def navigate(key: str, previous=None) -> tuple[int, ...]:
+            keyboard.send_keys(key, vk_packet=False)
+            deadline = time.monotonic() + 3
             while time.monotonic() < deadline:
-                current = self.selected_solution_name()
-                if current and current != previous:
-                    break
-                time.sleep(0.1)
+                selected = view.iface_selection.GetCurrentSelection()
+                if selected.Length == 1:
+                    current = tuple(selected.GetElement(0).GetRuntimeId())
+                    if current != previous:
+                        return current
+                time.sleep(0.05)
+            raise TimeoutError(f"案例列表按 {key} 后选中项未更新，上一项={previous}")
 
-            if not current or current == previous:
-                break
-            names.append(current)
-
-        return names
-
+        # UIA 仅枚举当前可见的几行。先取得末行标识，再从首行逐项读取。
+        last = navigate("{END}")
+        current = navigate("{HOME}")
+        names = []
+        seen = set()
+        while current not in seen:
+            seen.add(current)
+            name = self.selected_solution_name()
+            if not name:
+                raise RuntimeError(f"第 {len(names) + 1} 张卡片的方案名称为空")
+            names.append(name)
+            if current == last:
+                return names
+            current = navigate("{DOWN}", current)
+        raise RuntimeError(f"案例列表在到达末项前重复选中同一项，已读取 {len(names)} 张")
 
     def card_item(self, index: int = 0):
         """按索引获取指定的案例卡片 ListItem。"""
@@ -916,6 +971,43 @@ class WelcomePage:
             ui_label("welcome.open_project_dialog"),
             timeout=self.timeout,
         )
+
+    def wait_for_project_main_window(self, process_id: int, timeout: float = 60) -> int:
+        """独立工程加载时可能先出现版本警告，只确认明确表示加载成功的弹窗。"""
+        # 先按进程和原生标题查找，再按句柄连接 UIA，避免 UIA 枚举整个桌面。
+        app = Application(backend="win32").connect(process=process_id)
+        (criteria,) = self._locators.criteria(
+            "welcome", "project_version_warning",
+            title=ui_label("welcome.project_version_warning"),
+        )
+        native = app.window(title=criteria["title"])
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if native.exists(timeout=0.2) and native.is_visible():
+                handle = native.handle
+                warning = Application(backend="uia").connect(handle=handle).window(handle=handle)
+                if warning.element_info.class_name != criteria["class_name"]:
+                    raise RuntimeError(f"版本弹窗类型不符：{warning.element_info.class_name}")
+                loaded = ui_label("welcome.project_loaded_warning")
+                messages = [
+                    item.window_text() for item in warning.descendants(control_type="Text")
+                    if item.is_visible()
+                ]
+                if not any(text.partition("\n")[0].strip() == loaded for text in messages):
+                    raise RuntimeError(f"未识别的工程版本提示：{messages!r}")
+                group = self._locators.resolve(warning, "welcome", "project_warning_buttons")
+                button = self._locators.resolve(group, "welcome", "project_warning_confirm")
+                button.wait("exists visible enabled", timeout=5)
+                button.invoke()
+                wait_window_hidden(handle, timeout=5)
+                return wait_for_main_window(
+                    process_id=process_id, timeout=max(0, deadline - time.monotonic())
+                )
+            try:
+                return wait_for_main_window(process_id=process_id, timeout=0.5)
+            except TimeoutError:
+                continue
+        raise TimeoutError(f"打开独立工程后未进入主窗口：进程={process_id}")
 
     def create_from_library_button(self):
         """定位“从案例库新建”按钮。"""

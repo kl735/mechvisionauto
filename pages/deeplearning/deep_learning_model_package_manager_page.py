@@ -6,13 +6,16 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from pywinauto import Application
+from pywinauto import Application, mouse
 
 from core.locator_config import LocatorConfig
 from core.ui_text import UiTextAttribute
 from core.path_config import load_paths
 from core.settings_config import load_links
+from utils.ui_wait import focus_and_verify
 from utils.window_helper import (
+    is_foreground_window,
+    is_hand_cursor_at,
     process_id_from_window,
     visible_process_windows,
     wait_window_hidden,
@@ -482,38 +485,53 @@ class DeepLearningModelPackageManagerPage:
 
     DOWNLOAD_CENTER_URL = load_links().download_center
 
-    def click_download_center(self, timeout: float = 20) -> str:
-        """点击提示文字中的“下载中心”链接，返回浏览器实际打开的地址。
+    def _download_link_center(self) -> tuple[int, int]:
+        """Qt 仅暴露单行 QLabel，按手型光标找出其中唯一的链接热区。"""
+        label = self.download_tip_label()
+        label.wait("exists visible enabled", timeout=self.timeout)
+        rect = label.rectangle()
+        y = rect.top + rect.height() // 2
+        # 步长随控件缩放；实测 40px 高的提示中，中文链接宽约 60px。
+        step = max(1, rect.height() // 2)
+        hits = []
+        for x in range(rect.left + step // 2, rect.right, step):
+            mouse.move(coords=(x, y))
+            if is_hand_cursor_at((x, y)):
+                hits.append(x)
 
-        定位风险：链接未暴露为独立控件，依赖提示文字内的多个相对位置探测。
-        """
-        from pywinauto import mouse
+        if not hits or hits[-1] - hits[0] != step * (len(hits) - 1):
+            raise RuntimeError(
+                f"下载提示中未找到唯一连续链接：范围={rect}，手型位置={hits}，"
+                f"文案={label.window_text()!r}"
+            )
+        point = ((hits[0] + hits[-1]) // 2, y)
+        mouse.move(coords=point)
+        if not is_foreground_window(self.handle) or not is_hand_cursor_at(point):
+            raise RuntimeError(f"下载中心点击前窗口失焦或链接热区已变化：{point}")
+        return point
+
+    def click_download_center(self, timeout: float = 20) -> str:
+        """点击内嵌链接一次，读取跳转到前台的浏览器地址，交由用例校验。"""
         from utils.browser_helper import browser_url, visible_browser_windows
 
-        label = self.download_tip_label()
-        rect = label.rectangle()
-        # 中文链接大约在 42%，英文 “Download Center” 更靠后。
-        # downloads.mech-mind.com 同时匹配国际站和 .com.cn。
-        host = "downloads.mech-mind.com"
+        focus_and_verify(self.handle)
+        point = self._download_link_center()
+        mouse.click(button="left", coords=point)
         deadline = time.monotonic() + timeout
-        for ratio in (0.42, 0.55, 0.68):
-            mouse.click(
-                button="left",
-                coords=(
-                    rect.left + round(rect.width() * ratio),
-                    rect.top + rect.height() // 2,
-                ),
-            )
-            attempt_deadline = min(deadline, time.monotonic() + 4)
-            while time.monotonic() < attempt_deadline:
-                for hwnd in visible_browser_windows():
-                    url = browser_url(hwnd, host=host)
-                    if url and "tab=" in url:
-                        return url
-                time.sleep(0.3)
-            if time.monotonic() >= deadline:
-                break
-        raise TimeoutError(f"浏览器未打开下载中心：{self.DOWNLOAD_CENTER_URL}")
+        last_url = ""
+        while time.monotonic() < deadline:
+            for hwnd in visible_browser_windows():
+                if not is_foreground_window(hwnd):
+                    continue
+                # 同时覆盖国际站和 .com.cn；不把后台已有的下载页当成本次结果。
+                last_url = browser_url(hwnd, host="downloads.mech-mind.com")
+                if "tab=" in last_url:
+                    return last_url
+            time.sleep(0.3)
+        raise TimeoutError(
+            f"已点击下载中心 {point}，{timeout} 秒内未读到前台下载页地址："
+            f"预期={self.DOWNLOAD_CENTER_URL}，实际={last_url!r}"
+        )
 
     EXPECTED_CACHE_FOLDER = str(load_paths().dl_model_cache)
 

@@ -61,6 +61,16 @@ def is_foreground_window(hwnd: int) -> bool:
     return win32gui.GetForegroundWindow() == hwnd
 
 
+def is_hand_cursor_at(point: tuple[int, int]) -> bool:
+    """用于 UIA 未单独暴露的内嵌链接，确认手型光标仍在探测点。"""
+    flags, cursor, position = win32gui.GetCursorInfo()
+    return (
+        bool(flags & win32con.CURSOR_SHOWING)
+        and position == point
+        and cursor == win32gui.LoadCursor(0, win32con.IDC_HAND)
+    )
+
+
 def activate_window(hwnd: int, timeout: float = 3) -> None:
     """请求激活指定窗口，并等待其真正获得前台焦点。
 
