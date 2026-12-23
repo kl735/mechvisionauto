@@ -1,5 +1,5 @@
 # coding: utf-8
-"""管理公共目录下的案例库分组配置和在线资源缓存。"""
+"""管理当前启动版本的案例库分组配置和在线资源缓存。"""
 
 from __future__ import annotations
 
@@ -15,7 +15,8 @@ from core.path_config import load_paths
 from core.settings_config import load_settings
 
 
-# 教学示例卡片的难度排序权重
+# 教学示例的分类 ID 跨语言不变。
+_TEACHING_CATEGORY_ID = "0ef25f24-c3ff-4a2e-8f62-1dd63e192ff8"
 DIFFICULTY_ORDER = {
     "beginner": 0,
     "intermediate": 1,
@@ -29,7 +30,7 @@ def _remove_readonly(func, path, _exc_info) -> None:
 
 
 def library_group_path() -> Path:
-    """在访问分组文件前校验启动版本对应的公共案例库。"""
+    """在访问分组文件前校验启动版本对应的案例库。"""
     return load_paths().solution_library_dir / "library_group.json"
 
 
@@ -343,17 +344,17 @@ def _visible_online_cards() -> list[dict]:
     return cards
 
 
-def _sorted_card_names(cards: list[dict], by_difficulty: bool) -> list[str]:
-    if by_difficulty:
-        ordered = sorted(
-            cards,
-            key=lambda card: (
-                DIFFICULTY_ORDER.get(str(card["difficulty"]), 99),
-                card["pack_id"],
-            ),
-        )
-    else:
-        ordered = sorted(cards, key=lambda card: card["pack_id"])
+def card_display_order(category_id: str, difficulty: str, pack_id: int) -> tuple[int, int]:
+    """分类内的展示顺序与 ZIP 条目顺序无关；仅教学示例优先按难度排序。"""
+    rank = DIFFICULTY_ORDER.get(difficulty, 99) if category_id == _TEACHING_CATEGORY_ID else 0
+    return rank, pack_id
+
+
+def _sorted_card_names(cards: list[dict]) -> list[str]:
+    ordered = sorted(
+        cards,
+        key=lambda card: card_display_order(card["group_parts"][0], card["difficulty"], card["pack_id"]),
+    )
     return [card["name"] for card in ordered]
 
 
@@ -365,14 +366,10 @@ def online_category_catalog() -> list[dict]:
 
     catalog: list[dict] = []
     for category in library_categories():
-        by_difficulty = category["id"] == "0ef25f24-c3ff-4a2e-8f62-1dd63e192ff8"
         if category["subgroups"]:
             subgroups = []
             for sub in category["subgroups"]:
-                names = _sorted_card_names(
-                    buckets.get((category["id"], sub["id"]), []),
-                    by_difficulty,
-                )
+                names = _sorted_card_names(buckets.get((category["id"], sub["id"]), []))
                 subgroups.append(
                     {
                         "id": sub["id"],
@@ -394,10 +391,7 @@ def online_category_catalog() -> list[dict]:
                 "id": category["id"],
                 "name": category["name"],
                 "subgroups": [],
-                "cards": _sorted_card_names(
-                    buckets.get((category["id"],), []),
-                    by_difficulty,
-                ),
+                "cards": _sorted_card_names(buckets.get((category["id"],), [])),
             }
         )
     return catalog

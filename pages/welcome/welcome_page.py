@@ -6,8 +6,8 @@ from __future__ import annotations
 import ctypes
 import time
 
+from PIL import Image, ImageChops
 from pywinauto import Application
-from pywinauto.mouse import keyboard
 from pywinauto.timings import wait_until
 
 from pages.folder_dialog import FolderDialog
@@ -15,9 +15,13 @@ from pages.message_dialog import DownloadConfirmDialog
 from core.locator_config import LocatorConfig
 from core.mech_vision_app import wait_for_main_window
 from core.ui_text import UiTextConfig, ui_label, ui_text
+from utils.ui_wait import wait_until as wait_for_state
 from utils.window_helper import (
+    capture_window_region,
+    click_window_point,
     is_window_alive,
     process_id_from_window,
+    scroll_window_at,
     visible_process_windows,
     wait_window_hidden,
 )
@@ -589,7 +593,8 @@ class SolutionLibraryPanel:
 
     def select_subcategory(self, title: str) -> None:
         """Qt 对被裁剪的标签仍报告可见，先滚动到标签中心可点击。"""
-        self.page.main_window.set_focus()
+        # 2.2.3 的 SelectableLabel 响应 Invoke 但不切换分类，定向点击而不抢前台焦点。
+        hwnd = self.page._handle
         (area_query,) = self.page._locators.criteria("welcome", "library_category_viewport")
         (button_query,) = self.page._locators.criteria("welcome", "library_category_scroll_button")
         deadline = time.monotonic() + self.page.timeout
@@ -606,7 +611,7 @@ class SolutionLibraryPanel:
             area = areas[0]
             view = area.rectangle()
             if view.left <= point.x < view.right:
-                tab.click_input()
+                click_window_point(hwnd, point)
                 return
 
             right = point.x >= view.right
@@ -622,7 +627,7 @@ class SolutionLibraryPanel:
                     f"无法向{direction}滚动到“{title}”：按钮数={len(buttons)}，"
                     f"标签={tab.rectangle()}，可视区={view}"
                 )
-            buttons[0].click_input()
+            click_window_point(hwnd, buttons[0].rectangle().mid_point())
             # 重新定位并等待动画停止，避免连续点击越过目标或点击旧坐标。
             previous_x = point.x
             while time.monotonic() < deadline:
@@ -654,47 +659,127 @@ class SolutionLibraryPanel:
         )
 
     def card_names(self) -> list[str]:
-        """按选中项的 UIA 标识遍历虚拟列表，名称相同的卡片也分别计入。"""
-        items = self.card_items()
-        if not items:
-            return []
-        view = self.card_list().wrapper_object()
-        bounds = view.rectangle()
-        item = next(
-            (row for row in items if bounds.top <= row.rectangle().mid_point().y < bounds.bottom),
-            None,
+        """按 UIA 行标识遍历，不依赖全局 Home/End 按键，也不按名称去重。"""
+        def read_name(row):
+            return wait_for_state(
+                lambda: self.selected_solution_name() if row.is_selected() else None,
+                timeout=3, description=f"选中卡片且底部方案名称 CurrentValue 非空：{row.rectangle()}",
+            )
+
+        return self._read_card_rows(read_name)
+
+    def _capture_selected_card(self, row) -> Image.Image:
+        """等待完整行选中且连续三帧一致，不要求工程卡回填底部方案名称。"""
+        hwnd = self.page.main_window.handle
+        rect = row.rectangle()
+        previous = None
+        stable_frames = 0
+
+        def stable_frame():
+            nonlocal previous, stable_frames
+            if row.rectangle() != rect:
+                raise RuntimeError(f"截图时卡片位置发生变化：{rect} -> {row.rectangle()}")
+            if not row.is_selected():
+                previous, stable_frames = None, 0
+                return None
+            image = capture_window_region(hwnd, rect)
+            if previous is not None and ImageChops.difference(previous, image).getbbox() is None:
+                stable_frames += 1
+            else:
+                stable_frames = 0
+            previous = image
+            return image if stable_frames >= 2 else None
+
+        return wait_for_state(stable_frame, timeout=5, description=f"卡片选中且画面稳定：{rect}")
+
+    def capture_card_images(self, expected_count: int) -> list[Image.Image]:
+        """按列表展示顺序采集完整卡片，不读取底部方案名称。"""
+        wait_for_state(
+            lambda: bool(self.card_items()) == bool(expected_count),
+            timeout=5, description=f"分类列表刷新，预期 {expected_count} 张卡片",
         )
-        if item is None:
-            raise RuntimeError("案例列表没有可点击的卡片")
-        item.click_input()
+        return self._read_card_rows(self._capture_selected_card)
 
-        def navigate(key: str, previous=None) -> tuple[int, ...]:
-            keyboard.send_keys(key, vk_packet=False)
-            deadline = time.monotonic() + 3
-            while time.monotonic() < deadline:
-                selected = view.iface_selection.GetCurrentSelection()
-                if selected.Length == 1:
-                    current = tuple(selected.GetElement(0).GetRuntimeId())
-                    if current != previous:
-                        return current
-                time.sleep(0.05)
-            raise TimeoutError(f"案例列表按 {key} 后选中项未更新，上一项={previous}")
-
-        # UIA 仅枚举当前可见的几行。先取得末行标识，再从首行逐项读取。
-        last = navigate("{END}")
-        current = navigate("{HOME}")
-        names = []
+    def _read_card_rows(self, read_row) -> list:
+        """逐屏选中完整行；末屏可能与上一屏重叠，按运行时 ID 去重。"""
+        hwnd = self.page.main_window.handle
+        bounds = self.card_list().rectangle()
+        point = bounds.mid_point()
         seen = set()
-        while current not in seen:
-            seen.add(current)
-            name = self.selected_solution_name()
-            if not name:
-                raise RuntimeError(f"第 {len(names) + 1} 张卡片的方案名称为空")
-            names.append(name)
-            if current == last:
-                return names
-            current = navigate("{DOWN}", current)
-        raise RuntimeError(f"案例列表在到达末项前重复选中同一项，已读取 {len(names)} 张")
+        results = []
+
+        def visible_ids():
+            return [tuple(item.element_info.runtime_id) for item in self.card_items()]
+
+        def at_first_screen():
+            # “已是最新”弹窗关闭后 Qt 会把上次选中的末行滚回视口，不能假定已在首屏。
+            before = visible_ids()
+            if not before:
+                return True
+            scroll_window_at(hwnd, point, 1)
+            return visible_ids() == before
+
+        wait_for_state(at_first_screen, timeout=5, description="案例列表滚回首屏")
+        try:
+            while True:
+                rows = self.card_items()
+                ids = [tuple(row.element_info.runtime_id) for row in rows]
+                previous_count = len(results)
+                for row, identity in zip(rows, ids):
+                    rect = row.rectangle()
+                    if identity in seen or not (
+                        bounds.left <= rect.left < rect.right <= bounds.right
+                        and bounds.top <= rect.top < rect.bottom <= bounds.bottom
+                    ):
+                        continue
+                    if not row.is_selected():
+                        click_window_point(hwnd, rect.mid_point())
+                    results.append(read_row(row))
+                    seen.add(identity)
+                if not rows or rows[-1].rectangle().bottom <= bounds.bottom:
+                    break
+                if len(results) == previous_count:
+                    raise RuntimeError(f"案例列表未到末屏且没有新完整行，已读取 {len(results)} 张，视口={bounds}")
+                scroll_window_at(hwnd, point, -1)
+                wait_for_state(
+                    lambda: visible_ids() != ids,
+                    timeout=3, description=f"案例列表向下滚动，已读取 {len(results)} 张",
+                )
+            return results
+        finally:
+            wait_for_state(at_first_screen, timeout=5, description="遍历后恢复案例列表首屏")
+
+    @staticmethod
+    def locate_card_cover(
+        card: Image.Image, source: Image.Image,
+    ) -> tuple[Image.Image, Image.Image]:
+        """从完整 ListItem 的实际像素提取封面，服务器图片只作为比对基线。"""
+        import cv2
+        import numpy as np
+
+        card = card.convert("RGB")
+        background = max(card.getcolors(card.width * card.height))[1]
+        # 2.2.3 选中行底色统一，外框与行边缘相连；内部最大的独立非底色区域为封面。
+        foreground = np.any(np.asarray(card) != background, axis=2).astype(np.uint8)
+        _, _, stats, _ = cv2.connectedComponentsWithStats(foreground)
+        regions = [
+            (area, x, y, w, h)
+            for x, y, w, h, area in stats[1:].tolist()
+            if 0 < x and 0 < y and x + w < card.width and y + h < card.height
+        ]
+        if not regions:
+            raise ValueError(f"卡片内没有独立的封面区域：{card.size}")
+        area, x, y, width, height = max(regions)
+        if sum(size == area for size, *_ in regions) != 1:
+            raise ValueError(f"卡片内存在多个同样大的候选封面，无法唯一定位：{card.size}")
+        actual = card.crop((x, y, x + width, y + height))
+
+        # 仅在确定实际边界后，按同一底色合成并缩放服务端 PNG。
+        rendered = Image.new("RGB", source.size, background)
+        rgba = source.convert("RGBA")
+        rendered.paste(rgba, mask=rgba.getchannel("A"))
+        expected = cv2.resize(np.asarray(rendered), (width, height), interpolation=cv2.INTER_AREA)
+        return actual, Image.fromarray(expected)
 
     def card_item(self, index: int = 0):
         """按索引获取指定的案例卡片 ListItem。"""

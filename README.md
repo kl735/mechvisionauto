@@ -153,11 +153,16 @@ python -m pytest -o addopts= -v tests/accuracy --html=artifacts/report.html --se
 </details>
 
 <details>
-<summary>案例库：公共目录、下载和数据恢复</summary>
+<summary>案例库：版本目录、下载和数据恢复</summary>
 
-测试读取 `mmind_vision.exe` 文件版本的前三段，用于筛选分类和卡片，并定位 Windows 公共文档下的案例库。例如 `2.2.3.0` 对应 `C:/Users/Public/Documents/Mech-Mind/Mech-Vision-2.2.3/resource/solution_library`。备份、清空和恢复都使用这个目录。
+切换 `paths.mech_vision_exe`（或 `MECH_VISION_EXE`）后重新运行 pytest。测试读取 EXE 文件版本的前三段，统一用于 `/card_info` 的 `version`、快照缓存和卡片版本筛选。`language` 来自 `ui_language` 或 `MECH_UI_LANGUAGE`，应与客户端界面语言一致。
 
-升级后请先启动对应版本并初始化案例库，再重新运行 pytest。版本无法读取、公共目录不存在或旧的 `SOLUTION_LIBRARY_DIR` 与推导目录不一致时，案例库操作会停止，不会改用其他版本。若曾设置旧变量，在 PowerShell 中执行 `Remove-Item Env:SOLUTION_LIBRARY_DIR -ErrorAction SilentlyContinue`。旧配置中的 `paths.solution_library_dir` 和 `solution_library.version` 已移除。
+备份、清空、下载校验和恢复使用同一个案例库，按 `library_group.json` 识别，不能仅凭空目录或 `online` 是否存在判断。只检查以下两处：
+
+- `<EXE 所在目录>/resource/vision/solution_library`（实测 2.1.2）。
+- `<Windows 公共文档>/Mech-Mind/Mech-Vision-<版本>/resource/solution_library`（实测 2.2.2、2.2.3）。
+
+首次使用请先启动对应版本并初始化案例库。版本无法读取、两处均未初始化或两处都有分组文件、目录与 `SOLUTION_LIBRARY_DIR` 不一致时停止操作，不搜索其他版本。若曾设置旧变量，在 PowerShell 中执行 `Remove-Item Env:SOLUTION_LIBRARY_DIR -ErrorAction SilentlyContinue`。
 
 分组用例需要 `library_group.json`，卡片用例需要 `online/` 中有对应资源。下载和教程跳转需要联网。部分用例会修改分组、删除卡片或清空缓存，首次执行前请备份重要数据。
 

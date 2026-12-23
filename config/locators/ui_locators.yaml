@@ -880,11 +880,11 @@ pages:
       detailed_document:
         title: "{title}"
         control_type: Text
-      previous_button:
-        title: "{title}"
-        control_type: Button
-      next_button:
-        title: "{title}"
+      wizard_button_group:
+        class_name: mmind::WizardButtonWidget
+        control_type: Group
+      wizard_button:
+        class_name: mmind::PushButton
         control_type: Button
       open_button:
         title: "{title}"

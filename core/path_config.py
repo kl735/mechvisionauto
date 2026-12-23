@@ -46,7 +46,7 @@ def _file_version(exe: Path) -> tuple[int, int, int]:
 
 
 def _public_documents() -> Path:
-    from win32com.shell import shell, shellcon
+    from win32com.shell import shell, shellcon  # pyright: ignore[reportMissingModuleSource]
 
     return Path(shell.SHGetFolderPath(0, shellcon.CSIDL_COMMON_DOCUMENTS, 0, 0))
 
@@ -93,25 +93,48 @@ class AppPaths:
         return _file_version(self.mech_vision_exe)
 
     @property
+    def mech_vision_version_text(self) -> str:
+        """接口 version、快照文件名和公共目录使用相同的三段 EXE 版本。"""
+        return ".".join(map(str, self.mech_vision_version))
+
+    @property
     def solution_library_dir(self) -> Path:
-        """只允许操作启动版本的公共案例库，不回退到安装目录或其他版本。"""
-        version = ".".join(map(str, self.mech_vision_version))
+        """只在当前 EXE 的安装目录和同版本公共目录中选择唯一已初始化的案例库。"""
+        version = self.mech_vision_version_text
         root = _public_documents() / "Mech-Mind"
         product = root / f"Mech-Vision-{version}"
-        library = product / "resource" / "solution_library"
+        public = product / "resource" / "solution_library"
+        install = self.mech_vision_exe.parent
+        bundled = install / "resource" / "vision" / "solution_library"
+        candidates = (
+            (public, (root, product)),
+            (bundled, (self.mech_vision_exe, install, install / "resource")),
+        )
+        initialized = []
+        for directory, ancestors in candidates:
+            group = directory / "library_group.json"
+            for path in (*ancestors, directory.parent, directory, group, directory / "online"):
+                if path.is_symlink() or path.is_junction():
+                    raise PathConfigurationError(f"案例库路径不能使用符号链接或目录联接：{path}")
+            # 新版安装目录也可能有空壳；online 则会在全量下载测试中被主动清空。
+            if group.is_file():
+                initialized.append(directory)
+        if not initialized:
+            raise PathConfigurationError(
+                f"Mech-Vision {version} 案例库未初始化，未找到 library_group.json："
+                f"{public} 或 {bundled}。请先启动 {self.mech_vision_exe} 并初始化案例库。"
+            )
+        if len(initialized) > 1:
+            raise PathConfigurationError(
+                f"Mech-Vision {version} 存在两个已初始化的案例库，无法确定客户端使用的目录："
+                f"{public} 和 {bundled}。已停止操作。"
+            )
+        library = initialized[0]
         override = os.environ.get("SOLUTION_LIBRARY_DIR", "").strip()
         if override and Path(override) != library:
             raise PathConfigurationError(
                 f"SOLUTION_LIBRARY_DIR={override} 与启动版本不符，请清除此变量。"
                 f"预期案例库：{library}"
-            )
-        for path in (root, product, library.parent, library, library / "library_group.json", library / "online"):
-            if path.is_symlink() or path.is_junction():
-                raise PathConfigurationError(f"案例库路径不能使用符号链接或目录联接：{path}")
-        if not library.is_dir():
-            raise PathConfigurationError(
-                f"Mech-Vision {version} 公共案例库不存在：{library}。"
-                f"请先启动 {self.mech_vision_exe} 并初始化案例库。"
             )
         return library
 

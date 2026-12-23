@@ -6,8 +6,9 @@ schema_version: 1
 # CAMERA_SOLUTION_DIR、CAMERA_SOLUTION_BACKUP_DIR、DL_SOLUTION_DIR。
 
 paths:
-  # 案例库版本和公共目录由此 EXE 的文件版本自动确定。
+  # EXE 文件版本决定接口版本；从 EXE 安装目录和对应版本公共目录识别已初始化的案例库。
   mech_vision_exe: "D:/project/Mech-Vision & Mech-Viz-2.2.3/Mech-Vision/mmind_vision.exe"
+  # mech_vision_exe: "D:/project/Mech-Vision & Mech-Viz-2.1.2-dev-12-09/Mech-Vision/mmind_vision.exe"
   text_font: "C:/Windows/Fonts/msyh.ttc"
   dl_model_cache: "C:/TEMP/dl_model_lib"
   welcome:

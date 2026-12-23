@@ -5,12 +5,14 @@ import json
 import shutil
 import time
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from turtle import title
 
 import pytest
 import win32gui
+from PIL import Image
 from pywinauto import Application
 from pywinauto.mouse import click
 from pywinauto.timings import wait_until
@@ -28,14 +30,22 @@ from pages.message_dialog import (
 )
 from pages.main_window_page import MainWindowPage
 from services import VisionSdkClient
-from test_support.application import open_project_file
+from test_support.application import open_project_file, start_mech_vision
+from test_support.case_data import protect_data
 from test_support.solution_files import read_solution_steps
+from test_support.solution_library_images import (
+    CardCover,
+    ServerResources,
+    check_downloaded_resources,
+    collect_resource_snapshot,
+    resource_differences,
+)
 from utils.browser_helper import urls_match, wait_for_docs_url
 from utils.explorer_helper import ExplorerWindow, visible_explorer_windows
 from core.mech_vision_app import wait_for_main_window
 from core.path_config import load_paths
 from core.ui_text import ui_label, ui_text
-from core.settings_config import load_links
+from core.settings_config import load_links, load_settings
 from core.solution_library_resources import (
     add_library_subgroup,
     clear_online_resources,
@@ -289,19 +299,56 @@ def test_solution_library_defaults_to_application_templates(
 
 
 @pytest.fixture
-def empty_online_resources():
-    """软件启动前清空案例库 online 资源。"""
-    clear_online_resources()
-    yield
+def protected_library(server_resources: ServerResources, tmp_path: Path):
+    """成功也恢复原始缓存；父进程的 backup_data 另负责硬超时回滚。"""
+    with protect_data({"library_group", "online"}, tmp_path, {}):
+        yield server_resources
 
 
 @pytest.fixture
-def welcome_page_empty_library(
-    empty_online_resources,
-    welcome_page: WelcomePage,
-) -> WelcomePage:
-    """提供已清空 online 后再启动的欢迎页。"""
-    return welcome_page
+def empty_online_resources(protected_library: ServerResources) -> ServerResources:
+    clear_online_resources()
+    return protected_library
+
+
+@pytest.fixture
+def prepared_resources(protected_library: ServerResources) -> ServerResources:
+    """缓存匹配时直接复用；缺失、过期或区域不符时由独立客户端准备，不依赖用例顺序。"""
+    differences = resource_differences(protected_library)
+    if differences:
+        print(f"案例库缓存与基线不一致（{differences[0]}），准备当前版本和语言的资源")
+        clear_online_resources()
+        app = start_mech_vision()
+        try:
+            page = WelcomePage.attach(app.app, timeout=30)
+            assert page.main_window.window_text() == ui_label("welcome.window_title"), "客户端语言不符"
+            page.create_from_library().download_online_resources(timeout=300)
+            wait_for_downloaded_catalog()
+        finally:
+            app.close()
+        check_downloaded_resources(protected_library)
+    return protected_library
+
+
+def _assert_library_ready(library: SolutionLibraryPanel) -> None:
+    assert library.page.main_window.window_text() == ui_label("welcome.window_title"), (
+        "客户端与测试语言不一致"
+    )
+    assert library.is_open(), "案例库页面未打开"
+    assert library.is_application_templates_selected(), "默认不是应用模板标签页"
+
+
+def _confirm_library_download(library: SolutionLibraryPanel) -> None:
+    library.click_download()
+    dialog = DownloadConfirmDialog.wait_for_open(library.page.main_window.handle)
+    buttons = dialog.named_buttons()
+    assert ui_label("welcome.download_confirm") in buttons, f"下载确认框没有确认按钮：{buttons}"
+    assert ui_label("welcome.download_cancel") in buttons, f"下载确认框没有取消按钮：{buttons}"
+    ok_button = dialog.yes_button_control()
+    cancel_button = dialog.cancel_button()
+    assert ok_button is not None and ok_button.is_enabled(), "“确定”按钮不可用"
+    assert cancel_button is not None and cancel_button.is_enabled(), "“取消”按钮不可用"
+    dialog.confirm()
 
 
 def _split_tab_titles(
@@ -355,36 +402,115 @@ def _assert_library_catalog(library: SolutionLibraryPanel, catalog: list[dict]) 
 @pytest.mark.ui_regression
 @pytest.mark.solution_library_download
 @pytest.mark.backup_data("library_group", "online")
-@pytest.mark.hard_timeout(480)  # 下载最多 300 秒，另留磁盘校验、全量遍历和清理时间。
-def test_solution_library_download_matches_online_application_templates(
-    welcome_page_empty_library: WelcomePage,
+@pytest.mark.hard_timeout(480)
+def test_solution_library_full_download(
+    empty_online_resources: ServerResources,
+    library: SolutionLibraryPanel,
 ) -> None:
-    """清空 online 后下载资源，逐级核对分类及全部卡片的数量、名称和顺序。"""
-    library = welcome_page_empty_library.create_from_library()
-    try:
-        assert library.is_open(), "案例库页面未打开"
-        assert library.is_application_templates_selected(), (
-            "进入案例库后默认未选中“应用模板”"
-        )
-        assert count_online_resources() == 0, "清空后 online 仍有资源"
-        assert len(library.card_items()) == 0, "清空后应用模板仍有卡片"
+    """验证从空缓存下载后的包清单、分组、各语言配置、更新时间及封面原始字节。"""
+    _assert_library_ready(library)
+    assert count_online_resources() == 0, "清空后 online 仍有资源"
+    assert not library.card_items(), "清空后应用模板仍有卡片"
+    _confirm_library_download(library)
+    library.wait_until_download_complete(timeout=300)
+    wait_for_downloaded_catalog()
+    check_downloaded_resources(empty_online_resources)
+    print(f"全量下载核对通过：{len(empty_online_resources.covers)} 个资源包")
 
-        library.click_download()
-        dialog = DownloadConfirmDialog.wait_for_open(library.page.main_window.handle)
-        buttons = dialog.named_buttons()
-        assert ui_label("welcome.download_confirm") in buttons, (
-            f"下载确认框没有确认按钮：{buttons}"
-        )
-        assert ui_label("welcome.download_cancel") in buttons, (
-            f"下载确认框没有取消按钮：{buttons}"
-        )
-        ok_button = dialog.yes_button_control()
-        cancel_button = dialog.cancel_button()
-        assert ok_button is not None and ok_button.is_enabled(), "“确定”按钮不可用"
-        assert cancel_button is not None and cancel_button.is_enabled(), "“取消”按钮不可用"
-        dialog.confirm()
-        library.wait_until_download_complete(timeout=300)
-        _assert_library_catalog(library, wait_for_downloaded_catalog())
+
+@pytest.mark.ui_regression
+@pytest.mark.backup_data("library_group", "online")
+@pytest.mark.hard_timeout(600)
+def test_solution_library_card_texts(
+    prepared_resources: ServerResources,
+    library: SolutionLibraryPanel,
+) -> None:
+    """核对 UI 分类、选中后的方案名和顺序；自绘介绍和难度只核对当前语言配置。"""
+    _assert_library_ready(library)
+    online = load_paths().solution_library_dir / "online"
+    for pack_id in prepared_resources.covers:
+        path = online / f"resource_{pack_id}" / "config" / f"config_{prepared_resources.language}.json"
+        expected = prepared_resources.config(pack_id)
+        actual = json.loads(path.read_bytes())
+        for field in ("project_resource_translate_name", "introduction", "difficulty_level"):
+            assert field in expected and field in actual, f"{path} 或接口缺少 {field}"
+            assert actual[field] == expected[field], f"{path} 的 {field} 与接口不一致"
+    # 当前语言配置和分组已与独立快照核对，再按版本过滤和难度排序规则生成 UI 预期。
+    catalog = online_category_catalog()
+    _assert_library_catalog(library, catalog)
+    print(f"已核对 {len(catalog)} 个一级分类和 {len(prepared_resources.covers)} 个资源包的文本")
+
+
+_CARD_SSIM_THRESHOLD = 0.85
+
+
+def _check_card_image(library, card, cover: CardCover, label: str) -> tuple[float, str]:
+    from utils.image_similarity import save_mismatch_artifacts, structural_similarity
+
+    with Image.open(BytesIO(cover.png), formats=["PNG"]) as source:
+        actual, expected = library.locate_card_cover(card, source)
+    score, difference = structural_similarity(actual, expected)
+    if score >= _CARD_SSIM_THRESHOLD:
+        return score, ""
+
+    output = (
+        Path(__file__).resolve().parents[2] / "artifacts" / "ssim-mismatches"
+        / "solution_library" / load_settings().ui_language / f"resource_{cover.pack_id}"
+    )
+    save_mismatch_artifacts(actual, difference, output, "cover.png")
+    expected.save(output / "cover_expected.png")
+    card.save(output / "card.png")
+    message = (
+        f"{label}/{cover.name}，ID={cover.pack_id}，SSIM={score:.6f}，"
+        f"阈值={_CARD_SSIM_THRESHOLD}，对比图目录={output}"
+    )
+    (output / "score.txt").write_text(message, encoding="utf-8")
+    return score, message
+
+
+@pytest.mark.ui_regression
+@pytest.mark.image_template
+@pytest.mark.backup_data("library_group", "online")
+@pytest.mark.hard_timeout(600)
+def test_solution_library_card_images(
+    prepared_resources: ServerResources,
+    welcome_page: WelcomePage,
+) -> None:
+    """按分类和展示顺序逐张核对服务端封面，不依赖底部方案名称或 ZIP 条目顺序。"""
+    library = welcome_page.create_from_library()
+    try:
+        _assert_library_ready(library)
+        # prepared_resources 已校验本地分组与服务端一致；封面和排序字段直接取自接口。
+        remaining = prepared_resources.ordered_cover_groups()
+        assert remaining, "服务端没有适用于当前版本的卡片"
+        failures = []
+        scores = []
+        for category in library_categories():
+            subs = category["subgroups"]
+            library.select_category(category["name"], subs[0]["name"] if subs else None)
+            for group in subs or [category]:
+                group_ids = (category["id"],)
+                label = category["name"]
+                if subs:
+                    group_ids += (group["id"],)
+                    label += "/" + group["name"]
+                    library.select_subcategory(group["name"])
+                covers = remaining.pop(group_ids, [])
+                try:
+                    images = library.capture_card_images(len(covers))
+                except (RuntimeError, TimeoutError) as exc:
+                    raise AssertionError(f"{label} 无法采集卡片截图：{exc}") from exc
+                assert len(images) == len(covers), (
+                    f"{label} 截图数量不符：实际={len(images)}，预期={len(covers)}"
+                )
+                for index, (card, cover) in enumerate(zip(images, covers, strict=True), start=1):
+                    score, failure = _check_card_image(library, card, cover, f"{label}/第{index}张")
+                    scores.append(score)
+                    if failure:
+                        failures.append(failure)
+        assert not remaining, f"未采集到的服务端分类：{list(remaining)}"
+        print(f"UI 比对 {len(scores)} 张，最低 SSIM={min(scores):.6f}")
+        assert not failures, "卡片封面比对失败：\n" + "\n".join(failures)
     finally:
         if library.is_open():
             library.back_to_welcome()
@@ -1032,64 +1158,89 @@ def _other_library_group(exclude: str) -> dict:
     raise AssertionError(f"没有找到除 {exclude!r} 外的一级分组")
 
 
-@pytest.fixture
-def without_ordered_loading_card():
-    """软件启动前从应用模板删除一张当前 online 中真实存在的卡片。"""
-    card = _pick_application_template_card()
-    removed = remove_online_card(card)
-    assert removed is not None, f"online 中未找到卡片：{card}"
-    yield card
+@dataclass(frozen=True)
+class _IncrementalCase:
+    scenario: str
+    target: CardCover
+    names: list[str]
+    before: dict[str, tuple[str, int]]
 
 
 @pytest.fixture
-def welcome_page_without_ordered_loading(
-    without_ordered_loading_card,
-    welcome_page: WelcomePage,
-) -> WelcomePage:
-    """提供已删除一张应用模板卡片后再启动的欢迎页。"""
-    return welcome_page
+def incremental_case(request, prepared_resources: ServerResources) -> _IncrementalCase:
+    """在被测客户端启动前只改动一个资源包，保留其他资源的内容摘要。"""
+    scenario = request.param
+    category = next(
+        c for c in online_category_catalog() if c["name"] == ui_label("welcome.category.application")
+    )
+    names = category["cards"]
+    candidates = [
+        c for c in prepared_resources.covers.values()
+        if c.visible and c.group == (category["id"],) and names.count(c.name) == 1
+    ]
+    assert candidates, "应用模板中没有可唯一识别的案例"
+    target = min(candidates, key=lambda c: c.pack_id)
+    folder = load_paths().solution_library_dir / "online" / f"resource_{target.pack_id}"
+    if scenario == "missing_resource":
+        removed = remove_online_card(target.name)
+        assert removed == folder.name, f"预期删除 {folder.name}，实际删除 {removed}"
+    elif scenario == "outdated_resource":
+        package_path = folder / "package.json"
+        package = json.loads(package_path.read_bytes())
+        assert float(package["update_time"]) > 1
+        package["update_time"] = "1.0"
+        package_path.write_text(json.dumps(package), encoding="utf-8")
+        config_path = folder / "config" / f"config_{prepared_resources.language}.json"
+        config = json.loads(config_path.read_bytes())
+        config["introduction"] = "STALE: " + config["introduction"]
+        config_path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+    else:
+        assert scenario == "already_latest"
+    return _IncrementalCase(scenario, target, names, collect_resource_snapshot())
 
 
 @pytest.mark.ui_regression
 @pytest.mark.backup_data("library_group", "online")
-def test_welcome_page_without_ordered_loading(
-    welcome_page_without_ordered_loading: WelcomePage,
-    without_ordered_loading_card: str,
+@pytest.mark.hard_timeout(780)
+@pytest.mark.parametrize(
+    "incremental_case", ["missing_resource", "outdated_resource", "already_latest"], indirect=True,
+)
+def test_solution_library_incremental_update(
+    incremental_case: _IncrementalCase,
+    server_resources: ServerResources,
+    library: SolutionLibraryPanel,
 ) -> None:
-    """验证后台删除应用模板卡片后，下载案例库资源能够正确恢复该卡片。"""
-    library = welcome_page_without_ordered_loading.create_from_library()
-    assert library.is_open(), "案例库页面未打开"
-    assert library.is_application_templates_selected(), "默认不是应用模板标签页"
-    before_names = library.card_names()
-    print(f"before_names: {before_names}")
-    library.click_download()
-    dialog = DownloadConfirmDialog.wait_for_open(
-        library.page.main_window.handle,
-        )
-    buttons = dialog.named_buttons()
-    assert ui_label("welcome.download_confirm") in buttons, (
-        f"下载确认框没有确认按钮：{buttons}"
-    )
-    assert ui_label("welcome.download_cancel") in buttons, (
-        f"下载确认框没有取消按钮：{buttons}"
-    )
-    dialog.confirm()
-    # 下载会重建卡片列表，不能在旧 ListItem 仍可枚举时立即读取。
-    library.wait_until_download_complete(timeout=300)
+    """验证缺包恢复、旧包替换、已是最新三种结果，不以文件内容推断网络流量。"""
+    _assert_library_ready(library)
+    case = incremental_case
+    before_names = list(case.names)
+    if case.scenario == "missing_resource":
+        before_names.remove(case.target.name)
+    _assert_library_cards(library, before_names, "更新前应用模板")
+    _confirm_library_download(library)
+    if case.scenario == "already_latest":
+        latest = LatestLibraryResourceDialog.wait_for_open(library.page.main_window.handle, timeout=30)
+        assert LatestLibraryResourceDialog.expected_text() in latest.message_text()
+        latest.confirm()
+    else:
+        library.wait_until_download_complete(timeout=300)
     wait_for_downloaded_catalog()
+    check_downloaded_resources(server_resources)
+    _assert_library_cards(library, case.names, "更新后应用模板")
 
-    after_names = library.card_names()
-    print(f"after_names: {after_names}")
-    new_names = set(after_names) - set(before_names)
-    print(f"下载后新增方案：{sorted(new_names)}")
-
-    display_name = card_display_name(without_ordered_loading_card)
-    restored = {without_ordered_loading_card, display_name}
-    assert new_names, "下载后没有新增任何方案"
-    assert restored & set(after_names), (
-        f"下载后未恢复已删除卡片：期望其一 {sorted(restored)!r}，"
-        f"当前卡片={after_names}"
-    )
+    after = collect_resource_snapshot()
+    target_prefix = f"resource_{case.target.pack_id}/"
+    untouched = [
+        path for path in case.before.keys() | after.keys()
+        if case.scenario == "already_latest" or not path.startswith(target_prefix)
+    ]
+    changed = [
+        path for path in untouched
+        if path not in case.before or path not in after or case.before[path][0] != after[path][0]
+    ]
+    assert not changed, f"不应变化的资源被增删或修改：{changed[:20]}"
+    rewritten = sum(case.before[path][1] != after[path][1] for path in untouched)
+    print(f"{case.scenario}：非目标文件 {len(untouched)} 个内容一致，修改时间变化 {rewritten} 个")
 
 
 @pytest.fixture

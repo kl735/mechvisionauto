@@ -87,6 +87,8 @@ def test_next(label, mech_app):
     )
     env = dict(os.environ, OUTSIDE_PID=str(os.getpid()), PYTEST_ADDOPTS="")
     env.pop("SOLUTION_LIBRARY_DIR", None)
+    # 模拟 EXE 和公共目录同样隔离，避免探测到本机已初始化的安装目录案例库。
+    env["MECH_VISION_EXE"] = str(tmp_path / "mmind_vision.exe")
     env["CAMERA_SOLUTION_DIR"] = str(camera)
     env["PYTHONPATH"] = os.pathsep.join([str(root), env.get("PYTHONPATH", "")])
     result = subprocess.run(
