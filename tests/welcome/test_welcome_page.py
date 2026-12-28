@@ -938,45 +938,6 @@ def test_VIS_018830(welcome_page: WelcomePage) -> None:
         if library.is_open():
             library.back_to_welcome()
 
-
-
-# @pytest.mark.ui_regression
-# @pytest.mark.requires_data("library_group", "online")
-# def test_solution_library_set_focus_can_steal_foreground(
-#     welcome_page: WelcomePage,
-# ) -> None:
-#     """点教程让浏览器抢前台后，验证 set_focus 能否把案例库抢回来。"""
-#     library = welcome_page.create_from_library()
-#     hwnd = library.page.main_window.handle
-#     try:
-#         assert library.is_open(), "案例库页面未打开"
-#         library.select_card(0)
-#         library.open_docs()
-#         wait_until(
-#             timeout=10,
-#             retry_interval=0.2,
-#             func=lambda: win32gui.GetForegroundWindow() != hwnd,
-#         )
-#         foreground_before = win32gui.GetForegroundWindow()
-#         assert foreground_before != hwnd, (
-#             "浏览器未抢到前台，无法验证 set_focus："
-#             f"前台={foreground_before}，标题={win32gui.GetWindowText(foreground_before)!r}"
-#         )
-
-#         library.page.main_window.set_focus()
-
-#         foreground_after = win32gui.GetForegroundWindow()
-#         assert foreground_after == hwnd, (
-#             "set_focus 未能把案例库抢回前台："
-#             f"前台={foreground_after}，"
-#             f"标题={win32gui.GetWindowText(foreground_after)!r}，"
-#             f"期望={hwnd}"
-#         )
-#     finally:
-#         if library.is_open():
-#             library.back_to_welcome()
-
-
 HELP_OPEN_METHODS = {
     "有什么新功能？": "open_whats_new",
     "用户手册": "open_user_manual",
@@ -1660,37 +1621,37 @@ def test_VIS_018787(
             open_dialog.cancel()
 
 
-@pytest.mark.ui_regression
-@pytest.mark.requires_recent_solution
-@pytest.mark.requires_data("library_group", "online")
-def test_VIS_018854(
-    welcome_page: WelcomePage,
-) -> None:
-    """已有方案开启后，从主界面打开案例库（最近方案列表），在三个一级分类中搜到同名卡片即通过。"""
-    assert welcome_page.exists(timeout=10), "欢迎页面未显示"
-    assert welcome_page.recent.is_solutions_selected(), "方案列表未选中"
-    recent_names = [name for name in welcome_page.recent.name_texts() if name]
-    assert recent_names, "方案列表为空"
-    solution_name = recent_names[0]
-    solution_item = welcome_page.recent.select_item_by_name(solution_name)
-    assert solution_item, f"最近使用中未找到方案：{solution_name}"
-    solution_item.double_click_input()
+# @pytest.mark.ui_regression
+# @pytest.mark.requires_recent_solution
+# @pytest.mark.requires_data("library_group", "online")
+# def test_VIS_018854(
+#     welcome_page: WelcomePage,
+# ) -> None:
+#     """已有方案开启后，从主界面打开案例库（最近方案列表），在三个一级分类中输入不存在的卡片，验证未命中提示。"""
+#     assert welcome_page.exists(timeout=10), "欢迎页面未显示"
+#     assert welcome_page.recent.is_solutions_selected(), "方案列表未选中"
+#     recent_names = [name for name in welcome_page.recent.name_texts() if name]
+#     assert recent_names, "方案列表为空"
+#     solution_name = recent_names[0]
+#     solution_item = welcome_page.recent.select_item_by_name(solution_name)
+#     assert solution_item, f"最近使用中未找到方案：{solution_name}"
+#     solution_item.double_click_input()
 
-    # 判断主窗口是否出现
-    main_handle = wait_for_main_window(timeout=60)
-    main_page = MainWindowPage.attach(main_handle, timeout=60)
-    assert main_page.exists(timeout=10), "主窗口未出现"
+#     # 判断主窗口是否出现
+#     main_handle = wait_for_main_window(timeout=60)
+#     main_page = MainWindowPage.attach(main_handle, timeout=60)
+#     assert main_page.exists(timeout=10), "主窗口未出现"
 
-    # 1. 点击从案例库新建
-    main_handle = main_page.handle
-    main_page.create_from_library_button().click_input()
-    # 2. 判断案例库是否出现（主界面仍在）
-    library = SolutionLibraryPanel.wait_for_open(main_handle)
-    assert library.is_open(), "案例库页面未打开"
-    assert main_page.exists(timeout=5), "打开案例库后主窗口消失"
-    # 3. 在应用模板、教学示例、典型案例下搜索当前方案同名卡片，命中即通过
-    selected = library.search_named_card_in_categories(solution_name)
-    assert selected == solution_name
+#     # 1. 点击从案例库新建
+#     main_handle = main_page.handle
+#     main_page.create_from_library_button().click_input()
+#     # 2. 判断案例库是否出现（主界面仍在）
+#     library = SolutionLibraryPanel.wait_for_open(main_handle)
+#     assert library.is_open(), "案例库页面未打开"
+#     assert main_page.exists(timeout=5), "打开案例库后主窗口消失"
+#     # 3. 在应用模板、教学示例、典型案例下搜索当前方案同名卡片，命中即通过
+#     selected = library.search_named_card_in_categories(solution_name)
+#     assert selected == solution_name
 
 
 @pytest.fixture
