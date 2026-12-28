@@ -299,7 +299,7 @@ def test_remark_mixed_chars_and_name_length_128(
 def test_follow_data_flow_blocks_initial_value_and_binding(
     global_variables_page: GlobalVariablesPage,
 ) -> None:
-    """数据类型选跟随数据流后，检查初始值为 N/A、不可输入、无法打开绑定窗口。"""
+    """跟随数据流时，初始值应显示当前语言的不可用标记，且不可输入或绑定。"""
     page = global_variables_page
     page.add_variable()
 
@@ -311,7 +311,7 @@ def test_follow_data_flow_blocks_initial_value_and_binding(
 
     recognized_initial_value = page.initial_value_by_ocr(0)
     assert recognized_initial_value == page.INITIAL_NA.replace(" ", ""), (
-        "跟随数据流时初始值应显示 N/A，"
+        f"跟随数据流时初始值应显示 {page.INITIAL_NA!r}，"
         f"实际 OCR 识别为 {recognized_initial_value!r}"
     )
     assert not page.can_edit_initial_value(0), (

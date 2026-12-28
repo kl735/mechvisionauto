@@ -35,7 +35,7 @@ $env:MECH_VISION_EXE = "D:\Mech-Vision\mmind_vision.exe"
 $env:MECH_UI_LANGUAGE = "zh"
 ```
 
-语言可选中文 `zh`、英文 `en`、日文 `ja`、韩文 `ko`、德文 `de`、西班牙文 `es`、法文 `fr`。**先在软件中切换语言，再设置相同的语言代码。** 例如法语界面使用 `$env:MECH_UI_LANGUAGE = "fr"`。环境变量优先于 YAML，只影响当前 PowerShell 会话及其子进程，不会切换软件语言。
+语言可选中文 `zh`、英文 `en`、日文 `ja`、韩文 `ko`、德文 `de`、西班牙文 `es`、法文 `fr`、意大利文 `it`、葡萄牙文 `pt`、越南文 `vi`。**先在软件中切换语言，再设置相同的语言代码。** 例如越南语界面使用 `$env:MECH_UI_LANGUAGE = "vi"`。环境变量优先于 YAML，只影响当前 PowerShell 会话及其子进程，不会切换软件语言。
 
 ### 3. 运行第一条桌面用例
 
@@ -141,13 +141,14 @@ python -m pytest -o addopts= -v tests/accuracy --html=artifacts/report.html --se
   welcome:
     test_vis_file: "D:/测试方案/工程1/工程1.vis"
     test_solution_dir: "D:/测试方案"
-    test_solution_path: "D:/mechvisionauto"
+    test_solution_path: "."
     not_solution_dir: "D:/普通文件夹"
     open_project_folder: "D:/测试方案/工程1"
 ```
 
 - `test_vis_file` 是可独立打开的 `.vis` 文件。`test_solution_dir` 是方案根目录，需包含 `.msoln` 和其中声明的各个 `工程名/工程名.vis`。工程名和步骤从文件读取，无需与示例相同。
-- `test_solution_path` 是 `test_VIS_018783` 预期的“打开方案”对话框**初始目录**，不会设置对话框路径。若软件记住了上次位置，请核对实际初始目录。
+- `test_solution_path` 是 `test_VIS_018783` 预期的“打开方案”对话框**初始目录**，`.` 表示当前仓库根目录，不会设置对话框路径。若软件记住了上次位置，请核对实际初始目录。
+- 应用模板按当前语言的案例资源验证教程入口：`docs_url` 为 `null` 时验证入口不显示；有链接时仍点击并对照 `config/links.yaml` 校验浏览器地址。
 - `not_solution_dir` 是存在但不含方案的普通目录。`open_project_folder` 是包含 `.vis`、但本身不是方案的工程目录。
 
 </details>

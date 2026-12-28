@@ -1,6 +1,6 @@
 schema_version: 1
 
-# 文档 URL 中的 {language} 由当前 ui_language 填充：zh、en、ja、ko、de、es 或 fr。
+# 文档 URL 中的 {language} 由当前 ui_language 填充：zh、en、ja、ko、de、es、fr、it、pt 或 vi。
 # {version} 仍由用例按软件版本号填充。
 # 社区入口地址（站点、主题/分类 ID）按语言分别配置。
 
@@ -13,6 +13,9 @@ download_center:
   de: "https://downloads.mech-mind.com/?tab=tab-dlmodels"
   es: "https://downloads.mech-mind.com/?tab=tab-dlmodels"
   fr: "https://downloads.mech-mind.com/?tab=tab-dlmodels"
+  it: "https://downloads.mech-mind.com/?tab=tab-dlmodels"
+  pt: "https://downloads.mech-mind.com/?tab=tab-dlmodels"
+  vi: "https://downloads.mech-mind.com/?tab=tab-dlmodels"
 camera_materials:
   zh: "https://downloads.mech-mind.com.cn/?tab=tab-aic-materials"
   en: "https://downloads.mech-mind.com.cn/?tab=tab-aic-materials"
@@ -21,6 +24,9 @@ camera_materials:
   de: "https://downloads.mech-mind.com/?tab=tab-aic-materials"
   es: "https://downloads.mech-mind.com/?tab=tab-aic-materials"
   fr: "https://downloads.mech-mind.com/?tab=tab-aic-materials"
+  it: "https://downloads.mech-mind.com/?tab=tab-aic-materials"
+  pt: "https://downloads.mech-mind.com/?tab=tab-aic-materials"
+  vi: "https://downloads.mech-mind.com/?tab=tab-aic-materials"
 step_help: "https://docs.mech-mind.net/{language}/home/latest/index.html"
 
 application_templates:
@@ -35,7 +41,7 @@ help_links:
   Mech-Vision简介: "https://docs.mech-mind.net/{language}/suite-software-manual/{version}/vision-quick-facts/user-interface-intro.html"
   快速入门: "https://docs.mech-mind.net/{language}/suite-tutorial/{version}/index.html"
   步骤参考指南: "https://docs.mech-mind.net/{language}/suite-software-manual/{version}/vision-steps/steps.html"
-  # 2.2.3 西语欢迎页仅显示在线社区，没有视频教程和问答反馈子入口。
+  # 2.2.3 西语、意大利语、葡萄牙语和越南语欢迎页仅显示在线社区，没有视频教程和问答反馈子入口。
   视频教程:
     zh: "https://community.mech-mind.com.cn/t/topic/1587"
     en: "https://community.mech-mind.com/t/topic/1002"
@@ -57,3 +63,6 @@ help_links:
     de: "https://community.mech-mind.com/"
     es: "https://community.mech-mind.com/"
     fr: "https://community.mech-mind.com/"
+    it: "https://community.mech-mind.com/"
+    pt: "https://community.mech-mind.com/"
+    vi: "https://community.mech-mind.com/"

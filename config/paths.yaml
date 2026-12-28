@@ -14,7 +14,7 @@ paths:
   welcome:
     test_vis_file: "E:/一维码_二维码_读码方案/工程1/工程1.vis"
     test_solution_dir: "E:/一维码_二维码_读码方案"
-    test_solution_path: "C:/Users/mech-mind/Desktop/MechvisionAuto"
+    test_solution_path: "."
     not_solution_dir: "E:/工具"
     open_project_folder: "C:/Users/mech-mind/2D工件识别（防错检查）/2D Target Object Recognition (Error-Proofing Check)"
   camera:

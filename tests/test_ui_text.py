@@ -50,6 +50,19 @@ def test_temporary_solution_action_names(monkeypatch, language):
             assert ui_label("solution.unsaved.cancel") == "Annuler"
             assert new_solution == "Nouveau solution"
             assert ui_label("main.new_solution") == "Nouvelle solution"
+        elif language in ("it", "pt", "vi"):
+            assert title == "Discard"
+            assert ui_label("solution.unsaved.save") == "Save"
+            assert ui_label("solution.unsaved.cancel") == "Cancel"
+            if language == "it":
+                assert new_solution == "Nuovo soluzione"
+                assert ui_label("main.new_solution") == "Nuova soluzione"
+            elif language == "pt":
+                assert new_solution == "Novo solução"
+                assert ui_label("main.new_solution") == "Novo Solução"
+            else:
+                assert new_solution == "Tạo mới giải pháp"
+                assert ui_label("main.new_solution") == "Giải pháp mới"
         assert ui_label("solution.unsaved.temporary") != ui_label("solution.unsaved.saved")
     finally:
         SettingsConfig.clear_cache()
@@ -60,6 +73,7 @@ def test_temporary_solution_action_names(monkeypatch, language):
     [
         ("zh", "是(Y)"), ("en", "Yes"), ("ja", "はい(Y)"),
         ("ko", "예(Y)"), ("de", "Ja"), ("es", "Yes"), ("fr", "Oui"),
+        ("it", "Yes"), ("pt", "Yes"), ("vi", "Yes"),
     ],
 )
 def test_message_dialog_yes_button(monkeypatch, language, title):
@@ -93,6 +107,15 @@ def test_light_source_delete_button_names(monkeypatch, language):
             assert ui_label("accuracy.choice.yes") == "Sí"
         elif language == "fr":
             assert (confirm, cancel) == ("Oui", "Non")
+        elif language == "it":
+            assert (confirm, cancel) == ("Sì", "No")
+        elif language == "pt":
+            assert (confirm, cancel) == ("Yes", "No")
+            assert ui_label("accuracy.choice.yes") == "Sim"
+        elif language == "vi":
+            assert (confirm, cancel) == ("Yes", "No")
+            assert ui_label("accuracy.choice.yes") == "Có"
+            assert ui_label("accuracy.choice.no") == "Không"
     finally:
         SettingsConfig.clear_cache()
 
@@ -105,11 +128,11 @@ def test_light_source_limit_confirm_prefix(monkeypatch, language):
     try:
         prefix = ui_label("light_source.max_confirm_prefix")
         assert not any(char.isdigit() for char in prefix)
-        if language in ("ja", "de"):
+        if language in ("ja", "de", "it", "vi"):
             assert prefix == "OK"
         elif language == "es":
             assert prefix == "Aceptar"
-        elif language == "fr":
+        elif language in ("fr", "pt"):
             assert prefix == "Ok"
     finally:
         SettingsConfig.clear_cache()
@@ -125,6 +148,9 @@ def test_light_source_limit_confirm_prefix(monkeypatch, language):
         ("de", "Projektname"),
         ("es", "Nombre del proyecto"),
         ("fr", "Nom du projet"),
+        ("it", "Nome progetto"),
+        ("pt", "Projeto nome"),
+        ("vi", "Tên dự án"),
     ],
 )
 def test_deep_learning_model_package_headers(monkeypatch, language, project_header):
@@ -144,6 +170,7 @@ def test_deep_learning_model_package_headers(monkeypatch, language, project_head
     [
         ("zh", "确定"), ("en", "OK"), ("ja", "OK"),
         ("ko", "확인"), ("de", "OK"), ("es", "OK"), ("fr", "OK"),
+        ("it", "OK"), ("pt", "OK"), ("vi", "OK"),
     ],
 )
 def test_pose_validation_labels(monkeypatch, language, confirm_title):
@@ -186,6 +213,9 @@ def test_accuracy_instructions(monkeypatch, language):
         ("de", "Willkommen bei Mech-Vision", "Modellverwaltungstool"),
         ("es", "Bienvenido a Mech-Vision", "Herramienta de gestión de modelos"),
         ("fr", "Bienvenue à Mech-Vision", "Outil de gestion de modèles"),
+        ("it", "Benvenuto in Mech-Vision", "Strumento gestione modelli"),
+        ("pt", "Bem-vindo ao Mech-Vision", "Ferramenta de gerenciamento de pacotes de modelo"),
+        ("vi", "Chào mừng đến Mech-Vision", "Công cụ quản lý mô hình"),
     ],
 )
 def test_catalog_and_international_download_links(
@@ -202,6 +232,72 @@ def test_catalog_and_international_download_links(
         links = load_links()
         assert links.download_center == "https://downloads.mech-mind.com/?tab=tab-dlmodels"
         assert links.camera_materials == "https://downloads.mech-mind.com/?tab=tab-aic-materials"
+    finally:
+        SettingsConfig.clear_cache()
+
+
+def test_vietnamese_ui_controls_and_help_links(monkeypatch):
+    """越南语欢迎页的换行、相机提示拼接和社区入口。"""
+    monkeypatch.setenv("MECH_UI_LANGUAGE", "vi")
+    SettingsConfig.clear_cache()
+    try:
+        assert ui_label("welcome.create_from_library") == "Tạo từ thư viện giải \npháp"
+        assert ui_label("camera.message.yes") == "Yes"
+        assert ui_label("camera.message.no") == "No"
+        texts = UiTextConfig.load()
+        prefix = texts["camera.connect_prefix"]["vi"]
+        suffix = texts["camera.connect_suffix"]["vi"]
+        assert f"{prefix}192.0.2.1{suffix}" == "Camera 192.0.2.1 kết nối thành công."
+        links = load_links()
+        assert links.step_help == "https://docs.mech-mind.net/vi/home/latest/index.html"
+        assert links.help_links["在线社区"] == "https://community.mech-mind.com/"
+        assert "视频教程" not in links.help_links
+        assert "问答反馈" not in links.help_links
+    finally:
+        SettingsConfig.clear_cache()
+
+
+def test_portuguese_ui_controls_and_help_links(monkeypatch):
+    """工程说明使用完整按钮名，输出信号窗口使用缩写。"""
+    monkeypatch.setenv("MECH_UI_LANGUAGE", "pt")
+    SettingsConfig.clear_cache()
+    try:
+        assert ui_label("welcome.create_from_library") == "Criar a partir da \nbiblioteca de \nsoluções"
+        assert ui_label("camera.output.select_camera") == "Sel. câmera"
+        assert ui_label("camera.message.yes") == "Yes"
+        for key in ("repeatability_home_steps", "eih_project_steps", "eth_project_steps"):
+            assert 'botão "Selecionar câmera"' in ui_text(f"accuracy.{key}")[0][1]
+        links = load_links()
+        assert links.step_help == "https://docs.mech-mind.net/pt/home/latest/index.html"
+        assert links.help_links["在线社区"] == "https://community.mech-mind.com/"
+        assert "视频教程" not in links.help_links
+        assert "问答反馈" not in links.help_links
+    finally:
+        SettingsConfig.clear_cache()
+
+
+def test_italian_ui_controls_and_help_links(monkeypatch):
+    """2.2.3 意大利语界面的换行、动态连接消息和社区入口。"""
+    monkeypatch.setenv("MECH_UI_LANGUAGE", "it")
+    SettingsConfig.clear_cache()
+    try:
+        assert ui_label("welcome.create_from_library") == "Crea dalla libreria \nsoluzioni"
+        assert ui_label("main.default_project") == "Progetto1"
+        assert ui_label("accuracy.menu.toolbox") == "Strumenti(T)"
+        assert ui_label("camera.output.select_camera") == "Seleziona fotocamera"
+        assert ui_label("camera.message.yes") == "Yes"
+        assert ui_label("accuracy.choice.yes") == "Sì"
+        for key in ("repeatability_home_steps", "eih_project_steps", "eth_project_steps"):
+            assert 'pulsante "Seleziona fotocamera"' in ui_text(f"accuracy.{key}")[0][1]
+        texts = UiTextConfig.load()
+        prefix = texts["camera.connect_prefix"]["it"]
+        suffix = texts["camera.connect_suffix"]["it"]
+        assert f"{prefix}192.0.2.1{suffix}" == "Telecamera 192.0.2.1 connessa con successo."
+        links = load_links()
+        assert links.step_help == "https://docs.mech-mind.net/it/home/latest/index.html"
+        assert links.help_links["在线社区"] == "https://community.mech-mind.com/"
+        assert "视频教程" not in links.help_links
+        assert "问答反馈" not in links.help_links
     finally:
         SettingsConfig.clear_cache()
 

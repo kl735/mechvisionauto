@@ -48,9 +48,9 @@ from core.ui_text import ui_label, ui_text
 from core.settings_config import load_links, load_settings
 from core.solution_library_resources import (
     add_library_subgroup,
+    application_template_info,
     clear_online_resources,
     count_online_resources,
-    card_display_name,
     library_categories,
     library_group_path,
     online_category_catalog,
@@ -536,7 +536,7 @@ def test_solution_library_application_template_docs_can_open(
     name: str,
     expected_url: str,
 ) -> None:
-    """打开指定应用模板教程，并校验跳转 URL。"""
+    """校验应用模板教程入口的可见性，有教程时验证浏览器跳转地址。"""
     library = welcome_page.create_from_library()
     try:
         assert library.is_open(), "案例库页面未打开"
@@ -544,11 +544,18 @@ def test_solution_library_application_template_docs_can_open(
             "进入案例库后默认未选中“应用模板”"
         )
         library.page.main_window.set_focus()
-        display_name = card_display_name(name)
+        display_name, has_docs = application_template_info(name)
         selected = library.select_card_by_name(display_name)
         assert selected == display_name, (
             f"选中方案名不匹配：{selected} != {display_name}"
         )
+        if not has_docs:
+            library.create_button().wait("exists visible", timeout=welcome_page.timeout)
+            docs = library.docs_button()
+            assert not (docs.exists(timeout=1) and docs.is_visible()), (
+                f"模板 {display_name!r} 的 docs_url 为 null，不应显示教程入口"
+            )
+            return
         library.open_docs()
         _, _, actual_url = wait_for_docs_url(expected_url)
         assert urls_match(actual_url, expected_url), (

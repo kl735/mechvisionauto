@@ -17,7 +17,7 @@ DEFAULT_LINKS_FILE = _CONFIG_DIR / "links.yaml"
 DEFAULT_SETTINGS_FILE = _CONFIG_DIR / "settings.yaml"
 _CAMERA_SN_ENV = "CAMERA_SN"
 _UI_LANGUAGE_ENV = "MECH_UI_LANGUAGE"
-UI_LANGUAGES = ("zh", "en", "ja", "ko", "de", "es", "fr")
+UI_LANGUAGES = ("zh", "en", "ja", "ko", "de", "es", "fr", "it", "pt", "vi")
 
 
 class SettingsConfigurationError(ValueError):

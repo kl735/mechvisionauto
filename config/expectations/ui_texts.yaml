@@ -1,6 +1,6 @@
 schema_version: 1
 
-# 界面文案。zh、en、ja、ko、de、es、fr 分别为中文、英文、日文、韩文、德文、西班牙文、法文界面。
+# 界面文案。zh、en、ja、ko、de、es、fr、it、pt、vi 分别为中文、英文、日文、韩文、德文、西班牙文、法文、意大利文、葡萄牙文、越南文界面。
 # 当前语言的值为空字符串或空列表时，读取会报错，不回退到另一种语言。
 # accuracy.window_title 同时用于窗口 Name 断言。
 # 仅有 Name、没有 auto_id 的按钮定位由 Page 传入这些键。
@@ -14,6 +14,9 @@ texts:
     de: "Fehleranalyse"
     es: "Análisis de errores"
     fr: "Analyse des erreurs"
+    it: "Analisi degli errori"
+    pt: "Erro Análise"
+    vi: "Phân tích lỗi"
   accuracy.menu.toolbox:
     zh: 工具箱(T)
     en: Toolkit(T)
@@ -22,6 +25,9 @@ texts:
     de: "Toolkit(T)"
     es: "Kit de herramientas(T)"
     fr: "Boîte à outils(T)"
+    it: "Strumenti(T)"
+    pt: "Ferramentas(T)"
+    vi: "Hộp công cụ(T)"
   accuracy.menu.tool:
     zh: 精度误差分析工具
     en: Error Analysis Tool
@@ -30,6 +36,9 @@ texts:
     de: "Fehleranalyse‑Werkzeug"
     es: "Herramienta de análisis de errores"
     fr: "Outil d'analyse des erreurs"
+    it: "Strumento di analisi degli errori"
+    pt: "Erro Análise Ferramenta"
+    vi: "Công cụ phân tích lỗi"
   accuracy.menu.python_package:
     zh: Python包管理工具
     en: Python Package Manager
@@ -38,6 +47,9 @@ texts:
     de: "Python-Paketmanager"
     es: "Gestor de paquetes de Python"
     fr: "Gestionnaire de packages Python"
+    it: "Gestore pacchetti Python"
+    pt: "Gerenciador de pacotes Python"
+    vi: "Trình quản lý gói Python"
   accuracy.nav.tool_intro:
     zh: 工具介绍
     en: Introduction
@@ -46,6 +58,9 @@ texts:
     de: "Einführung"
     es: "Introducción"
     fr: "Introduction"
+    it: "Introduzione"
+    pt: "Introdução"
+    vi: "Giới thiệu"
   accuracy.nav.camera:
     zh: 相机
     en: Camera
@@ -54,6 +69,9 @@ texts:
     de: "Kamera"
     es: "Cámara"
     fr: "Caméra"
+    it: "Fotocamera"
+    pt: "Câmera"
+    vi: "Camera"
   accuracy.nav.robot:
     zh: 机器人
     en: Robot
@@ -62,6 +80,9 @@ texts:
     de: "Roboter"
     es: "Robot"
     fr: "Robots"
+    it: "Robot"
+    pt: "Robô"
+    vi: "Robot"
   accuracy.nav.extrinsic:
     zh: 外参
     en: Extrinsic parameters
@@ -70,6 +91,9 @@ texts:
     de: "Extrinsische Parameter"
     es: "Parámetros extrínsecos"
     fr: "Paramètres extrinsèques"
+    it: "Parametri estrinseci"
+    pt: "Parâmetros extrínsecos"
+    vi: "Tham số ngoại"
   accuracy.nav.drift:
     zh: 视觉系统漂移自校正
     en: Auto-correct accuracy drift in vision system
@@ -78,6 +102,9 @@ texts:
     de: "Automatische Korrektur von Genauigkeitsdrift im Visionsystem"
     es: "Corrección automática de la desviación de precisión en el sistema de visión"
     fr: "Dérive de précision à correction automatique dans le système de vision"
+    it: "Correzione automatica della deriva di precisione nel sistema di visione"
+    pt: "Autocorreção de desvio de precisão não sistema de visão"
+    vi: "Tự động hiệu chỉnh trôi độ chính xác trong hệ thống thị giác"
   accuracy.detailed_document:
     zh: 详细文档
     en: User manual
@@ -86,6 +113,9 @@ texts:
     de: "Benutzerhandbuch"
     es: "Manual de usuario"
     fr: "Manuel d'utilisation"
+    it: "Manuale utente"
+    pt: "Usuário manual"
+    vi: "Hướng dẫn sử dụng"
   accuracy.previous_button:
     zh: 上一步
     en: Back
@@ -94,6 +124,9 @@ texts:
     de: "Zurück"
     es: "Atrás"
     fr: "Retour"
+    it: "Indietro"
+    pt: "Voltar"
+    vi: "Quay lại"
   accuracy.next_button:
     zh: 下一步
     en: Next
@@ -102,6 +135,9 @@ texts:
     de: "Weiter"
     es: "Siguiente"
     fr: "Suivant"
+    it: "Avanti"
+    pt: "Próximo"
+    vi: "Tiếp theo"
   accuracy.open_button:
     zh: 打开
     en: Open
@@ -110,6 +146,9 @@ texts:
     de: "Öffnen"
     es: "Abrir"
     fr: "Ouvrir"
+    it: "Apri"
+    pt: "Abrir"
+    vi: "Mở"
   accuracy.back_button:
     zh: 返回
     en: Return
@@ -119,6 +158,9 @@ texts:
     de: "Zurück"
     es: "Volver"
     fr: "Retour"
+    it: "Torna"
+    pt: "Retornar"
+    vi: "Quay lại"
   accuracy.start_making:
     zh: 开始制作
     en: Start
@@ -128,6 +170,9 @@ texts:
     de: "Starten"
     es: "Iniciar"
     fr: "Commencer"
+    it: "Avvia"
+    pt: "Iniciar"
+    vi: "Bắt đầu"
   accuracy.choice.yes:
     zh: 是
     en: "Yes"
@@ -136,6 +181,9 @@ texts:
     de: "Ja"
     es: "Sí"
     fr: "Oui"
+    it: "Sì"
+    pt: "Sim"
+    vi: "Có"
   accuracy.choice.no:
     zh: 否
     en: "No"
@@ -144,6 +192,9 @@ texts:
     de: "Nein"
     es: "No"
     fr: "Non"
+    it: "No"
+    pt: "Não"
+    vi: "Không"
   accuracy.choice.workpiece_near:
     zh: 位置相近
     en: Very close
@@ -152,6 +203,9 @@ texts:
     de: "Sehr nah"
     es: "Muy cerca"
     fr: "Très proche"
+    it: "Molto vicino"
+    pt: "Muito fechar"
+    vi: "Rất gần"
   accuracy.choice.workpiece_shift:
     zh: 有明显的XYZ方向平移
     en: "Translated along the\nX/Y/Z-direction"
@@ -162,6 +216,9 @@ texts:
     de: "Entlang der\nX/Y/Z‑Richtung verschoben"
     es: "Trasladado en la\ndirección X/Y/Z"
     fr: "Traduit le long du\nDirection X/Y/Z"
+    it: "Traslato lungo la\ndirezione X/Y/Z"
+    pt: "Translated ao longo o\nX/Y/Z-direção"
+    vi: "Tịnh tiến theo\nhướng X/Y/Z"
   accuracy.choice.workpiece_rotate:
     zh: 有明显的旋转
     en: Rotated
@@ -170,6 +227,9 @@ texts:
     de: "Rotiert"
     es: "Rotado"
     fr: "Rotation"
+    it: "Ruotato"
+    pt: "Rotacionado"
+    vi: "Đã xoay"
   accuracy.scene_prompt:
     zh: 请根据现场实际情况进行如下选择：
     en: "Please select the option that best describes the on-site situation:"
@@ -178,6 +238,9 @@ texts:
     de: "Bitte wählen Sie die Option, die die Situation vor Ort am besten beschreibt:"
     es: "Seleccione la opción que mejor describa la situación en el sitio:"
     fr: "Veuillez sélectionner l'option qui décrit le mieux la situation sur place\u00a0:"
+    it: "Selezionare l'opzione che meglio descrive la situazione in loco:"
+    pt: "Selecione a opção que melhor descreve a situação no local:"
+    vi: "Vui lòng chọn tùy chọn mô tả tốt nhất tình huống tại hiện trường:"
   accuracy.point_cloud_quality:
     zh: 点云质量是否正常?
     en: Is the point cloud quality good?
@@ -186,6 +249,9 @@ texts:
     de: "Ist die Qualität der Punktwolke gut?"
     es: "¿Es buena la calidad de la nube de puntos?"
     fr: "La qualité du nuage de points est-elle bonne\u00a0?"
+    it: "La qualità della nuvola di punti è buona?"
+    pt: "A qualidade da nuvem de pontos está boa?"
+    vi: "Chất lượng đám mây điểm có tốt không?"
   accuracy.suggested_check:
     zh: 建议检查
     en: Troubleshooting recommendations
@@ -194,6 +260,9 @@ texts:
     de: "Empfehlungen zur Fehlerbehebung"
     es: "Recomendaciones de solución de problemas"
     fr: "Recommandations de dépannage"
+    it: "Raccomandazioni per la risoluzione dei problemi "
+    pt: "Recomendações de solução de problemas "
+    vi: "Khuyến nghị khắc phục sự cố "
   accuracy.evaluate_factors:
     zh:
       - 评估影响因素
@@ -214,6 +283,9 @@ texts:
     fr:
       - "Analyser les causes possibles"
       - "Réanalyser les causes possibles"
+    it: ["Analizza le possibili cause", "Rianalizzare le possibili cause"]
+    pt: ["Analisar possíveis causas", "Analisar novamente as possíveis causas"]
+    vi: ["Phân tích nguyên nhân có thể", "Phân tích lại nguyên nhân có thể"]
   accuracy.operation_method:
     zh: 操作方法
     en: Operating Instructions
@@ -223,6 +295,9 @@ texts:
     de: "Bedienhinweise"
     es: "Instrucciones de operación"
     fr: "Mode d'emploi"
+    it: "Istruzioni operative"
+    pt: "Instruções de operação"
+    vi: "Hướng dẫn thao tác"
   accuracy.pose_data:
     zh: 位姿数据
     en: Pose data
@@ -232,6 +307,9 @@ texts:
     de: "Posendaten"
     es: "Datos de pose"
     fr: "Données de pose"
+    it: "Dati della posa"
+    pt: "Pose dados"
+    vi: "Dữ liệu tọa độ"
   accuracy.repeatability_table_headers:
     zh: ["拍照次序", "标定板位姿数据"]
     en: ["Capturing sequence", "Calibration board pose data"]
@@ -246,6 +324,9 @@ texts:
     fr:
       - "Séquence de capture"
       - "Données de pose de la carte de calibration"
+    it: ["Sequenza di acquisizione", "Dati della posa della scheda di calibrazione"]
+    pt: ["Sequência de captura", "Dados de pose da placa de calibração"]
+    vi: ["Trình tự chụp", "Dữ liệu tọa độ bảng hiệu chuẩn"]
   accuracy.evaluation_result:
     zh: 评估结果：
     en: 'Analysis result:'
@@ -255,6 +336,9 @@ texts:
     de: "Analyseergebnis:"
     es: "Resultado del análisis:"
     fr: "Résultat de l'analyse\u00a0:"
+    it: "Risultato analisi:"
+    pt: "Análise resultado:"
+    vi: "Kết quả phân tích:"
   accuracy.evaluate_error:
     zh: 评估误差
     en: Analyze error
@@ -264,6 +348,9 @@ texts:
     de: "Fehlerauswertung"
     es: "Error de análisis"
     fr: "Analyser l'erreur"
+    it: "Analizza errore"
+    pt: "Analisar erro"
+    vi: "Phân tích lỗi"
   accuracy.deploy_wizard:
     zh: 部署向导
     en: Deployment wizard
@@ -273,6 +360,9 @@ texts:
     de: "Bereitstellungsassistent"
     es: "Asistente de implementación"
     fr: "Assistant de déploiement"
+    it: "Procedura guidata di distribuzione"
+    pt: "Assistente de implantação"
+    vi: "Trình hướng dẫn triển khai"
   accuracy.drift_compensation:
     zh: 系统漂移自动补偿
     en: System drift auto-compensation
@@ -282,6 +372,9 @@ texts:
     de: "Automatische Systemdrift‑Kompensation"
     es: "Compensación automática de la desviación del sistema"
     fr: "Compensation automatique de dérive du système"
+    it: "Compensazione automatica della deriva del sistema"
+    pt: "Compensação automática da deriva do sistema"
+    vi: "Tự động bù trôi hệ thống"
   accuracy.robot_model:
     zh: 机器人型号
     en: Robot model
@@ -291,6 +384,9 @@ texts:
     de: "Robotermodell"
     es: "Modelo de robot"
     fr: "Modèle de robot"
+    it: "Modello del robot"
+    pt: "Modelo do robô"
+    vi: "Mẫu robot"
   accuracy.deploy_method:
     zh: 部署方法和机器人控制方式
     en: Deployment method and robot control mode
@@ -300,6 +396,9 @@ texts:
     de: "Bereitstellungsmethode und Robotersteuerungsmodus"
     es: "Método de implementación y modo de control del robot"
     fr: "Méthode de déploiement et mode de commande du robot"
+    it: "Metodo di distribuzione e modalità di controllo del robot"
+    pt: "Método de implantação e modo de controle do robô"
+    vi: "Phương thức triển khai và chế độ điều khiển robot"
   accuracy.build_project:
     zh: 搭建工程获取标定板位姿
     en: Build project to obtain calibration board poses
@@ -308,6 +407,9 @@ texts:
     de: "Projekt erstellen, um Kalibrierplatten-Posen zu erhalten"
     es: "Construir proyecto para obtener poses del tablero de calibración"
     fr: "Construire un projet pour obtenir des poses de mire de calibration"
+    it: "Compila il progetto per ottenere le pose della scheda di calibrazione"
+    pt: "Build projeto para obter placa de calibração poses"
+    vi: "Xây dựng dự án để lấy tọa độ bảng hiệu chuẩn"
   accuracy.point_rotation_method:
     zh: 使用围绕尖点旋转法进行检测
     en: Check by rotating around a pinpoint
@@ -317,6 +419,9 @@ texts:
     de: "Prüfung durch Rotation um einen Spitzenstift"
     es: "Comprobar rotando alrededor de un punto fijo"
     fr: "Vérifiez en tournant autour d'un point précis"
+    it: "Verifica tramite rotazione attorno a un punto fisso"
+    pt: "Verificar por girando ao redor um pinpoint"
+    vi: "Kiểm tra bằng xoay quanh một điểm cố định"
   accuracy.eih_photo_position:
     zh: EIH拍照点位置检测
     en: Check with image-capturing position in EIH setup
@@ -325,6 +430,9 @@ texts:
     de: "Prüfung an der Aufnahmeposition im EIH‑Setup"
     es: "Comprobar con la posición de captura de imagen en configuración EIH"
     fr: "Vérifiez la position de capture d'image dans la configuration EIH"
+    it: "Verifica con posizione di acquisizione immagine nella configurazione EIH"
+    pt: "Verificar com a posição de captura de imagem na configuração EIH"
+    vi: "Kiểm tra với vị trí chụp ảnh trong cấu hình EIH"
   accuracy.fixed_grasp_point:
     zh: 固定抓取点检测
     en: Check with fixed pick point in ETH setup
@@ -333,6 +441,9 @@ texts:
     de: "Prüfung am festen Greifpunkt im ETH‑Setup"
     es: "Comprobar con el punto de selección fijo en configuración ETH"
     fr: "Vérifiez avec le point de prise fixe dans la configuration ETH"
+    it: "Verifica con punto di presa fisso nella configurazione ETH"
+    pt: "Verificar com ponto de coleta fixo na configuração ETH"
+    vi: "Kiểm tra với điểm gắp cố định trong cấu hình ETH"
   accuracy.repeatability_method:
     zh: 机器人携带相机从不同位置拍摄标定板
     en: The robot carries the camera to capture images of the calibration board from different positions
@@ -342,6 +453,9 @@ texts:
     de: "Der Roboter trägt die Kamera und nimmt die Kalibrierplatte aus unterschiedlichen Positionen auf"
     es: "El robot lleva la cámara para capturar imágenes del tablero de calibración desde diferentes posiciones"
     fr: "Le robot transporte la caméra pour capturer des images de la carte de calibration depuis différentes positions"
+    it: "Il robot trasporta la telecamera per acquisire immagini della scheda di calibrazione da diverse posizioni"
+    pt: "O robô carrega a câmera para capturar imagens da placa de calibração a partir de diferentes posições"
+    vi: "Robot mang camera chụp ảnh bảng hiệu chuẩn từ các vị trí khác nhau"
   accuracy.fixed_grasp_repeatability_method:
     zh: 机器人携带标定板从不同位姿移动到固定抓取点
     en: The robot carries the calibration board and moves to the fixed pick point from different poses
@@ -350,6 +464,9 @@ texts:
     de: "Der Roboter trägt die Kalibrierplatte und fährt aus unterschiedlichen Posen zum festen Greifpunkt"
     es: "El robot lleva el tablero de calibración y se mueve al punto de selección fijo desde diferentes poses"
     fr: "Le robot porte la mire de calibration et se déplace vers le point de prise fixe à partir de différentes poses"
+    it: "Il robot trasporta la scheda di calibrazione e si sposta verso il punto di presa fisso da diverse pose"
+    pt: "O robô carrega a placa de calibração e se move para o ponto de coleta fixo a partir de diferentes poses"
+    vi: "Robot mang bảng hiệu chuẩn và di chuyển đến điểm gắp cố định từ các tọa độ khác nhau"
   accuracy.eih_extrinsic_page_title:
     zh: EIH外参误差分析
     en: Analyze extrinsic parameter error in EIH setup
@@ -359,6 +476,9 @@ texts:
     de: "Extrinsischen Parameterfehler im EIH‑Setup analysieren"
     es: "Analizar error de parámetros extrínsecos en la configuración EIH"
     fr: "Analyser l'erreur de paramètre extrinsèque dans la configuration EIH"
+    it: "Analizza errore parametri estrinseci nella configurazione EIH"
+    pt: "Analisar erro dos parâmetros extrínsecos na configuração EIH"
+    vi: "Phân tích lỗi tham số ngoại trong cấu hình EIH"
   accuracy.eth_extrinsic_page_title:
     zh: ETH外参误差分析
     en: Analyze extrinsic parameter error in ETH setup
@@ -368,6 +488,9 @@ texts:
     de: "Extrinsischen Parameterfehler im ETH‑Setup analysieren"
     es: "Analizar error de parámetros extrínsecos en la configuración ETH"
     fr: "Analyser l'erreur de paramètre extrinsèque dans la configuration ETH"
+    it: "Analizza errore parametri estrinseci nella configurazione ETH"
+    pt: "Analisar erro dos parâmetros extrínsecos na configuração ETH"
+    vi: "Phân tích lỗi tham số ngoại trong cấu hình ETH"
   accuracy.eih_operation_area_hint:
     zh: 工作区域内不同位置
     en: different positions in the workspace
@@ -377,6 +500,9 @@ texts:
     de: "verschiedenen Positionen im Arbeitsraum"
     es: "diferentes posiciones en el espacio de trabajo"
     fr: "différentes positions dans l'espace de travail"
+    it: "diverse posizioni nello spazio di lavoro"
+    pt: "diferentes posições no espaço de trabalho"
+    vi: "các vị trí khác nhau trong không gian làm việc"
   accuracy.camera_home_cards:
     zh:
       - 检查相机内参
@@ -391,6 +517,9 @@ texts:
       - "Comprobar parámetros intrínsecos"
     fr:
       - "Vérifier les paramètres intrinsèques"
+    it: ["Verifica parametri intrinseci"]
+    pt: ["Verificar parâmetros intrínsecos"]
+    vi: ["Kiểm tra tham số nội"]
   accuracy.camera_home_card_description:
     zh: 相机内参精度很大程度影响外参及定位精度。如果项目对精度要求较高，请使用Mech-Eye Viewer中的高精度模式对相机内参进行检查，以保证后续的识别定位效果。
     en: "The accuracy of the camera’s intrinsic parameters significantly impacts extrinsic parameter accuracy and positioning accuracy. If the project requires high accuracy, please select the high-accuracy mode in Mech-Eye Viewer to check the intrinsic parameters, which guarantees optimal positioning performance."
@@ -399,6 +528,9 @@ texts:
     de: "Die Genauigkeit der intrinsischen Kameraparameter beeinflusst die Genauigkeit der extrinsischen Parameter und die Positioniergenauigkeit erheblich. Wenn im Projekt hohe Genauigkeit erforderlich ist, wählen Sie in Mech-Eye Viewer den Hochpräzisionsmodus, um die intrinsischen Parameter zu prüfen; dies gewährleistet optimale Positionierungsleistung."
     es: "La precisión de los parámetros intrínsecos de la cámara afecta significativamente la precisión de los parámetros extrínsecos y la precisión de posicionamiento. Si el proyecto requiere alta precisión, seleccione el modo de alta precisión en Mech-Eye Viewer para comprobar los parámetros intrínsecos, lo que garantiza un rendimiento de posicionamiento óptimo."
     fr: "La précision des paramètres intrinsèques de la caméra a un impact significatif sur la précision des paramètres extrinsèques et la précision du positionnement. Si le projet nécessite une grande précision, veuillez sélectionner le mode haute précision dans Mech-Eye Viewer pour vérifier les paramètres intrinsèques, ce qui garantit des performances de positionnement optimales."
+    it: "La precisione dei parametri intrinseci della fotocamera influisce significativamente sulla precisione dei parametri estrinseci e sulla precisione di posizionamento. Se il progetto richiede un'elevata precisione, selezionare la modalità ad alta precisione in Mech-Eye Viewer per verificare i parametri intrinseci, garantendo prestazioni di posizionamento ottimali."
+    pt: "A precisão dos parâmetros intrínsecos da câmera afeta significativamente a precisão dos parâmetros extrínsecos e a precisão de posicionamento. Se o projeto exigir alta precisão, selecione o modo de alta precisão em Mech-Eye Viewer para verificar os parâmetros intrínsecos, o que garante um desempenho ideal de posicionamento."
+    vi: "Độ chính xác tham số nội camera ảnh hưởng đáng kể đến độ chính xác tham số ngoại và độ chính xác định vị. Nếu dự án yêu cầu độ chính xác cao, vui lòng chọn chế độ độ chính xác cao trong Mech-Eye Viewer để kiểm tra tham số nội, đảm bảo hiệu suất định vị tối ưu."
   accuracy.robot_home_cards:
     zh:
       - DH参数检查
@@ -425,6 +557,9 @@ texts:
       - "Vérifier les paramètres DH"
       - "Vérifier la précision absolue du robot"
       - "Vérifier la répétabilité du robot"
+    it: ["Verifica parametri DH", "Verifica accuratezza assoluta del robot", "Verifica ripetibilità del robot"]
+    pt: ["Verificar DH parâmetros", "Verificar robô precisão absoluta", "Verificar repetibilidade do robô"]
+    vi: ["Kiểm tra tham số DH", "Kiểm tra độ chính xác tuyệt đối robot", "Kiểm tra độ lặp lại robot"]
   accuracy.extrinsic_home_cards:
     zh:
       - - EIH外参误差评估
@@ -449,6 +584,9 @@ texts:
       -
         - "Analyser l'erreur de paramètre extrinsèque dans la configuration EIH"
         - "Analyser l'erreur de paramètre extrinsèque dans la configuration ETH"
+    it: [["Analizza errore parametri estrinseci nella configurazione EIH", "Analizza errore parametri estrinseci nella configurazione ETH"]]
+    pt: [["Analisar erro dos parâmetros extrínsecos na configuração EIH", "Analisar erro dos parâmetros extrínsecos na configuração ETH"]]
+    vi: [["Phân tích lỗi tham số ngoại trong cấu hình EIH", "Phân tích lỗi tham số ngoại trong cấu hình ETH"]]
   accuracy.drift_home_cards:
     zh:
       - - EIH视觉系统漂移自校正
@@ -486,6 +624,9 @@ texts:
       -
         - "Dérive de précision à correction automatique dans le système de vision ETH"
         - "Cette fonctionnalité garantit la stabilité du système de vision pendant un fonctionnement continu à long terme dans une configuration œil-à-main (ETH), réduisant ainsi les coûts de maintenance."
+    it: [["Correzione automatica della deriva di precisione nel sistema di visione EIH", "Questa funzione garantisce la stabilità del sistema di visione durante il funzionamento continuo a lungo termine in una configurazione eye-in-hand (EIH), riducendo così i costi di manutenzione."], ["Correzione automatica della deriva di precisione nel sistema di visione ETH", "Questa funzione garantisce la stabilità del sistema di visione durante il funzionamento continuo a lungo termine in una configurazione eye-to-hand (ETH), riducendo così i costi di manutenzione."]]
+    pt: [["Autocorreção da deriva de precisão no sistema de visão EIH", "Este recurso garante a estabilidade do sistema de visão durante a operação contínua de longo prazo em uma configuração olho na mão (EIH), reduzindo assim os custos de manutenção."], ["Autocorreção da deriva de precisão no sistema de visão ETH", "Este recurso garante a estabilidade do sistema de visão durante a operação contínua de longo prazo em uma configuração olho fixo (ETH), reduzindo assim os custos de manutenção."]]
+    vi: [["Tự động hiệu chỉnh trôi độ chính xác trong hệ thống thị giác EIH", "Tính năng này đảm bảo ổn định hệ thống thị giác trong vận hành liên tục dài hạn với cấu hình camera gắn trên tay (EIH), từ đó giảm chi phí bảo trì."], ["Tự động hiệu chỉnh trôi độ chính xác trong hệ thống thị giác ETH", "Tính năng này đảm bảo ổn định hệ thống thị giác trong vận hành liên tục dài hạn với cấu hình camera cố định (ETH), từ đó giảm chi phí bảo trì."]]
   accuracy.eih_drift_page_title:
     zh: EIH视觉系统漂移自校正
     en: Auto-correct accuracy drift in EIH vision system
@@ -495,6 +636,9 @@ texts:
     de: "Automatische Korrektur der Genauigkeitsdrift im EIH‑Visionsystem"
     es: "Corrección automática de la desviación de precisión en el sistema de visión EIH"
     fr: "Dérive de précision à correction automatique dans le système de vision EIH"
+    it: "Correzione automatica della deriva di precisione nel sistema di visione EIH"
+    pt: "Autocorreção da deriva de precisão no sistema de visão EIH"
+    vi: "Tự động hiệu chỉnh trôi độ chính xác trong hệ thống thị giác EIH"
   accuracy.eth_drift_page_title:
     zh: ETH视觉系统漂移自校正
     en: Auto-correct accuracy drift in ETH vision system
@@ -504,6 +648,9 @@ texts:
     de: "Automatische Korrektur der Genauigkeitsdrift im ETH‑Visionsystem"
     es: "Corrección automática de la desviación de precisión en el sistema de visión ETH"
     fr: "Dérive de précision à correction automatique dans le système de vision ETH"
+    it: "Correzione automatica della deriva di precisione nel sistema di visione ETH"
+    pt: "Autocorreção da deriva de precisão no sistema de visão ETH"
+    vi: "Tự động hiệu chỉnh trôi độ chính xác trong hệ thống thị giác ETH"
   accuracy.eih_intro_steps:
     zh:
       - - 采集工位信息
@@ -569,6 +716,9 @@ texts:
       -
         - "Activer la correction automatique"
         - "Après avoir obtenu le programme du robot, activez la fonction de correction automatique afin de corriger la dérive de précision du système de vision pendant la production réelle."
+    it: [["Raccogli dati della postazione di lavoro", "Raccogli le pose della scheda di calibrazione su diversi strati dell'oggetto target, facilitando il calcolo dei punti di acquisizione immagine richiesti."], ["Fissare le sfere di calibrazione", "Ottieni le posizioni consigliate per fissare le sfere di calibrazione in base alla posizione della scheda di calibrazione e alla posa della flangia del robot consigliata."], ["Convalida punti di acquisizione immagini", "Calcola la ripetibilità delle pose delle sfere di calibrazione da ciascun punto di acquisizione immagine per garantire dati accurati e affidabili per la correzione della deriva di precisione."], ["Abilita correzione automatica", "Dopo aver ottenuto il programma del robot, attiva la funzione di correzione automatica per correggere la deriva di accuratezza del sistema di visione durante la produzione effettiva."]]
+    pt: [["Coletar dados da estação de trabalho", "Colete as poses da placa de calibração em diferentes camadas de objetos-alvo, facilitando o cálculo dos pontos de captura de imagem necessários."], ["Fixar esferas de calibração", "Obtenha os locais recomendados para fixar as esferas de calibração com base na localização da placa de calibração e na pose recomendada do flange do robô."], ["Validar imagem-capturando pontos", "Calcule a repetibilidade das poses das esferas de calibração em cada ponto de captura de imagem para garantir dados precisos e confiáveis para a correção da deriva de precisão."], ["Ativar correção automática", "Depois de obter o programa do robô, habilite a função de correção automática para corrigir a deriva de precisão do sistema de visão durante a produção real."]]
+    vi: [["Thu thập dữ liệu trạm làm việc", "Thu thập tọa độ bảng hiệu chuẩn trên các lớp vật thể mục tiêu khác nhau, hỗ trợ tính toán điểm chụp ảnh cần thiết."], ["Cố định quả cầu hiệu chuẩn", "Lấy các vị trí khuyến nghị để gắn quả cầu hiệu chuẩn dựa trên vị trí của bảng hiệu chuẩn và tư thế mặt bích robot khuyến nghị."], ["Xác nhận các điểm chụp ảnh", "Tính lặp lại tọa độ cầu hiệu chuẩn từ mỗi điểm chụp ảnh để đảm bảo dữ liệu chính xác và đáng tin cậy cho hiệu chỉnh trôi độ chính xác."], ["Bật tự động hiệu chỉnh", "Sau khi nhận được chương trình robot, hãy bật chức năng hiệu chỉnh tự động để bù độ trôi độ chính xác của hệ thống thị giác trong quá trình sản xuất thực tế."]]
   accuracy.eth_intro_steps:
     zh:
       - - 采集工位信息
@@ -648,6 +798,9 @@ texts:
       -
         - "Activer la correction automatique"
         - "Sélectionnez le paramètre « Corriger automatiquement la dérive de précision du système de vision » dans l’étape « Output » ou « Path Planning » du projet de vision afin de corriger la dérive de précision du système de vision en production."
+    it: [["Raccogli dati della postazione di lavoro", "Inserisci i dati della postazione, ad esempio la telecamera e la sfera di calibrazione, per calcolare il numero e la disposizione dei punti di acquisizione della sfera."], ["Pianifica i punti di acquisizione della sfera di calibrazione", "Genera il numero e la disposizione dei punti di acquisizione della sfera di calibrazione in base ai dati della postazione."], ["Convalida manualmente i punti di acquisizione delle immagini", "Sposta manualmente il robot su ciascun punto di acquisizione per convalidare la ripetibilità della sfera di calibrazione."], ["Genera programma di esempio", "Esporta il programma robot per raccogliere le pose della sfera di calibrazione e generare i dati di correzione della deriva durante i successivi processi di produzione."], ["Abilita correzione automatica", "Seleziona il parametro \"Correzione automatica della deriva di accuratezza del sistema di visione\" nello Step \"Output\" o \"Pianificazione del percorso\" del progetto di visione per correggere la deriva durante la produzione effettiva."]]
+    pt: [["Coletar dados da estação de trabalho", "Insira os dados da estação de trabalho, como os da câmera e da esfera de calibração, para calcular a quantidade e a distribuição dos pontos de captura de imagem da esfera de calibração."], ["Planejar pontos de captura de imagem da esfera de calibração", "Gere a quantidade e a distribuição dos pontos de captura de imagem da esfera de calibração com base nos dados da estação de trabalho."], ["Validar manualmente os pontos de captura de imagem", "Mova manualmente o robô até cada ponto de captura de imagem para validar a repetibilidade da esfera de calibração."], ["Gerar programa de exemplo", "Exporte o programa do robô para coletar as poses da esfera de calibração e gerar dados de correção de deriva nos processos de produção subsequentes."], ["Ativar correção automática", "Selecione o parâmetro Corrigir automaticamente a deriva de precisão no sistema de visão na etapa \"Saída\" ou \"Planejamento de trajetória\" do projeto de visão para corrigir a deriva de precisão do sistema de visão durante a produção."]]
+    vi: [["Thu thập dữ liệu trạm làm việc", "Nhập dữ liệu trạm làm việc, chẳng hạn như camera và quả cầu hiệu chuẩn, để tính số lượng và phân bố các điểm chụp ảnh của quả cầu hiệu chuẩn."], ["Lập kế hoạch điểm chụp ảnh cho quả cầu hiệu chuẩn", "Dựa trên dữ liệu trạm làm việc, tạo số lượng và phân bố các điểm chụp ảnh cho quả cầu hiệu chuẩn."], ["Xác thực thủ công các điểm chụp ảnh", "Di chuyển robot thủ công đến từng điểm chụp ảnh để xác thực độ lặp lại của quả cầu hiệu chuẩn."], ["Tạo chương trình mẫu", "Xuất chương trình robot để thu thập tư thế quả cầu hiệu chuẩn và tạo dữ liệu hiệu chỉnh độ trôi cho các quy trình sản xuất tiếp theo."], ["Bật tự động hiệu chỉnh", "Chọn tham số \"Tự động hiệu chỉnh độ trôi độ chính xác của hệ thống thị giác\" trong Bước \"Output\" hoặc \"Path Planning\" của dự án thị giác để hiệu chỉnh độ trôi độ chính xác trong quá trình sản xuất thực tế."]]
   accuracy.unsaved_solution_title:
     zh: 当前方案未保存
     en: The current solution is not saved
@@ -657,6 +810,9 @@ texts:
     de: "Aktuelle Lösung nicht gespeichert"
     es: "La solución actual no está guardada"
     fr: "La solution actuelle n'est pas enregistrée"
+    it: "La soluzione corrente non è salvata"
+    pt: "O atual solução não é salvo"
+    vi: "Giải pháp hiện tại chưa được lưu"
   accuracy.unsaved_solution_body:
     zh: 当前方案为临时方案，请先对该方案进行保存。
     en: The current solution is a temporary solution. Please save it first.
@@ -666,6 +822,9 @@ texts:
     de: "Die aktuelle Lösung ist temporär. Bitte speichern Sie sie zuerst."
     es: "La solución actual es una solución temporal. Guárdela primero."
     fr: "La solution actuelle est une solution temporaire. Veuillez d'abord l'enregistrer."
+    it: "La soluzione corrente è una soluzione temporanea. Salvarla prima."
+    pt: "O atual solução é um temporário solução. Please salvar ele primeiro."
+    vi: "Giải pháp hiện tại là giải pháp tạm thời. Vui lòng lưu trước."
   accuracy.invalid_solution_title:
     zh: 当前方案无效
     en: The current solution is invalid
@@ -675,6 +834,9 @@ texts:
     de: "Aktuelle Lösung ist ungültig"
     es: "La solución actual no es válida"
     fr: "La solution actuelle n'est pas valide"
+    it: "La soluzione corrente non è valida"
+    pt: "O atual solução é inválido"
+    vi: "Giải pháp hiện tại không hợp lệ"
   accuracy.invalid_solution_body:
     zh: 请打开已保存且包含受支持的相机采集步骤的方案。
     en: Open a saved solution containing a supported camera acquisition Step.
@@ -684,6 +846,9 @@ texts:
     de: "Öffnen Sie eine gespeicherte Lösung, die einen unterstützten Kamerabildaufnahme-Schritt enthält."
     es: "Abra una solución guardada que contenga un paso de adquisición de imagen compatible."
     fr: "Ouvrez une solution enregistrée contenant une étape d’acquisition caméra prise en charge."
+    it: "Apri una soluzione salvata che contenga uno Step di acquisizione della telecamera supportato."
+    pt: "Abra uma solução salva que contenha uma etapa compatível de aquisição da câmera."
+    vi: "Mở một giải pháp đã lưu có Bước thu nhận ảnh từ camera được hỗ trợ."
   accuracy.confirm_button:
     zh: 确定
     en: OK
@@ -693,6 +858,9 @@ texts:
     de: "OK"
     es: "Aceptar"
     fr: "OK"
+    it: "OK"
+    pt: "OK"
+    vi: "OK"
   accuracy.pose_input_title:
     zh: 位姿输入
     en: Pose input
@@ -701,6 +869,9 @@ texts:
     de: "Pose-Eingabe"
     es: "Entrada de pose"
     fr: "Pose d'entrée"
+    it: "Input della posa"
+    pt: "Pose entrada"
+    vi: "Nhập tọa độ"
   accuracy.pose_input_confirm_button:
     zh: 确定
     en: OK
@@ -710,6 +881,9 @@ texts:
     # 校验提示框的按钮，不是位姿输入窗口自身的 Aceptar。
     es: "OK"
     fr: "OK"
+    it: "OK"
+    pt: "OK"
+    vi: "OK"
   accuracy.cancel_button:
     zh: 取消
     en: Cancel
@@ -718,6 +892,9 @@ texts:
     de: "Abbrechen"
     es: "Cancelar"
     fr: "Annuler"
+    it: "Annulla"
+    pt: "Cancelar"
+    vi: "Hủy"
   accuracy.evaluate_again_label:
     zh: 评估影响因素
     en: Analyze possible causes
@@ -726,6 +903,9 @@ texts:
     de: "Mögliche Ursachen analysieren"
     es: "Analizar posibles causas"
     fr: "Analyser les causes possibles"
+    it: "Analizza le possibili cause"
+    pt: "Analisar possíveis causas"
+    vi: "Phân tích nguyên nhân có thể"
   accuracy.dh_page_title:
     zh: DH参数检查
     en: Check DH parameters
@@ -734,6 +914,9 @@ texts:
     de: "DH‑Parameter prüfen"
     es: "Comprobar parámetros DH"
     fr: "Vérifier les paramètres DH"
+    it: "Verifica parametri DH"
+    pt: "Verificar DH parâmetros"
+    vi: "Kiểm tra tham số DH"
   accuracy.absolute_accuracy_page_title:
     zh: 机器人绝对精度检查
     en: Check robot absolute accuracy
@@ -742,6 +925,9 @@ texts:
     de: "Absolute Genauigkeit des Roboters prüfen"
     es: "Comprobar precisión absoluta del robot"
     fr: "Vérifier la précision absolue du robot"
+    it: "Verifica accuratezza assoluta del robot"
+    pt: "Verificar robô precisão absoluta"
+    vi: "Kiểm tra độ chính xác tuyệt đối robot"
   accuracy.repeatability_page_title:
     zh: 机器人重复精度检查
     en: Check robot repeatability
@@ -750,6 +936,9 @@ texts:
     de: "Wiederholgenauigkeit des Roboters prüfen"
     es: "Comprobar repetibilidad del robot"
     fr: "Vérifier la répétabilité du robot"
+    it: "Verifica ripetibilità del robot"
+    pt: "Verificar repetibilidade do robô"
+    vi: "Kiểm tra độ lặp lại robot"
   accuracy.dh_explanation:
     zh: |-
       为什么要检查DH参数？
@@ -813,6 +1002,9 @@ texts:
       2. Falls Gelenkstellungen unvermeidlich sind, passen Sie nach der Überprüfung der DH-Parameter die Roboter-Parameterdatei an.
     es: "¿Por qué es necesario comprobar los parámetros DH?\nCuando la comunicación entre el robot y el sistema de visión se realiza a través de posiciones articulares, una discrepancia entre los parámetros DH del robot real y los del robot simulado introduce errores en la precisión absoluta del robot.\nEs fundamental tener en cuenta que los robots colaborativos a menudo se calibran por separado para los parámetros DH en fábrica, lo que genera inconsistencias con los parámetros DH del manual del robot.\n¿Qué escenarios requieren los parámetros DH?\nPor ejemplo, en escenarios donde la calibración mano-ojo se realiza bajo el control maestro de ciertos robots, escenarios EIH donde solo se pueden recibir posiciones articulares, y escenarios donde las posiciones articulares de un punto intermedio específico deben enviarse al robot después de la planificación de rutas.\n¿Cómo verificar los parámetros DH del robot?\nDado que los parámetros DH varían entre robots, consulte el manual del robot para comprobar los parámetros DH del robot específico en uso. Además, puede comprobar los parámetros DH del robot correspondiente en la biblioteca de modelos de robots.\nConsulte: Guía para la verificación de parámetros del modelo de robot\n¿Cómo abordar los problemas relacionados?\n1. Intente evitar el uso de posiciones articulares para la comunicación. En su lugar, usar la pose de brida del robot para la comunicación mejorará la precisión absoluta del robot.\n2. Si es inevitable usar posiciones articulares, modifique el archivo de parámetros del robot después de verificar los parámetros DH."
     fr: "Pourquoi est-il nécessaire de vérifier les paramètres DH ?\nLorsque la communication entre le robot et le système de vision est mise en œuvre via des positions communes, une inadéquation entre les paramètres DH du robot réel et ceux du robot simulé introduit des erreurs dans la précision absolue du robot.\nIl est crucial de noter que les robots collaboratifs sont souvent calibrés séparément pour les paramètres DH en usine, ce qui entraîne des incohérences avec les paramètres DH dans le manuel du robot.\nQuels scénarios nécessitent le paramètre DH ?\nPar exemple, dans les scénarios dans lesquels la calibration œil-main est effectué sous le contrôle principal de certains robots, les scénarios EIH dans lesquels seules les positions communes peuvent être reçues et les scénarios dans lesquels les positions communes pour un point de cheminement spécifique doivent être envoyées au robot après la planification du chemin.\nComment vérifier les paramètres DH du robot ?\nLes paramètres DH variant d’un robot à l’autre, consultez le manuel du robot pour vérifier les paramètres DH du robot utilisé. De plus, vous pouvez vérifier les paramètres DH du robot correspondant dans la bibliothèque de modèles de robots.\nReportez-vous au : Guide de vérification des paramètres du modèle de robot\nComment résoudre les problèmes connexes ?\n1. Essayez d’éviter d’utiliser les positions articulaires pour la communication. Utilisez plutôt la pose de la bride du robot pour la communication afin d’améliorer la précision absolue du robot.\n2. S’il est inévitable d’utiliser les positions articulaires, modifiez le fichier de paramètres du robot après avoir vérifié les paramètres DH."
+    it: "Perché è necessario controllare i parametri DH?\nQuando la comunicazione tra il robot e il sistema di visione è implementata tramite posizioni dei giunti, una mancata corrispondenza tra i parametri DH del robot reale e quelli del robot simulato introduce errori nella precisione assoluta del robot.\nÈ fondamentale notare che i robot collaborativi vengono spesso calibrati separatamente per i parametri DH in fabbrica, causando incongruenze con i parametri DH nel manuale del robot.\nQuali scenari richiedono i parametri DH?\nAd esempio, in scenari in cui la calibrazione hand-eye viene eseguita sotto il controllo Master-Control di determinati robot, scenari EIH in cui è possibile ricevere solo le posizioni dei giunti e scenari in cui le posizioni dei giunti per un waypoint specifico devono essere inviate al robot dopo la pianificazione del percorso.\nCome verificare i parametri DH del robot?\nPoiché i parametri DH variano tra i robot, consultare il manuale del robot per verificare i parametri DH del robot specifico in uso. Inoltre, è possibile verificare i parametri DH del robot corrispondente nella libreria dei modelli di robot.\nFare riferimento a: Guida per la verifica dei parametri del modello robot\nCome risolvere i problemi correlati?\n1. Cercare di evitare l'uso delle posizioni dei giunti per la comunicazione. Utilizzare invece la posa della flangia del robot per la comunicazione per migliorare la precisione assoluta del robot.\n2. Se è inevitabile utilizzare le posizioni dei giunti, modificare il file dei parametri del robot dopo aver verificato i parametri DH."
+    pt: "Por que é ele necessário para verificar o DH parâmetros?\nQuando a comunicação entre o robô e o sistema de visão é feita por meio das posições das juntas, uma divergência entre os parâmetros DH do robô real e os do robô simulado introduz erros na precisão absoluta do robô.\nÉ importante observar que os robôs colaborativos costumam ter seus parâmetros DH calibrados individualmente na fábrica, o que gera inconsistências com os parâmetros DH do manual do robô.\nQual cenários exigir o DH parâmetro?\nPor exemplo, em cenários em que a calibração mão-olho é realizada no modo Master-Control de determinados robôs, em cenários EIH em que apenas as posições das juntas podem ser recebidas e em cenários em que as posições das juntas de um ponto de passagem específico precisam ser enviadas ao robô após o planejamento de trajetória.\nComo para verify o robô DH parâmetros?\nComo os parâmetros DH variam entre robôs, consulte o manual do robô para verificar os parâmetros DH do robô específico em uso. Além disso, você pode verificar os parâmetros DH do robô correspondente na biblioteca de modelos de robôs.\nConsultar: Guide para Robô Modelo Parâmetro Verificação\nComo para endereço relacionado issues?\n1. Evite usar as posições das juntas para a comunicação. Em vez disso, usar a pose do flange do robô para a comunicação aumentará a precisão absoluta do robô.\n2. Se for inevitável usar as posições das juntas, modifique o arquivo de parâmetros do robô após verificar os parâmetros DH."
+    vi: "Tại sao cần kiểm tra tham số DH?\nKhi giao tiếp giữa robot và hệ thống thị giác được thực hiện qua vị trí khớp, sự không khớp giữa tham số DH robot thực và robot mô phỏng gây ra lỗi trong độ chính xác tuyệt đối robot.\nLưu ý quan trọng: robot cộng tác thường được hiệu chuẩn riêng tham số DH tại nhà máy, dẫn đến không nhất quán với tham số DH trong hướng dẫn robot.\nTình huống nào yêu cầu tham số DH?\nVí dụ, trong kịch bản hiệu chuẩn tay-mắt dưới Master-Control của một số robot, kịch bản EIH chỉ nhận vị trí khớp, và kịch bản vị trí khớp được sử dụng cho giao tiếp.\nCách xác minh tham số DH robot?\nDo tham số DH khác nhau giữa các robot, hãy tham khảo sổ tay robot để kiểm tra tham số DH của robot cụ thể đang sử dụng. Ngoài ra, bạn có thể kiểm tra tham số DH của robot tương ứng trong thư viện mô hình robot.\nTham khảo: Hướng dẫn xác minh tham số mô hình robot\nCách xử lý vấn đề liên quan?\n1. Cố gắng tránh sử dụng vị trí khớp để giao tiếp. Thay vào đó, sử dụng tư thế mặt bích robot để giao tiếp sẽ nâng cao độ chính xác tuyệt đối của robot.\n2. Nếu không thể tránh sử dụng vị trí khớp, hãy sửa đổi tệp tham số robot sau khi xác minh tham số DH."
   accuracy.absolute_zero_instruction:
     zh: 检查机器人各轴零点，具体参考各品牌机器人零点检查方法。
     en: Check the zero position of each axis. Refer to the manufacturer's instructions for checking zero positions on the specific robot in use.
@@ -823,6 +1015,9 @@ texts:
     de: "Prüfen Sie die Nullposition jeder Achse. Beachten Sie die Herstelleranweisungen zur Nullpunktprüfung für den verwendeten Roboter."
     es: "Compruebe la posición cero de cada eje. Consulte las instrucciones del fabricante para comprobar las posiciones cero del robot específico en uso."
     fr: "Vérifiez la position zéro de chaque axe. Reportez-vous aux instructions du fabricant's pour vérifier les positions zéro sur le robot spécifique utilisé."
+    it: "Verificare la posizione zero di ciascun asse. Fare riferimento alle istruzioni del produttore per la verifica delle posizioni zero del robot specifico in uso."
+    pt: "Verifique a posição zero de cada eixo. Consulte as instruções do fabricante para verificar as posições zero do robô específico em uso."
+    vi: "Kiểm tra vị trí gốc của mỗi trục. Tham khảo hướng dẫn của nhà sản xuất để kiểm tra vị trí gốc trên robot cụ thể đang sử dụng."
   accuracy.absolute_move_instruction:
     zh: 在工作区域内使用示教器控制机器人沿固定方向（例如X、Y方向）移动一段距离，移动完成后将该距离与机器人实际移动距离进行对比并测量差值。
     en: Use the teach pendant to control the robot to move a certain distance along a fixed direction (e.g., X or Y-direction) in the workspace. After the movement, compare the theoretical distance with the actual distance the robot moved and measure the difference.
@@ -831,6 +1026,9 @@ texts:
     de: "Bewegen Sie den Roboter mit dem Teach-Pendant im Arbeitsraum um eine bestimmte Strecke entlang einer festen Richtung (z. B. X- oder Y-Richtung). Vergleichen Sie danach die theoretische Strecke mit der tatsächlich zurückgelegten und messen Sie die Abweichung."
     es: "Use el pendant de enseñanza para controlar el robot para mover una cierta distancia a lo largo de una dirección fija (por ejemplo, dirección X o Y) en el espacio de trabajo. Después del movimiento, compare la distancia teórica con la distancia real que el robot movió y mida la diferencia."
     fr: "Utilisez le pendentif d'apprentissage pour contrôler le robot afin qu'il se déplace sur une certaine distance le long d'une direction fixe (par exemple, direction X ou Y) dans l'espace de travail. Après le mouvement, comparez la distance théorique avec la distance réelle parcourue par le robot et mesurez la différence."
+    it: "Usare il teach pendant per controllare il robot affinché si muova di una certa distanza lungo una direzione fissa (ad es., direzione X o Y) nello spazio di lavoro. Dopo il movimento, confrontare la distanza teorica con la distanza effettiva percorsa dal robot e misurare la differenza."
+    pt: "Use o teach pendant para controlar o robô e movê-lo por uma determinada distância ao longo de uma direção fixa (por exemplo, direção X ou Y) no espaço de trabalho. Após o movimento, compare a distância teórica com a distância real percorrida pelo robô e meça a diferença."
+    vi: "Sử dụng bảng điều khiển dạy để điều khiển robot di chuyển khoảng cách nhất định theo hướng cố định (ví dụ: hướng X hoặc Y) trong không gian làm việc. Sau khi di chuyển, so sánh khoảng cách lý thuyết với thực tế."
   accuracy.absolute_rotate_steps:
     zh: |-
       1. 在机器人法兰末端安装尖点。
@@ -884,6 +1082,9 @@ texts:
       5. Rotieren Sie das Roboterende um den Spitzenstift, prüfen Sie, ob beide Spitzenstifte weiterhin in Kontakt sind, und protokollieren Sie ggf. die Distanzschwankung, wenn sie sich lösen.
     es: "1. Monte una punta en el extremo del robot.\n\n2. Introduzca las coordenadas de la punta actual en la consola de programación para establecerla como TCP del robot.\n\n3. Monte y fije otra punta en el espacio de trabajo del robot.\n\n4. Mueva el robot con la consola de programación y haga que el TCP del robot toque exactamente la punta del espacio de trabajo.\n\n5. Gire el extremo del robot alrededor de la punta, compruebe si las dos puntas siguen en contacto y, si se separan, registre el rango de fluctuación de la distancia."
     fr: "1. Montez un point d'épingle à l'extrémité du robot.\n\n2. Entrez les coordonnées du point précis actuel sur le boîtier d'apprentissage pour le définir comme TCP du robot.\n\n3. Montez et fixez un autre point précis dans l'espace de travail du robot.\n\n4. Déplacez le robot à l'aide du pendentif d'apprentissage et faites en sorte que le TCP du robot touche exactement le point précis dans l'espace de travail.\n\n5. Faites pivoter l'extrémité du robot autour du point précis, vérifiez si les deux points précis sont toujours en contact et enregistrez la plage de fluctuation de distance si les deux points précis s'écartent."
+    it: "1. Montare un puntale all'estremità del robot.\n\n2. Inserire le coordinate del puntale corrente sul teach pendant per impostarlo come TCP del robot.\n\n3. Montare e fissare un altro puntale nell'area di lavoro del robot.\n\n4. Spostare il robot utilizzando il teach pendant e far toccare esattamente il TCP del robot al puntale nell'area di lavoro.\n\n5. Ruotare l'estremità del robot attorno al puntale, verificare se i due puntali sono ancora a contatto e registrare l'intervallo di fluttuazione della distanza se i due puntali si separano."
+    pt: "1. Monte uma ponta de referência na extremidade do robô.\n\n2. Insira as coordenadas da ponta atual no teach pendant para defini-la como o TCP do robô.\n\n3. Monte e fixe outra ponta de referência no espaço de trabalho do robô.\n\n4. Mova o robô usando o teach pendant e faça com que o TCP do robô toque exatamente a ponta no espaço de trabalho.\n\n5. Gire a extremidade do robô em torno da ponta, verifique se as duas pontas ainda estão em contato e registre a faixa de variação da distância caso as duas pontas se afastem."
+    vi: "1. Gắn một đầu nhọn vào đầu cuối robot.\n\n2. Nhập tọa độ của đầu nhọn hiện tại trên bảng điều khiển dạy để đặt làm TCP của robot.\n\n3. Gắn và cố định một đầu nhọn khác trong không gian làm việc của robot.\n\n4. Di chuyển robot bằng bảng điều khiển dạy và làm cho TCP của robot chạm chính xác vào đầu nhọn trong không gian làm việc.\n\n5. Xoay đầu cuối robot quanh đầu nhọn, kiểm tra xem hai đầu nhọn có còn tiếp xúc hay không, và ghi lại phạm vi dao động khoảng cách nếu hai đầu nhọn tách rời."
   accuracy.repeatability_home_steps:
     zh:
       - - 添加相机采集步骤
@@ -956,6 +1157,9 @@ texts:
       -
         - "Exécuter le projet et vérifier le résultat"
         - "Exécutez le projet et vérifiez le résultat du calcul de la pose de la carte de calibration dans le panneau Journal en bas."
+    it: [["Aggiungi lo Step di acquisizione della telecamera", "Crea un nuovo progetto e aggiungi lo Step \"Acquisisci immagini dalla telecamera\" o \"Acquisisci immagini dalla telecamera line-scan\", oppure seleziona lo Step in un progetto aperto. Quindi fai clic sul pulsante \"Seleziona fotocamera\" nel pannello Parametri Step per selezionare e connettere la telecamera."], ["Aggiungi Step \"Calcola posa della scheda di calibrazione e verifica i parametri intrinseci della telecamera\"", "Aggiungi lo Step \"Calcola posa della scheda di calibrazione e verifica i parametri intrinseci della telecamera\" e collegalo allo Step di acquisizione della telecamera aggiunto in precedenza."], ["Aggiungi lo Step \"Uscita procedura\"", "Aggiungi lo Step \"Uscita procedura\", imposta il tipo di porta su \"Risultati visione per il prelievo\" e collega lo Step \"Calcola posa della scheda di calibrazione e verifica i parametri intrinseci della telecamera\" con lo Step \"Uscita procedura\" per emettere la posa calcolata della scheda di calibrazione."], ["Esegui il progetto e verifica il risultato", "Eseguire il progetto e verificare il risultato del calcolo della posa della scheda di calibrazione nel pannello Log in basso."]]
+    pt: [["Adicione a etapa de aquisição da câmera", "Crie um novo projeto e adicione a etapa \"Capturar Imagens de Câmera\" ou \"Capturar imagens da câmera de varredura linear\", ou selecione uma etapa em um projeto aberto. Em seguida, clique no botão \"Selecionar câmera\" no painel Parâmetros da etapa para selecionar e conectar a câmera."], ["Adicionar Etapa \"Calc Placa de Calibração Pose e Verificar Câmera Parâmetros Intrínsecos\"", "Adicione a etapa \"Calc Placa de Calibração Pose e Verificar Câmera Parâmetros Intrínsecos\" e conecte-a à etapa de aquisição da câmera adicionada anteriormente."], ["Adicionar o \"Saída do procedimento\" etapa", "Adicione a Etapa \"Saída do procedimento\", defina o Tipo de Porta como \"Resultados de visão para pega\" e conecte a Etapa \"Calc Placa de Calibração Pose e Verificar Câmera Parâmetros Intrínsecos\" com a Etapa \"Saída do procedimento\" para gerar a pose calculada do tabuleiro de calibração."], ["Exec. projeto e verificar result.", "Execute o projeto e verifique o resultado do cálculo da pose da placa de calibração no painel Log, na parte inferior."]]
+    vi: [["Thêm Bước thu nhận ảnh từ camera", "Tạo dự án mới và thêm Bước \"Chụp ảnh từ camera\" hoặc \"Chụp ảnh bằng camera quét dòng\", hoặc chọn Bước trong dự án đang mở. Sau đó nhấp nút \"Chọn camera\" trong bảng Tham số Bước để chọn và kết nối camera."], ["Thêm Bước \"Tính tư thế bảng hiệu chuẩn và kiểm tra tham số nội camera\"", "Thêm Bước \"Tính tư thế bảng hiệu chuẩn và kiểm tra tham số nội camera\" và kết nối Bước này với Bước thu nhận ảnh từ camera đã thêm trước đó."], ["Thêm bước \"Đầu ra thủ tục\"", "Thêm Bước \"Đầu ra thủ tục\", đặt Loại cổng thành \"Kết quả thị giác để gắp\", và kết nối Bước \"Tính tư thế bảng hiệu chuẩn và kiểm tra tham số nội camera\" với Bước \"Đầu ra thủ tục\" để xuất tọa độ bảng hiệu chuẩn đã tính."], ["Chạy dự án và kiểm tra kết quả", "Chạy dự án và kiểm tra kết quả tính toán tọa độ bảng hiệu chuẩn trong bảng Nhật ký ở dưới."]]
   accuracy.repeatability_operation_steps:
     zh: |-
       1. 机器人第一次拍照时的位置记作A点，并在该点运行工程，获取并记录相机坐标系下的标定板位姿。
@@ -999,6 +1203,9 @@ texts:
       4. Wiederholen Sie Schritte 2 und 3, um weitere Posen der Kalibrierplatte zu erfassen und zu protokollieren. Die so ermittelten Posen werden zur Prüfung der Wiederholgenauigkeit des Roboters verwendet.
     es: "1. Registre la posición en la que la cámara captura la imagen por primera vez como punto A y ejecute el proyecto en ese punto. A continuación, obtenga y registre la pose del tablero de calibración en el sistema de referencia de la cámara.\n\n2. Utilice la consola de programación para mover el robot a otra posición próxima al punto de captura de imágenes en la trayectoria de selección del robot. Se recomienda que el movimiento incluya tanto traslación como rotación.\n\n3. Utilice la consola de programación para mover el robot al punto A. A continuación, obtenga y registre la pose del tablero de calibración.\n\n4. Repita los pasos 2 y 3 para obtener y registrar más poses del tablero de calibración. Las poses obtenidas con los pasos anteriores se utilizarán para comprobar la repetibilidad del robot."
     fr: "1. Enregistrez la position où la caméra capture l'image pour la première fois en tant que point A et exécutez le projet à ce point. Ensuite, obtenez et enregistrez la pose de la carte de calibration dans le cadre de référence de la caméra.\n\n2. Utilisez le pendentif d'apprentissage pour déplacer le robot vers une autre position à côté du point de capture d'image dans le chemin de prélèvement du robot. Il est recommandé d’inclure à la fois la translation et la rotation dans le mouvement.\n\n3. Utilisez le pendentif d'apprentissage pour déplacer le robot jusqu'au point A. Ensuite, obtenez et enregistrez la pose de la carte de calibration.\n\n4. Répétez les étapes 2 et 3 pour obtenir et enregistrer davantage de poses de mire de calibration. Les poses obtenues avec les étapes ci-dessus seront utilisées pour vérifier la répétabilité du robot."
+    it: "1. Registrare la posizione in cui la fotocamera acquisisce l'immagine per la prima volta come punto A ed eseguire il progetto in quel punto. Quindi ottenere e registrare la posa della scheda di calibrazione nel sistema di riferimento della fotocamera.\n\n2. Utilizzare il teach pendant per spostare il robot in un'altra posizione accanto al punto di acquisizione immagine nel percorso di prelievo del robot. Si consiglia di includere sia la traslazione che la rotazione nel movimento.\n\n3. Utilizzare il teach pendant per spostare il robot al punto A. Quindi ottenere e registrare la posa della scheda di calibrazione.\n\n4. Ripetere i passaggi 2 e 3 per ottenere e registrare altre pose della scheda di calibrazione. Le pose ottenute con i passaggi precedenti verranno utilizzate per verificare la ripetibilità del robot."
+    pt: "1. Registre a posição em que a câmera captura a imagem pela primeira vez como ponto A e execute o projeto nesse ponto. Em seguida, obtenha e registre a pose da placa de calibração no sistema de referência da câmera.\n\n2. Use o teach pendant para mover o robô para outra posição próxima ao ponto de captura de imagem na trajetória de coleta do robô. Recomenda-se incluir translação e rotação no movimento.\n\n3. Use o teach pendant para mover o robô para o ponto A. Em seguida, obtenha e registre a pose da placa de calibração.\n\n4. Repita as etapas 2 e 3 para obter e registrar mais poses da placa de calibração. As poses obtidas com as etapas acima serão usadas para verificar a repetibilidade do robô."
+    vi: "1. Ghi lại vị trí camera chụp ảnh lần đầu là điểm A và chạy dự án tại điểm đó. Sau đó lấy và ghi lại tọa độ bảng hiệu chuẩn trong hệ tọa độ tham chiếu camera.\n\n2. Sử dụng bảng điều khiển để di chuyển robot đến vị trí khác bên cạnh điểm chụp ảnh trong đường gắp robot. Khuyến nghị bao gồm cả tịnh tiến và xoay trong chuyển động.\n\n3. Sử dụng bảng điều khiển để di chuyển robot đến điểm A. Sau đó lấy và ghi lại tọa độ bảng hiệu chuẩn.\n\n4. Lặp lại bước 2 và 3 để lấy và ghi lại thêm tọa độ bảng hiệu chuẩn. Các tọa độ có được qua các bước trên sẽ dùng để kiểm tra độ lặp lại robot."
   accuracy.fixed_grasp_repeatability_operation_steps:
     zh: |-
       1. 将机器人第一次抓取的位置记作A点，并在该点运行工程来获取并记录相机坐标系下的标定板位姿。
@@ -1042,6 +1249,9 @@ texts:
       4. Wiederholen Sie Schritte 2 und 3, um weitere Posen der Kalibrierplatte zu erfassen und zu protokollieren. Die so ermittelten Posen werden zur Prüfung der Wiederholgenauigkeit des Roboters verwendet.
     es: "1. Registre la posición en la que el robot realiza la selección por primera vez como punto A y ejecute el proyecto en ese punto. A continuación, obtenga y registre la pose del tablero de calibración en el sistema de referencia de la cámara.\n\n2. Utilice la consola de programación para mover el robot real a otra posición desde la que el robot pueda alcanzar el punto A. Se recomienda que el movimiento incluya tanto traslación como rotación.\n\n3. Utilice la consola de programación para mover el robot al punto A. A continuación, obtenga y registre la pose del tablero de calibración.\n\n4. Repita los pasos 2 y 3 para obtener y registrar más poses del tablero de calibración. Las poses obtenidas con los pasos anteriores se utilizarán para comprobar la repetibilidad del robot."
     fr: "1. Enregistrez la position où le robot effectue le prélèvement pour la première fois comme point A et exécutez le projet à ce point. Ensuite, obtenez et enregistrez la pose de la carte de calibration dans le cadre de référence de la caméra.\n\n2. Utilisez le pendentif d'apprentissage pour déplacer le robot réel vers une autre position à partir de laquelle le robot peut atteindre le point A. Il est recommandé d'inclure à la fois la translation et la rotation dans le mouvement.\n\n3. Utilisez le pendentif d'apprentissage pour déplacer le robot jusqu'au point A. Ensuite, obtenez et enregistrez la pose de la carte de calibration.\n\n4. Répétez les étapes 2 et 3 pour obtenir et enregistrer davantage de poses de mire de calibration. Les poses obtenues avec les étapes ci-dessus seront utilisées pour vérifier la répétabilité du robot."
+    it: "1. Registrare la posizione in cui il robot esegue il prelievo per la prima volta come punto A ed eseguire il progetto in quel punto. Quindi ottenere e registrare la posa della scheda di calibrazione nel sistema di riferimento della fotocamera.\n\n2. Utilizzare il teach pendant per spostare il robot reale in un'altra posizione dalla quale il robot possa raggiungere il punto A. Si consiglia di includere sia la traslazione che la rotazione nel movimento.\n\n3. Utilizzare il teach pendant per spostare il robot al punto A. Quindi ottenere e registrare la posa della scheda di calibrazione.\n\n4. Ripetere i passaggi 2 e 3 per ottenere e registrare altre pose della scheda di calibrazione. Le pose ottenute con i passaggi precedenti verranno utilizzate per verificare la ripetibilità del robot."
+    pt: "1. Registre a posição em que o robô realiza a coleta pela primeira vez como ponto A e execute o projeto nesse ponto. Em seguida, obtenha e registre a pose da placa de calibração no sistema de referência da câmera.\n\n2. Use o teach pendant para mover o robô real para outra posição a partir da qual o robô possa alcançar o ponto A. Recomenda-se incluir translação e rotação no movimento.\n\n3. Use o teach pendant para mover o robô para o ponto A. Em seguida, obtenha e registre a pose da placa de calibração.\n\n4. Repita as etapas 2 e 3 para obter e registrar mais poses da placa de calibração. As poses obtidas com as etapas acima serão usadas para verificar a repetibilidade do robô."
+    vi: "1. Ghi lại vị trí robot thực hiện gắp lần đầu là điểm A và chạy dự án tại điểm đó. Sau đó lấy và ghi lại tọa độ bảng hiệu chuẩn trong hệ tọa độ tham chiếu camera.\n\n2. Sử dụng bảng điều khiển để di chuyển robot thực đến vị trí khác mà robot có thể đến được điểm A. Khuyến nghị bao gồm cả tịnh tiến và xoay trong chuyển động.\n\n3. Sử dụng bảng điều khiển để di chuyển robot đến điểm A. Sau đó lấy và ghi lại tọa độ bảng hiệu chuẩn.\n\n4. Lặp lại bước 2 và 3 để lấy và ghi lại thêm tọa độ bảng hiệu chuẩn. Các tọa độ có được qua các bước trên sẽ dùng để kiểm tra độ lặp lại robot."
   accuracy.intrinsic_steps:
     zh:
       - 连接相机
@@ -1074,6 +1284,9 @@ texts:
       - "Outil de paramètres intrinsèques ouvert"
       - "Vérifier les paramètres intrinsèques"
       - "Vérifier le résultat"
+    it: ["Connetti telecamera", "Apri strumento parametri intrinseci", "Verifica parametri intrinseci", "Risultato della verifica"]
+    pt: ["Conectar câmera", "Abrir parâmetro intrínseco ferramenta", "Verificar parâmetros intrínsecos", "Verificar resultado"]
+    vi: ["Kết nối camera", "Mở công cụ tham số nội", "Kiểm tra tham số nội", "Kiểm tra kết quả"]
   accuracy.intrinsic_step_descriptions:
     zh:
       - 启动Mech-Eye Viewer，然后选择正确的相机并连接。
@@ -1110,6 +1323,9 @@ texts:
       - "Cliquez sur Outils dans la barre de menu de Mech-Eye Viewer, puis sélectionnez \"Intrinsic Parameter Tool\" pour ouvrir l'outil, comme indiqué dans la figure de droite."
       - "Suivez les étapes suggérées dans \"Intrinsic Parameter Tool\" de Mech-Eye Viewer pour vérifier les paramètres intrinsèques."
       - "Améliorez la précision en fonction du résultat du contrôle et des suggestions."
+    it: ["Aprire Mech-Eye Viewer e scegliere la fotocamera in uso da collegare.", "Fare clic su Strumenti nella barra dei menu di Mech-Eye Viewer e selezionare \"Strumento parametri intrinseci\" per aprire lo strumento, come mostrato nella figura a destra.", "Seguire i passaggi suggeriti in \"Strumento parametri intrinseci\" di Mech-Eye Viewer per verificare i parametri intrinseci.", "Migliorare la precisione in base ai risultati del controllo e ai suggerimenti."]
+    pt: ["Abrir Mech-Eye Viewer e choose o câmera em usar para conectar.", "Clique em Ferramentas na barra de menus de Mech-Eye Viewer e selecione \"Ferramenta de parâmetros intrínsecos\" para abrir a ferramenta, conforme mostrado na figura à direita.", "Follow o etapas sugerido em \"Parâmetro Intrínseco Ferramenta\" de Mech-Eye Viewer para verificar parâmetros intrínsecos.", "Melhorar o precisão de acordo com o verificar resultado e suggestions."]
+    vi: ["Mở Mech-Eye Viewer và chọn camera đang sử dụng để kết nối.", "Nhấn Công cụ trong thanh menu của Mech-Eye Viewer rồi chọn \"Công cụ tham số nội\" để mở công cụ, như hình bên phải.", "Làm theo các bước gợi ý trong \"Công cụ tham số nội\" của Mech-Eye Viewer để kiểm tra tham số nội.", "Cải thiện độ chính xác theo kết quả kiểm tra và gợi ý."]
   accuracy.intrinsic_camera_word:
     zh: 相机
     en: camera
@@ -1118,6 +1334,9 @@ texts:
     de: "Kamera"
     es: "cámara"
     fr: "caméra"
+    it: "fotocamera"
+    pt: "câmera"
+    vi: "camera"
   accuracy.intrinsic_tool_word:
     zh: 内参工具
     en: Intrinsic Parameter Tool
@@ -1126,6 +1345,9 @@ texts:
     de: "Werkzeug für intrinsische Parameter"
     es: "Herramienta de parámetros intrínsecos"
     fr: "Intrinsic Parameter Tool"
+    it: "Strumento parametri intrinseci"
+    pt: "Ferramenta de parâmetros intrínsecos"
+    vi: "Công cụ tham số nội"
   accuracy.intrinsic_check_word:
     zh: 检查
     en: check
@@ -1134,6 +1356,9 @@ texts:
     de: "prüfen"
     es: "comprobar"
     fr: "vérifier"
+    it: "verificare"
+    pt: "verificar"
+    vi: "kiểm tra"
   accuracy.intrinsic_result_word:
     zh: 结果
     en: result
@@ -1142,6 +1367,9 @@ texts:
     de: "Prüfergebnis"
     es: "resultado"
     fr: "résultat"
+    it: "risultati"
+    pt: "resultado"
+    vi: "kết quả"
   accuracy.absolute_recommendations:
     zh:
       - 机器人绝对精度是影响识别和抓取精度的主要因素。
@@ -1167,6 +1395,9 @@ texts:
     fr:
       - "La précision absolue est le principal facteur qui influence la précision de la reconnaissance et du prélèvement."
       - "1. Si la précision absolue du robot, telle que déterminée par les étapes décrites précédemment, ne peut pas répondre aux exigences, veuillez d’abord contacter le fabricant du robot pour une correction de précision.\n2. Si le fabricant du robot n’est pas en mesure de rectifier la précision ou si la précision corrigée ne peut toujours pas répondre aux exigences, envisagez de créer différents modèles de nuages de points à différentes positions ou de piloter le robot pour enregistrer différents points de prise afin de compenser la précision absolue du robot."
+    it: ["La precisione assoluta è il fattore principale che influenza la precisione del riconoscimento e del prelievo.", "1. Se la precisione assoluta del robot, determinata dai passaggi descritti in precedenza, non soddisfa i requisiti, contattare prima il produttore del robot per la correzione della precisione.\n2. Se il produttore del robot non è in grado di correggere la precisione o la precisione corretta non soddisfa ancora i requisiti, considerare la creazione di diversi modelli di nuvola di punti in posizioni diverse o lo spostamento manuale del robot per registrare diversi punti di prelievo per compensare la precisione assoluta del robot."]
+    pt: ["Absoluto precisão é o primário fator influencing o precisão de reconhecimento e coleta.", "1. Se a precisão absoluta do robô, determinada pelas etapas descritas anteriormente, não atender aos requisitos, entre em contato primeiro com o fabricante do robô para a correção da precisão.\n2. Se o fabricante do robô não conseguir corrigir a precisão ou se a precisão corrigida ainda não atender aos requisitos, considere criar diferentes modelos de nuvem de pontos em diferentes posições ou mover o robô manualmente para registrar diferentes pontos de coleta, a fim de compensar a precisão absoluta do robô."]
+    vi: ["Độ chính xác tuyệt đối là yếu tố chính ảnh hưởng đến độ chính xác nhận dạng và gắp.", "1. Nếu độ chính xác tuyệt đối của robot, được xác định bởi các bước đã nêu trước đó, không thể đáp ứng yêu cầu, vui lòng liên hệ nhà sản xuất robot để hiệu chỉnh độ chính xác trước.\n2. Nếu nhà sản xuất robot không thể khắc phục độ chính xác hoặc độ chính xác sau khi hiệu chỉnh vẫn không đáp ứng yêu cầu, hãy xem xét tạo các mô hình đám mây điểm khác nhau ở các vị trí khác nhau hoặc di chuyển robot để ghi lại các điểm gắp khác nhau nhằm bù cho độ chính xác tuyệt đối của robot."]
   accuracy.eth_title_prefix:
     zh: ETH外参误差
     en: Analyze extrinsic parameter error in ETH
@@ -1176,6 +1407,9 @@ texts:
     de: "Extrinsischen Parameterfehler im ETH"
     es: "Analizar error de parámetros extrínsecos en la configuración ETH"
     fr: "Analyser l'erreur de paramètre extrinsèque dans la configuration ETH"
+    it: "Analizza errore parametri estrinseci nella configurazione ETH"
+    pt: "Analisar erro dos parâmetros extrínsecos na configuração ETH"
+    vi: "Phân tích lỗi tham số ngoại trong cấu hình ETH"
   accuracy.eth_operation_point_cloud:
     zh: 同步机器人位姿，获取包含标定板点云的场景点云
     en: Synchronize the pose of the real robot and obtain the scene point cloud containing the calibration board point cloud
@@ -1185,6 +1419,9 @@ texts:
     de: "Roboterpose synchronisieren und die Szenenpunktwolke mit der Punktwolke der Kalibrierplatte erhalten"
     es: "Sincronizar la pose del robot real y obtener la nube de puntos de la escena que contiene la nube de puntos del tablero de calibración"
     fr: "Synchronisez la pose du robot réel et obtenez le nuage de points de scène contenant le nuage de points de la carte de calibration"
+    it: "Sincronizza la posa del robot reale e ottieni la nuvola di punti della scena contenente la nuvola di punti della scheda di calibrazione"
+    pt: "Sincronizar a pose do robô real e obter a nuvem de pontos da cena contendo a nuvem de pontos da placa de calibração"
+    vi: "Đồng bộ tọa độ robot thực và lấy đám mây điểm cảnh chứa đám mây điểm bảng hiệu chuẩn"
   accuracy.eth_operation_virtual_tcp:
     zh: 创建标定板的虚拟TCP
     en: Create virtual TCP on the calibration board
@@ -1194,6 +1431,9 @@ texts:
     de: "Virtuellen TCP auf der Kalibrierplatte erstellen"
     es: "Crear TCP virtual en el tablero de calibración"
     fr: "Créez un TCP virtuel sur la carte de calibration"
+    it: "Crea TCP virtuale sulla scheda di calibrazione"
+    pt: "Criar TCP virtual na placa de calibração"
+    vi: "Tạo TCP ảo trên bảng hiệu chuẩn"
   accuracy.eth_operation_other_area:
     zh: 工作区域内其他位置外参评估
     en: Check extrinsic parameters at other positions in the workspace
@@ -1203,6 +1443,9 @@ texts:
     de: "Extrinsische Parameter an anderen Positionen im Arbeitsraum prüfen"
     es: "Comprobar parámetros extrínsecos en otras posiciones del espacio de trabajo"
     fr: "Vérifier les paramètres extrinsèques à d'autres positions dans l'espace de travail"
+    it: "Verifica parametri estrinseci in altre posizioni nell'area di lavoro"
+    pt: "Verificar parâmetros extrínsecos em outras posições no espaço de trabalho"
+    vi: "Kiểm tra tham số ngoại tại các vị trí khác trong không gian làm việc"
   accuracy.eth_recommendation_heading:
     zh: 如果外参精度误差较大，请参考以下建议：
     en: 'If the error of the extrinsic parameters is unacceptable, please refer to the following recommendations:'
@@ -1212,6 +1455,9 @@ texts:
     de: "Wenn der Fehler der extrinsischen Parameter nicht akzeptabel ist, beachten Sie die folgenden Empfehlungen:"
     es: "Si el error de los parámetros extrínsecos es inaceptable, consulte las siguientes recomendaciones:"
     fr: "Si l’erreur des paramètres extrinsèques est inacceptable, veuillez vous référer aux recommandations suivantes :"
+    it: "Se l'errore dei parametri estrinseci non è accettabile, fare riferimento alle seguenti raccomandazioni:"
+    pt: "Se o erro dos parâmetros extrínsecos for inaceitável, consulte as seguintes recomendações:"
+    vi: "Nếu sai số tham số ngoại không thể chấp nhận, vui lòng tham khảo các khuyến nghị sau:"
   accuracy.eih_project_steps:
     zh:
       - - 添加相机采集步骤
@@ -1300,6 +1546,9 @@ texts:
       -
         - "Exécuter le projet et vérifier le résultat"
         - "Exécutez le projet et vérifiez le résultat du calcul de la pose de la carte de calibration dans le panneau Journal en bas."
+    it: [["Aggiungi lo Step di acquisizione della telecamera", "Crea un nuovo progetto e aggiungi lo Step \"Acquisisci immagini dalla telecamera\" o \"Acquisisci immagini dalla telecamera line-scan\", oppure seleziona lo Step in un progetto aperto. Quindi fai clic sul pulsante \"Seleziona fotocamera\" nel pannello Parametri Step per selezionare e connettere la telecamera."], ["Aggiungi Step \"Calcola posa della scheda di calibrazione e verifica i parametri intrinseci della telecamera\"", "Aggiungi lo Step \"Calcola posa della scheda di calibrazione e verifica i parametri intrinseci della telecamera\" e collegalo allo Step di acquisizione della telecamera aggiunto in precedenza."], ["Aggiungi Step \"Trasforma pose\"", "Aggiungi lo Step \"Trasforma pose\" e imposta il tipo di trasformazione su \"CameraToRobot\". Quindi collega lo Step \"Calcola posa della scheda di calibrazione e verifica i parametri intrinseci della telecamera\" con questo Step."], ["Aggiungi lo Step \"Uscita procedura\"", "Aggiungi lo Step \"Uscita procedura\", imposta il tipo di porta su \"Risultati visione per il prelievo\" e collega lo Step \"Calcola posa della scheda di calibrazione e verifica i parametri intrinseci della telecamera\" con lo Step \"Uscita procedura\" per emettere la posa calcolata della scheda di calibrazione."], ["Esegui il progetto e verifica il risultato", "Eseguire il progetto e verificare il risultato del calcolo della posa della scheda di calibrazione nel pannello Log in basso."]]
+    pt: [["Adicione a etapa de aquisição da câmera", "Crie um novo projeto e adicione a etapa \"Capturar Imagens de Câmera\" ou \"Capturar imagens da câmera de varredura linear\", ou selecione uma etapa em um projeto aberto. Em seguida, clique no botão \"Selecionar câmera\" no painel Parâmetros da etapa para selecionar e conectar a câmera."], ["Adicionar Etapa \"Calc Placa de Calibração Pose e Verificar Câmera Parâmetros Intrínsecos\"", "Adicione a etapa \"Calc Placa de Calibração Pose e Verificar Câmera Parâmetros Intrínsecos\" e conecte-a à etapa de aquisição da câmera adicionada anteriormente."], ["Adicionar etapa \"Transformar Poses\"", "Adicione a etapa \"Transformar Poses\" e defina o tipo de transformação como \"CameraToRobot\". Em seguida, conecte a etapa \"Calc Placa de Calibração Pose e Verificar Câmera Parâmetros Intrínsecos\" a esta etapa."], ["Adicionar o \"Saída do procedimento\" etapa", "Adicione a Etapa \"Saída do procedimento\", defina o Tipo de Porta como \"Resultados de visão para pega\" e conecte a Etapa \"Calc Placa de Calibração Pose e Verificar Câmera Parâmetros Intrínsecos\" com a Etapa \"Saída do procedimento\" para gerar a pose calculada do tabuleiro de calibração."], ["Exec. projeto e verificar result.", "Execute o projeto e verifique o resultado do cálculo da pose da placa de calibração no painel Log, na parte inferior."]]
+    vi: [["Thêm Bước thu nhận ảnh từ camera", "Tạo dự án mới và thêm Bước \"Chụp ảnh từ camera\" hoặc \"Chụp ảnh bằng camera quét dòng\", hoặc chọn Bước trong dự án đang mở. Sau đó nhấp nút \"Chọn camera\" trong bảng Tham số Bước để chọn và kết nối camera."], ["Thêm Bước \"Tính tư thế bảng hiệu chuẩn và kiểm tra tham số nội camera\"", "Thêm Bước \"Tính tư thế bảng hiệu chuẩn và kiểm tra tham số nội camera\" và kết nối Bước này với Bước thu nhận ảnh từ camera đã thêm trước đó."], ["Thêm Bước \"Biến đổi tư thế\"", "Thêm Bước \"Biến đổi tư thế\" và đặt Loại biến đổi thành \"CameraToRobot\". Sau đó kết nối Bước \"Tính tư thế bảng hiệu chuẩn và kiểm tra tham số nội camera\" với Bước này."], ["Thêm bước \"Đầu ra thủ tục\"", "Thêm Bước \"Đầu ra thủ tục\", đặt Loại cổng thành \"Kết quả thị giác để gắp\", và kết nối Bước \"Tính tư thế bảng hiệu chuẩn và kiểm tra tham số nội camera\" với Bước \"Đầu ra thủ tục\" để xuất tọa độ bảng hiệu chuẩn đã tính."], ["Chạy dự án và kiểm tra kết quả", "Chạy dự án và kiểm tra kết quả tính toán tọa độ bảng hiệu chuẩn trong bảng Nhật ký ở dưới."]]
   accuracy.eih_operation_steps:
     zh: 机器人携带相机移动至工作区域内不同位置（建议移动过程中存在平移或旋转），然后通过运行工程采集图像，记录标定板位姿数据，用于EIH外参误差评估。
     en: The robot carries the camera and moves to different positions in the workspace. It is recommended to include both translation and rotation in the movement. The camera will capture images after the project is run, and then the pose data of the calibration board will be recorded and used to analyze the extrinsic parameter error.
@@ -1308,6 +1557,9 @@ texts:
     de: "Der Roboter führt die Kamera und bewegt sich zu verschiedenen Positionen im Arbeitsraum. Es wird empfohlen, dabei sowohl Translation als auch Rotation einzubeziehen. Nach dem Start des Projekts nimmt die Kamera Bilder auf; anschließend werden die Posen der Kalibrierplatte aufgezeichnet und zur Analyse des Extrinsik-Fehlers verwendet."
     es: "El robot lleva la cámara y se mueve a diferentes posiciones en el espacio de trabajo. Se recomienda incluir tanto traslación como rotación en el movimiento. La cámara capturará imágenes después de ejecutar el proyecto, y luego los datos de pose del tablero de calibración se registrarán y se utilizarán para analizar el error de los parámetros extrínsecos."
     fr: "Le robot porte la caméra et se déplace vers différentes positions dans l'espace de travail. Il est recommandé d’inclure à la fois la translation et la rotation dans le mouvement. La caméra capturera des images après l'exécution du projet, puis les données de pose de la carte de calibration seront enregistrées et utilisées pour analyser l'erreur de paramètre extrinsèque."
+    it: "Il robot trasporta la telecamera e si sposta in diverse posizioni nello spazio di lavoro. Si consiglia di includere sia traslazione che rotazione nel movimento. La telecamera acquisirà le immagini dopo l'esecuzione del progetto, quindi i dati della posa della scheda di calibrazione verranno registrati e utilizzati per analizzare l'errore dei parametri estrinseci."
+    pt: "O robô carrega a câmera e se move para diferentes posições no espaço de trabalho. Recomenda-se incluir translação e rotação no movimento. A câmera capturará imagens após a execução do projeto e, em seguida, os dados de pose da placa de calibração serão registrados e usados para analisar o erro dos parâmetros extrínsecos."
+    vi: "Robot mang camera di chuyển đến các vị trí khác nhau trong không gian làm việc. Khuyến nghị bao gồm cả tịnh tiến và xoay trong chuyển động. Camera sẽ chụp ảnh sau khi chuyển động."
   accuracy.eih_table_headers:
     zh: ["拍照次序", "标定板位姿数据"]
     en: ["Capturing sequence", "Calibration board pose data"]
@@ -1322,6 +1574,9 @@ texts:
     fr:
       - "Séquence de capture"
       - "Données de pose de la carte de calibration"
+    it: ["Sequenza di acquisizione", "Dati della posa della scheda di calibrazione"]
+    pt: ["Sequência de captura", "Dados de pose da placa de calibração"]
+    vi: ["Trình tự chụp", "Dữ liệu tọa độ bảng hiệu chuẩn"]
   accuracy.eth_project_steps:
     zh:
       - - 添加相机采集步骤
@@ -1394,6 +1649,9 @@ texts:
       -
         - "Entrez dans l'interface de simulation"
         - "Cliquez sur \"Assistant de configuration\" dans les paramètres de l’étape \"Planification du chemin\" pour accéder à la zone de simulation 3D."
+    it: [["Aggiungi lo Step di acquisizione della telecamera", "Crea un nuovo progetto e aggiungi lo Step \"Acquisisci immagini dalla telecamera\" o \"Acquisisci immagini dalla telecamera line-scan\", oppure seleziona lo Step in un progetto aperto. Quindi fai clic sul pulsante \"Seleziona fotocamera\" nel pannello Parametri Step per selezionare e connettere la telecamera."], ["Aggiungi Step \"Pianificazione del percorso\"", "Aggiungi lo Step \"Pianificazione del percorso\". Collega la porta di uscita Nuvola di punti colorata dello Step \"Acquisisci immagini dalla telecamera\" o la porta di uscita Nuvola di punti dello Step \"Acquisisci immagini dalla telecamera line-scan\" alla porta di ingresso Nuvola di punti di collisione dello Step \"Pianificazione del percorso\"."], ["Aggiungi Step \"Creazione rapida di pose\"", "Aggiungi lo Step \"Creazione rapida di pose\" e collega la porta di uscita Pose con la porta di ingresso Punti visione dello Step \"Pianificazione del percorso\"."], ["Accedi all'interfaccia di simulazione", "Fai clic su \"Configurazione guidata\" nei Parametri dello step dello step \"Pianificazione del percorso\" per accedere all'area di simulazione 3D."]]
+    pt: [["Adicione a etapa de aquisição da câmera", "Crie um novo projeto e adicione a etapa \"Capturar Imagens de Câmera\" ou \"Capturar imagens da câmera de varredura linear\", ou selecione uma etapa em um projeto aberto. Em seguida, clique no botão \"Selecionar câmera\" no painel Parâmetros da etapa para selecionar e conectar a câmera."], ["Adicionar Etapa \"Planej. de Cam.\"", "Adicione a etapa \"Planej. de Cam.\". Conecte a porta de saída Nuvem de pontos colorida da etapa \"Capturar Imagens de Câmera\" ou a porta de saída Nuvem de pontos da etapa \"Capturar imagens da câmera de varredura linear\" à porta de entrada Nuvem de pontos de colisão da etapa \"Planej. de Cam.\"."], ["Adicionar Etapa \"Criação rápida de poses\"", "Adicione a etapa \"Criação rápida de poses\" e conecte a porta de saída Poses à porta de entrada Pontos de visão da etapa \"Planej. de Cam.\"."], ["Entrar na interface de simulação", "Clique em \"Assistente de configuração\" em Parâmetros da etapa \"Planej. de Cam.\" para acessar a área de simulação 3D."]]
+    vi: [["Thêm Bước thu nhận ảnh từ camera", "Tạo dự án mới và thêm Bước \"Chụp ảnh từ camera\" hoặc \"Chụp ảnh bằng camera quét dòng\", hoặc chọn Bước trong dự án đang mở. Sau đó nhấp nút \"Chọn camera\" trong bảng Tham số Bước để chọn và kết nối camera."], ["Thêm Bước \"Lập kế hoạch đường dẫn\"", "Thêm Bước \"Lập kế hoạch đường dẫn\". Kết nối cổng đầu ra Đám mây điểm màu của Bước \"Chụp ảnh từ camera\" hoặc cổng đầu ra Đám mây điểm của Bước \"Chụp ảnh bằng camera quét dòng\" với cổng đầu vào Đám mây điểm va chạm của Bước \"Lập kế hoạch đường dẫn\"."], ["Thêm Bước \"Tạo nhanh tư thế\"", "Thêm Bước \"Tạo nhanh tư thế\" và kết nối cổng đầu ra Poses với cổng đầu vào Vision Points của Bước \"Lập kế hoạch đường dẫn\"."], ["Vào giao diện mô phỏng", "Nhấp vào \"Trình hướng dẫn cấu hình\" trong Tham số bước của bước \"Lập kế hoạch đường dẫn\" để vào khu vực mô phỏng 3D."]]
   accuracy.eth_operation_steps:
     zh:
       - |-
@@ -1491,6 +1749,9 @@ texts:
       - "1. Cliquez sur \"Ouvrir l'éditeur\" dans le panneau Paramètres d'étape de \"Planification du chemin\" pour accéder à l'interface de simulation.\n\n2. Synchronisez la pose du robot réel avec celle du robot simulé dans l'étape \"Planification du chemin\", afin que les poses du robot simulé dans la zone de simulation 3D et du robot réel soient les mêmes.\n\n3. Cliquez sur le bouton \"Simulate\" pour visualiser le nuage de points de scène contenant la carte de calibration. (Veuillez ignorer le message d'erreur après avoir cliqué sur \"Simulate\".)"
       - "1. Ajoutez un outil de fin aux ressources dans l'outil de planification de chemin.\n\n2. Vérifiez la visualisation de l'outil final dans la zone de simulation 3D et ajustez les paramètres pour faire coïncider le TCP avec un centre de cercle sur la carte de calibration (l'axe de pose doit coïncider avec la croix dans le cercle et le plan XOY doit être étroitement aligné avec le plan de calibration).\n\n3. Entrez un nom d'outil et cliquez sur OK pour terminer la création du TCP virtuel."
       - "1. Déplacez le vrai robot à l'aide du boîtier d'apprentissage vers d'autres positions dans l'espace de travail.\n\n2. Synchronisez la pose du robot réel avec celle du robot simulé dans l'étape \"Planification du chemin\", afin que les poses du robot simulé dans la zone de simulation 3D et du robot réel soient les mêmes.\n\n3. Cliquez sur le bouton \"Simulate\" pour obtenir le nouveau nuage de points de scène contenant la carte de calibration.\n\n4. Vérifiez si le TCP virtuel ajouté précédemment coïncide avec le centre du cercle sur la carte de calibration."
+    it: ["1. Fare clic su \"Apri l'editor\" nel pannello Parametri dello Step di \"Pianificazione del percorso\" per accedere all'interfaccia di simulazione.\n\n2. Sincronizzare la posa del robot reale con quella del robot simulato nello Step \"Pianificazione del percorso\", in modo che le pose del robot simulato nell'area di simulazione 3D e del robot reale siano identiche.\n\n3. Fare clic sul pulsante \"Simula\" per visualizzare la nuvola di punti della scena contenente la scheda di calibrazione. (Ignorare il messaggio di errore dopo aver fatto clic su \"Simula\".)", "1. Aggiungere un utensile terminale alle risorse nello strumento di pianificazione del percorso.\n\n2. Verificare la visualizzazione dell'utensile terminale nell'area di simulazione 3D e regolare i parametri affinché il TCP coincida con il centro di un cerchio sulla scheda di calibrazione (l'asse della posa deve coincidere con la croce nel cerchio e il piano XOY deve essere allineato al piano di calibrazione).\n\n3. Inserire il nome dell'utensile e fare clic su OK per completare la creazione del TCP virtuale.", "1. Spostare il robot reale utilizzando il teach pendant in altre posizioni nell'area di lavoro.\n\n2. Sincronizzare la posa del robot reale con quella del robot simulato nello Step \"Pianificazione del percorso\", in modo che le pose del robot simulato nell'area di simulazione 3D e del robot reale siano identiche.\n\n3. Fare clic sul pulsante \"Simula\" per ottenere la nuova nuvola di punti della scena contenente la scheda di calibrazione.\n\n4. Verificare se il TCP virtuale aggiunto in precedenza coincide con il centro del cerchio sulla scheda di calibrazione."]
+    pt: ["1. Clique em \"Abrir o editor\" no painel Parâmetros da etapa de \"Planej. de Cam.\" para entrar na interface de simulação.\n\n2. Sincronize a pose do robô real com a do robô simulado na etapa \"Planej. de Cam.\", para que as poses do robô simulado na área de simulação 3D e do robô real sejam as mesmas.\n\n3. Clique no botão \"Simular\" para visualizar a nuvem de pontos da cena contendo a placa de calibração. (Ignore a mensagem de erro exibida após clicar em \"Simular\".)", "1. Adicione uma ferramenta final aos recursos na ferramenta de planejamento de caminho.\n\n2. Verifique a visualização da ferramenta final na área de simulação 3D e ajuste os parâmetros para que o TCP coincida com o centro de um círculo na placa de calibração (os eixos da pose devem coincidir com a cruz no círculo e o plano XOY deve estar bem alinhado com o plano de calibração).\n\n3. Insira um nome para a ferramenta e clique em OK para concluir a criação do TCP virtual.", "1. Mova o robô real usando o teach pendant para outras posições no espaço de trabalho.\n\n2. Sincronize a pose do robô real com a do robô simulado na etapa \"Planej. de Cam.\", para que as poses do robô simulado na área de simulação 3D e do robô real sejam as mesmas.\n\n3. Clique no botão \"Simular\" para obter a nova nuvem de pontos da cena contendo a placa de calibração.\n\n4. Verifique se o TCP virtual adicionado anteriormente coincide com o centro do círculo na placa de calibração."]
+    vi: ["1. Nhấn \"Mở trình soạn thảo\" trong bảng Tham số Bước của \"Lập kế hoạch đường dẫn\" để vào giao diện mô phỏng.\n\n2. Đồng bộ tư thế của robot thực với robot mô phỏng trong Bước \"Lập kế hoạch đường dẫn\", để tư thế của robot mô phỏng trong vùng mô phỏng 3D và robot thực giống nhau.\n\n3. Nhấn nút \"Mô phỏng\" để trực quan hóa đám mây điểm cảnh có chứa bảng hiệu chuẩn. (Vui lòng bỏ qua thông báo lỗi sau khi nhấn \"Mô phỏng\".)", "1. Thêm công cụ đầu cuối vào tài nguyên trong công cụ lập kế hoạch đường đi.\n\n2. Kiểm tra trực quan hóa công cụ đầu cuối trong vùng mô phỏng 3D, và điều chỉnh tham số để TCP trùng với tâm vòng tròn trên bảng hiệu chuẩn (trục tư thế phải trùng với dấu thập trong vòng tròn và mặt phẳng XOY phải gần như trùng với mặt phẳng hiệu chuẩn).\n\n3. Nhập tên công cụ và nhấn OK để hoàn tất tạo TCP ảo.", "1. Di chuyển robot thực bằng bảng điều khiển dạy đến các vị trí khác trong không gian làm việc.\n\n2. Đồng bộ tư thế của robot thực với robot mô phỏng trong Bước \"Lập kế hoạch đường dẫn\", để tư thế của robot mô phỏng trong vùng mô phỏng 3D và robot thực giống nhau.\n\n3. Nhấn nút \"Mô phỏng\" để thu được đám mây điểm cảnh mới có chứa bảng hiệu chuẩn.\n\n4. Kiểm tra xem TCP ảo đã thêm trước đó có trùng với tâm vòng tròn trên bảng hiệu chuẩn hay không."]
   accuracy.eth_recommendations:
     zh:
       - 如果外参精度误差较大，请参考以下建议：
@@ -1513,6 +1774,9 @@ texts:
     fr:
       - "Si l’erreur des paramètres extrinsèques est inacceptable, veuillez vous référer aux recommandations suivantes :"
       - "1. La précision absolue du robot est le principal facteur influant sur la précision des paramètres extrinsèques. Veuillez vérifier la précision absolue du robot.\n2. Vous pouvez créer différents modèles de nuages de points à différentes positions ou piloter le robot pour enregistrer différents points de prise afin de compenser la précision absolue du robot."
+    it: ["Se l'errore dei parametri estrinseci non è accettabile, fare riferimento alle seguenti raccomandazioni:", "1. La precisione assoluta del robot è il fattore principale che influenza la precisione dei parametri estrinseci. Verificare la precisione assoluta del robot.\n2. È possibile creare diversi modelli di nuvola di punti in posizioni diverse o muovere il robot per registrare diversi punti di prelievo per compensare la precisione assoluta del robot."]
+    pt: ["Se o erro dos parâmetros extrínsecos for inaceitável, consulte as seguintes recomendações:", "1. A precisão absoluta do robô é o principal fator que influencia a precisão dos parâmetros extrínsecos. Verifique a precisão absoluta do robô.\n2. Você pode criar diferentes modelos de nuvem de pontos em diferentes posições ou mover o robô manualmente para registrar diferentes pontos de coleta, a fim de compensar a precisão absoluta do robô."]
+    vi: ["Nếu sai số tham số ngoại không thể chấp nhận, vui lòng tham khảo các khuyến nghị sau:", "1. Độ chính xác tuyệt đối của robot là yếu tố chính ảnh hưởng đến độ chính xác của tham số ngoại. Vui lòng kiểm tra độ chính xác tuyệt đối của robot.\n2. Bạn có thể tạo các mô hình đám mây điểm khác nhau ở các vị trí khác nhau hoặc di chuyển robot để ghi lại các điểm gắp khác nhau nhằm bù cho độ chính xác tuyệt đối của robot."]
   accuracy.pose_count_error:
     zh: 元素个数之和为7
     en: there are 7 elements
@@ -1522,6 +1786,9 @@ texts:
     de: "insgesamt 7 Elemente"
     es: "haya 7 elementos"
     fr: "il y a 7 éléments"
+    it: "ci siano 7 elementi"
+    pt: "haja 7 elementos"
+    vi: "có 7 phần tử"
   accuracy.pose_zero_error:
     zh: 接近于空值
     en: close to null
@@ -1531,6 +1798,9 @@ texts:
     de: "nahe Null"
     es: "cerca de cero"
     fr: "proches de zéro"
+    it: "prossimi a zero"
+    pt: "próximos de zero"
+    vi: "gần bằng không"
   accuracy.pose_norm_error:
     zh: 范数不接近1
     en: norm close to 1
@@ -1540,6 +1810,9 @@ texts:
     de: "Norm nahe 1"
     es: "norma cercana a 1"
     fr: "norme proche de 1"
+    it: "norma prossima a 1"
+    pt: "norma próxima de 1"
+    vi: "chuẩn gần bằng 1"
   accuracy.improvement_hint:
     zh: 改进提示
     en: Improvement tips
@@ -1549,6 +1822,9 @@ texts:
     de: "Verbesserungstipps:"
     es: "Consejos de mejora:"
     fr: "Conseils d'amélioration\u00a0:"
+    it: "Suggerimenti per il miglioramento"
+    pt: "Dicas de melhoria"
+    vi: "Mẹo cải thiện"
   accuracy.vis_013728.eih_yes:
     zh:
       - 点云质量提升
@@ -1582,6 +1858,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013728.eih_no:
     zh:
       - 机器人绝对精度检查
@@ -1627,6 +1906,9 @@ texts:
       - "Analyser l'erreur de paramètre extrinsèque"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Verifica accuratezza assoluta del robot", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Verificar robô precisão absoluta", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Kiểm tra độ chính xác tuyệt đối robot", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013728.workpiece_near:
     zh:
       - 相机内参检查
@@ -1654,6 +1936,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013728.workpiece_shift:
     zh:
       - 相机内参检查
@@ -1693,6 +1978,9 @@ texts:
       - "Améliorer la qualité du nuage de points"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Migliorare la qualità della nuvola di punti", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Melhorar nuvem de pontos quality", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Cải thiện chất lượng đám mây điểm", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013728.workpiece_rotate:
     zh:
       - 外参误差评估
@@ -1732,6 +2020,9 @@ texts:
       - "Vérifier la précision absolue du robot"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Analizza errore parametri estrinseci", "Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Analisar o erro dos parâmetros extrínsecos", "Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Phân tích sai số tham số ngoại", "Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013728.quality_yes:
     zh:
       - 视觉工程逻辑、参数调整
@@ -1759,6 +2050,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Améliorer la qualité du nuage de points"
       - "Vérifier les paramètres intrinsèques de la caméra"
+    it: ["Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera"]
+    pt: ["Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos"]
+    vi: ["Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera"]
   accuracy.vis_013728.quality_no:
     zh:
       - 点云质量提升
@@ -1786,6 +2080,9 @@ texts:
       - "Améliorer la qualité du nuage de points"
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Vérifier les paramètres intrinsèques de la caméra"
+    it: ["Migliorare la qualità della nuvola di punti", "Regola la logica o i parametri del progetto di visione", "Verifica parametri intrinseci della telecamera"]
+    pt: ["Melhorar nuvem de pontos quality", "Ajustar vision projeto logic ou parâmetros", "Verificar câmera parâmetros intrínsecos"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra tham số nội camera"]
   accuracy.vis_013729.eih_yes_quality_yes:
     zh:
       - 视觉工程逻辑、参数调整
@@ -1819,6 +2116,9 @@ texts:
       - "Améliorer la qualité du nuage de points"
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
+    it: ["Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot"]
+    pt: ["Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013729.eih_yes_quality_no:
     zh:
       - 点云质量提升
@@ -1852,6 +2152,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Regola la logica o i parametri del progetto di visione", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Ajustar vision projeto logic ou parâmetros", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013729.eih_no_quality_yes:
     zh:
       - 机器人绝对精度检查
@@ -1897,6 +2200,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Analyser l'erreur de paramètre extrinsèque"
       - "Vérifier la répétabilité du robot"
+    it: ["Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica ripetibilità del robot"]
+    pt: ["Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013729.eih_no_quality_no:
     zh:
       - 点云质量提升
@@ -1942,6 +2248,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Analyser l'erreur de paramètre extrinsèque"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013729.eih_yes_workpiece_near:
     zh:
       - 点云质量提升
@@ -1975,6 +2284,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013729.eih_yes_workpiece_shift:
     zh:
       - 相机内参检查
@@ -2014,6 +2326,9 @@ texts:
       - "Améliorer la qualité du nuage de points"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Migliorare la qualità della nuvola di punti", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Melhorar nuvem de pontos quality", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Cải thiện chất lượng đám mây điểm", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013729.eih_yes_workpiece_rotate:
     zh:
       - 外参误差评估
@@ -2059,6 +2374,9 @@ texts:
       - "Vérifier la précision absolue du robot"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Analizza errore parametri estrinseci", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Analisar o erro dos parâmetros extrínsecos", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Phân tích sai số tham số ngoại", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013729.eih_no_workpiece_near:
     zh:
       - 机器人绝对精度检查
@@ -2104,6 +2422,9 @@ texts:
       - "Analyser l'erreur de paramètre extrinsèque"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Verifica accuratezza assoluta del robot", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Verificar robô precisão absoluta", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Kiểm tra độ chính xác tuyệt đối robot", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013729.eih_no_workpiece_shift:
     zh:
       - 相机内参检查
@@ -2149,6 +2470,9 @@ texts:
       - "Analyser l'erreur de paramètre extrinsèque"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Migliorare la qualità della nuvola di punti", "Analizza errore parametri estrinseci", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Melhorar nuvem de pontos quality", "Analisar o erro dos parâmetros extrínsecos", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Cải thiện chất lượng đám mây điểm", "Phân tích sai số tham số ngoại", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013729.eih_no_workpiece_rotate:
     zh:
       - 外参误差评估
@@ -2194,6 +2518,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013729.workpiece_near_quality_yes:
     zh:
       - 视觉工程逻辑、参数调整
@@ -2227,6 +2554,9 @@ texts:
       - "Améliorer la qualité du nuage de points"
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
+    it: ["Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot"]
+    pt: ["Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013729.workpiece_shift_quality_yes:
     zh:
       - 相机内参检查
@@ -2266,6 +2596,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Améliorer la qualité du nuage de points"
       - "Vérifier la répétabilité du robot"
+    it: ["Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica ripetibilità del robot"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar a repetibilidade do robô"]
+    vi: ["Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013729.workpiece_rotate_quality_yes:
     zh:
       - 外参误差评估
@@ -2311,6 +2644,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la précision absolue du robot"
       - "Vérifier la répétabilité du robot"
+    it: ["Analizza errore parametri estrinseci", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Verifica ripetibilità del robot"]
+    pt: ["Analisar o erro dos parâmetros extrínsecos", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Verificar a repetibilidade do robô"]
+    vi: ["Phân tích sai số tham số ngoại", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013729.workpiece_near_quality_no:
     zh:
       - 点云质量提升
@@ -2344,6 +2680,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Regola la logica o i parametri del progetto di visione", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Ajustar vision projeto logic ou parâmetros", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013729.workpiece_shift_quality_no:
     zh:
       - 点云质量提升
@@ -2383,6 +2722,9 @@ texts:
       - "Vérifier la précision absolue du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013729.workpiece_rotate_quality_no:
     zh:
       - 点云质量提升
@@ -2428,6 +2770,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la précision absolue du robot"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Analizza errore parametri estrinseci", "Regola la logica o i parametri del progetto di visione", "Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Analisar o erro dos parâmetros extrínsecos", "Ajustar vision projeto logic ou parâmetros", "Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Phân tích sai số tham số ngoại", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_yes_near_quality_yes:
     zh:
       - 视觉工程逻辑、参数调整
@@ -2461,6 +2806,9 @@ texts:
       - "Améliorer la qualité du nuage de points"
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
+    it: ["Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot"]
+    pt: ["Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_yes_near_quality_no:
     zh:
       - 点云质量提升
@@ -2494,6 +2842,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Regola la logica o i parametri del progetto di visione", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Ajustar vision projeto logic ou parâmetros", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_no_near_quality_yes:
     zh:
       - 机器人绝对精度检查
@@ -2539,6 +2890,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Analyser l'erreur de paramètre extrinsèque"
       - "Vérifier la répétabilité du robot"
+    it: ["Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica ripetibilità del robot"]
+    pt: ["Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_no_near_quality_no:
     zh:
       - 点云质量提升
@@ -2584,6 +2938,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Analyser l'erreur de paramètre extrinsèque"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_yes_shift_quality_yes:
     zh:
       - 相机内参检查
@@ -2623,6 +2980,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Améliorer la qualité du nuage de points"
       - "Vérifier la répétabilité du robot"
+    it: ["Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica ripetibilità del robot"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar a repetibilidade do robô"]
+    vi: ["Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_yes_shift_quality_no:
     zh:
       - 点云质量提升
@@ -2662,6 +3022,9 @@ texts:
       - "Vérifier la précision absolue du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_no_shift_quality_yes:
     zh:
       - 相机内参检查
@@ -2707,6 +3070,9 @@ texts:
       - "Améliorer la qualité du nuage de points"
       - "Analyser l'erreur de paramètre extrinsèque"
       - "Vérifier la répétabilité du robot"
+    it: ["Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Analizza errore parametri estrinseci", "Verifica ripetibilità del robot"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Analisar o erro dos parâmetros extrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Phân tích sai số tham số ngoại", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_no_shift_quality_no:
     zh:
       - 点云质量提升
@@ -2752,6 +3118,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Analyser l'erreur de paramètre extrinsèque"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Analizza errore parametri estrinseci", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Analisar o erro dos parâmetros extrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Phân tích sai số tham số ngoại", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_yes_rotate_quality_yes:
     zh:
       - 外参误差评估
@@ -2797,6 +3166,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la précision absolue du robot"
       - "Vérifier la répétabilité du robot"
+    it: ["Analizza errore parametri estrinseci", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Verifica ripetibilità del robot"]
+    pt: ["Analisar o erro dos parâmetros extrínsecos", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Verificar a repetibilidade do robô"]
+    vi: ["Phân tích sai số tham số ngoại", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_yes_rotate_quality_no:
     zh:
       - 点云质量提升
@@ -2842,6 +3214,9 @@ texts:
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la précision absolue du robot"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Analizza errore parametri estrinseci", "Regola la logica o i parametri del progetto di visione", "Verifica parametri intrinseci della telecamera", "Verifica accuratezza assoluta del robot", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Analisar o erro dos parâmetros extrínsecos", "Ajustar vision projeto logic ou parâmetros", "Verificar câmera parâmetros intrínsecos", "Verificar robô precisão absoluta", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Phân tích sai số tham số ngoại", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra tham số nội camera", "Kiểm tra độ chính xác tuyệt đối robot", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_no_rotate_quality_yes:
     zh:
       - 外参误差评估
@@ -2887,6 +3262,9 @@ texts:
       - "Améliorer la qualité du nuage de points"
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
+    it: ["Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot"]
+    pt: ["Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_no_rotate_quality_no:
     zh:
       - 点云质量提升
@@ -2932,6 +3310,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Vérifier les paramètres intrinsèques de la caméra"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Verifica parametri intrinseci della telecamera", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Verificar câmera parâmetros intrínsecos", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra tham số nội camera", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.eih_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -2977,6 +3358,9 @@ texts:
       - "Améliorer la qualité du nuage de points"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Migliorare la qualità della nuvola di punti", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Melhorar nuvem de pontos quality", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Cải thiện chất lượng đám mây điểm", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013730.eih_no_shift_rotate:
     zh:
       - 相机内参检查
@@ -3022,6 +3406,9 @@ texts:
       - "Améliorer la qualité du nuage de points"
       - "Vérifier la répétabilité du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
+    it: ["Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Migliorare la qualità della nuvola di punti", "Verifica ripetibilità del robot", "Regola la logica o i parametri del progetto di visione"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Melhorar nuvem de pontos quality", "Verificar a repetibilidade do robô", "Ajustar vision projeto logic ou parâmetros"]
+    vi: ["Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Cải thiện chất lượng đám mây điểm", "Kiểm tra độ lặp lại robot", "Điều chỉnh logic hoặc tham số dự án thị giác"]
   accuracy.vis_013730.quality_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -3067,6 +3454,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Améliorer la qualité du nuage de points"
       - "Vérifier la répétabilité du robot"
+    it: ["Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica ripetibilità del robot"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar a repetibilidade do robô"]
+    vi: ["Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013730.quality_no_shift_rotate:
     zh:
       - 点云质量提升
@@ -3112,6 +3502,9 @@ texts:
       - "Vérifier la précision absolue du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013731.eih_yes_quality_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -3157,6 +3550,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Améliorer la qualité du nuage de points"
       - "Vérifier la répétabilité du robot"
+    it: ["Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica ripetibilità del robot"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar a repetibilidade do robô"]
+    vi: ["Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013731.eih_yes_quality_no_shift_rotate:
     zh:
       - 点云质量提升
@@ -3202,6 +3598,9 @@ texts:
       - "Vérifier la précision absolue du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013731.eih_no_quality_yes_shift_rotate:
     zh:
       - 相机内参检查
@@ -3247,6 +3646,9 @@ texts:
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Améliorer la qualité du nuage de points"
       - "Vérifier la répétabilité du robot"
+    it: ["Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Migliorare la qualità della nuvola di punti", "Verifica ripetibilità del robot"]
+    pt: ["Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Melhorar nuvem de pontos quality", "Verificar a repetibilidade do robô"]
+    vi: ["Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Cải thiện chất lượng đám mây điểm", "Kiểm tra độ lặp lại robot"]
   accuracy.vis_013731.eih_no_quality_no_shift_rotate:
     zh:
       - 点云质量提升
@@ -3292,6 +3694,9 @@ texts:
       - "Vérifier la précision absolue du robot"
       - "Ajuster la logique ou les paramètres du projet de vision"
       - "Vérifier la répétabilité du robot"
+    it: ["Migliorare la qualità della nuvola di punti", "Verifica parametri intrinseci della telecamera", "Analizza errore parametri estrinseci", "Verifica accuratezza assoluta del robot", "Regola la logica o i parametri del progetto di visione", "Verifica ripetibilità del robot"]
+    pt: ["Melhorar nuvem de pontos quality", "Verificar câmera parâmetros intrínsecos", "Analisar o erro dos parâmetros extrínsecos", "Verificar robô precisão absoluta", "Ajustar vision projeto logic ou parâmetros", "Verificar a repetibilidade do robô"]
+    vi: ["Cải thiện chất lượng đám mây điểm", "Kiểm tra tham số nội camera", "Phân tích sai số tham số ngoại", "Kiểm tra độ chính xác tuyệt đối robot", "Điều chỉnh logic hoặc tham số dự án thị giác", "Kiểm tra độ lặp lại robot"]
   light_source.menu.camera:
     zh: 相机助手(C)
     en: Camera(C)
@@ -3300,6 +3705,9 @@ texts:
     de: "Kamera(C)"
     es: "Cámara(C)"
     fr: "Caméra(C)"
+    it: "Fotocamera(C)"
+    pt: "Câmera(C)"
+    vi: "Camera(C)"
   light_source.menu.tool:
     zh: 光源管理
     en: Light Source Management
@@ -3308,6 +3716,9 @@ texts:
     de: "Lichtquellenverwaltung"
     es: "Gestión de fuentes de luz"
     fr: "Gestion des sources lumineuses"
+    it: "Gestione sorgente luminosa"
+    pt: "Gerenciamento de Fonte de Luz"
+    vi: "Quản lý nguồn sáng"
   light_source.window_title:
     zh: 光源管理
     en: Light Source Management
@@ -3316,6 +3727,9 @@ texts:
     de: "Lichtquellenverwaltung"
     es: "Gestión de fuentes de luz"
     fr: "Gestion des sources lumineuses"
+    it: "Gestione sorgente luminosa"
+    pt: "Gerenciamento de Fonte de Luz"
+    vi: "Quản lý nguồn sáng"
   light_source.add_window_title:
     zh: 添加设备
     en: Add a Device
@@ -3324,6 +3738,9 @@ texts:
     de: "Gerät hinzufügen"
     es: "Agregar un dispositivo"
     fr: "Add a Appareil"
+    it: "Aggiungi un dispositivo"
+    pt: "Adicionar dispositivo"
+    vi: "Thêm thiết bị"
   light_source.rename_window_title:
     zh: 重命名
     en: Rename
@@ -3332,6 +3749,9 @@ texts:
     de: "Umbenennen"
     es: "Cambiar nombre"
     fr: "Renommer"
+    it: "Rinomina"
+    pt: "Renomear"
+    vi: "Đổi tên"
   light_source.empty_device:
     zh: 暂无设备
     en: No device added yet
@@ -3340,6 +3760,9 @@ texts:
     de: "Kein Gerät hinzugefügt"
     es: "Aún no se ha agregado ningún dispositivo"
     fr: "Aucun appareil ajouté"
+    it: "Nessun dispositivo ancora aggiunto"
+    pt: "Nenhum disp. adicionado"
+    vi: "Chưa thêm thiết bị nào"
   light_source.empty_property:
     zh: 暂无内容
     en: No content yet
@@ -3348,6 +3771,9 @@ texts:
     de: "Kein Inhalt"
     es: "Sin contenido aún"
     fr: "Pas encore de contenu"
+    it: "Nessun contenuto"
+    pt: "Ainda não há conteúdo"
+    vi: "Chưa có nội dung"
   light_source.brand_label:
     zh: 设备品牌
     en: Device brand
@@ -3356,6 +3782,9 @@ texts:
     de: "Gerätemarke"
     es: "Marca del dispositivo"
     fr: "Marque d'appareil"
+    it: "Marca del dispositivo"
+    pt: "Marca do dispositivo"
+    vi: "Thương hiệu thiết bị"
   light_source.name_label:
     zh: 设备名称
     en: Device name
@@ -3364,6 +3793,9 @@ texts:
     de: "Gerätename"
     es: "Nombre del dispositivo"
     fr: "Nom de l'appareil"
+    it: "Nome del dispositivo"
+    pt: "Disp. nome"
+    vi: "Tên thiết bị"
   light_source.confirm:
     zh: 确认
     en: OK
@@ -3372,6 +3804,9 @@ texts:
     de: "OK"
     es: "Aceptar"
     fr: "OK"
+    it: "OK"
+    pt: "OK"
+    vi: "OK"
   light_source.cancel:
     zh: 取消
     en: Cancel
@@ -3380,6 +3815,9 @@ texts:
     de: "Abbrechen"
     es: "Cancelar"
     fr: "Annuler"
+    it: "Annulla"
+    pt: "Cancelar"
+    vi: "Hủy"
   light_source.menu.rename:
     zh: 重命名
     en: Rename
@@ -3388,6 +3826,9 @@ texts:
     de: "Umbenennen"
     es: "Cambiar nombre"
     fr: "Renommer"
+    it: "Rinomina"
+    pt: "Renomear"
+    vi: "Đổi tên"
   light_source.menu.delete:
     zh: 删除
     en: Delete
@@ -3396,6 +3837,9 @@ texts:
     de: "Löschen"
     es: "Eliminar"
     fr: "Supprimer"
+    it: "Elimina"
+    pt: "Excluir"
+    vi: "Xóa"
   # 2.2.3 西语界面的 StyledMessageBox 标准按钮仍暴露英文 UIA Name。
   message_dialog.yes:
     zh: 是(Y)
@@ -3405,6 +3849,9 @@ texts:
     de: "Ja"
     es: "Yes"
     fr: "Oui"
+    it: "Yes"
+    pt: "Yes"
+    vi: "Yes"
   light_source.delete_confirm:
     zh: 是(Y)
     en: "Yes"
@@ -3413,6 +3860,9 @@ texts:
     de: "Ja"
     es: "Yes"
     fr: "Oui"
+    it: "Sì"
+    pt: "Yes"
+    vi: "Yes"
   light_source.delete_cancel:
     zh: 否(N)
     en: "No"
@@ -3421,6 +3871,9 @@ texts:
     de: "Nein"
     es: "No"
     fr: "Non"
+    it: "No"
+    pt: "No"
+    vi: "No"
   light_source.delete_message:
     zh: 确定要删除所选设备吗？
     en: Are you sure you want to delete the selected device?
@@ -3429,6 +3882,9 @@ texts:
     de: "Möchten Sie das ausgewählte Gerät wirklich löschen?"
     es: "¿Está seguro de que desea eliminar el dispositivo seleccionado?"
     fr: "Etes-vous sur de vouloir supprimer l'appareil selectionne ?"
+    it: "Eliminare il dispositivo selezionato?"
+    pt: "Tem certeza você deseja excluir o selecionado dispositivo?"
+    vi: "Bạn có chắc muốn xóa thiết bị đã chọn không?"
   light_source.max_message:
     zh: 支持添加最多16个光源设备。
     en: Supports adding up to 16 light source devices.
@@ -3437,6 +3893,9 @@ texts:
     de: "Es können bis zu 16 Lichtquellengeräte hinzugefügt werden."
     es: "Admite agregar hasta 16 dispositivos de fuente de luz."
     fr: "Permet d’ajouter jusqu’à 16 dispositifs d’éclairage."
+    it: "Supporta l'aggiunta di un massimo di 16 dispositivi sorgente luminosa."
+    pt: "Suporta adicionar até 16 dispositivos de fonte de luz."
+    vi: "Hỗ trợ thêm tối đa 16 thiết bị nguồn sáng."
   light_source.max_confirm_prefix:
     zh: 确定
     en: Ok
@@ -3445,6 +3904,9 @@ texts:
     de: "OK"
     es: "Aceptar"
     fr: "Ok"
+    it: "OK"
+    pt: "Ok"
+    vi: "OK"
   light_source.name_exists:
     zh: 名称已存在。
     en: Name already exists.
@@ -3453,6 +3915,9 @@ texts:
     de: "Name existiert bereits."
     es: "El nombre ya existe."
     fr: "Le nom existe deja."
+    it: "Nome già esistente."
+    pt: "Nome já existe."
+    vi: "Tên đã tồn tại."
   light_source.name_empty:
     zh: 名称不得为空。
     en: Name cannot be empty.
@@ -3461,6 +3926,9 @@ texts:
     de: "Der Name darf nicht leer sein."
     es: "El nombre no puede estar vacío."
     fr: "Le nom ne peut pas etre vide."
+    it: "Il nome non può essere vuoto."
+    pt: "Nome não pode ser vazio."
+    vi: "Tên không thể trống."
   light_source.name_too_long:
     zh: 名称不得超过30个字符。
     en: The name length must not exceed 30 characters.
@@ -3470,6 +3938,9 @@ texts:
     de: "Die Länge des Namens darf 30 Zeichen nicht überschreiten."
     es: "La longitud del nombre no debe superar los 30 caracteres."
     fr: "La longueur du nom ne doit pas depasser 30 caracteres."
+    it: "La lunghezza del nome non deve superare 30 caratteri."
+    pt: "O nome comprimento não deve exceder 30 caracteres."
+    vi: "Độ dài tên không được vượt quá 30 ký tự."
   main.new_solution:
     zh: 新建方案
     en: New Solution
@@ -3478,6 +3949,9 @@ texts:
     de: "Neue Lösung"
     es: "Nueva solución"
     fr: "Nouvelle solution"
+    it: "Nuova soluzione"
+    pt: "Novo Solução"
+    vi: "Giải pháp mới"
   main.new_solution_button:
     zh: 新建方案
     en: New solution
@@ -3486,6 +3960,9 @@ texts:
     de: "Neu Lösung"
     es: "Nuevo solución"
     fr: "Nouveau solution"
+    it: "Nuovo soluzione"
+    pt: "Novo solução"
+    vi: "Tạo mới giải pháp"
   main.project_list:
     zh: 工程列表
     en: Project List
@@ -3494,6 +3971,9 @@ texts:
     de: "Projektliste"
     es: "Lista de proyectos"
     fr: "Liste des projets"
+    it: "Elenco progetti"
+    pt: "Projeto Lista"
+    vi: "Danh sách dự án"
   project_list.menu.new_project:
     zh: 新建工程
     en: New Project
@@ -3502,6 +3982,9 @@ texts:
     de: "Neues Projekt"
     es: "Nuevo proyecto"
     fr: "Nouveau projet"
+    it: "Nuovo progetto"
+    pt: "Novo Projeto"
+    vi: "Dự án mới"
   project_list.menu.close_solution:
     zh: 关闭方案
     en: Close Solution
@@ -3510,6 +3993,9 @@ texts:
     de: "Lösung schließen"
     es: "Cerrar solución"
     fr: "Fermer la solution"
+    it: "Chiudi soluzione"
+    pt: "Fechar Solução"
+    vi: "Đóng giải pháp"
   project_list.menu.open_solution_folder:
     zh: 打开方案文件夹
     en: Open Solution in Explorer
@@ -3518,6 +4004,9 @@ texts:
     de: "Lösung im Explorer öffnen"
     es: "Abrir solución en el explorador"
     fr: "Ouvrir la solution dans l'Explorateur"
+    it: "Apri soluzione in Esplora risorse"
+    pt: "Abrir solução no Explorador"
+    vi: "Mở giải pháp trong Explorer"
   project_list.menu.autoload:
     zh: 自动加载当前方案
     en: Autoload Solution
@@ -3526,6 +4015,9 @@ texts:
     de: "Lösung automatisch laden"
     es: "Carga automática de la solución"
     fr: "Solution de chargement automatique"
+    it: "Caricamento automatico soluzione"
+    pt: "Carregar solução automaticamente"
+    vi: "Tự động tải giải pháp"
   project_list.menu.rename_solution:
     zh: 重命名方案
     en: Rename Solution
@@ -3534,6 +4026,9 @@ texts:
     de: "Lösung umbenennen"
     es: "Cambiar nombre de la solución"
     fr: "Renommer la solution"
+    it: "Rinomina soluzione"
+    pt: "Renomear Solução"
+    vi: "Đổi tên giải pháp"
   project_list.menu.access_control:
     zh: 管理方案权限
     en: Solution Access Control
@@ -3542,6 +4037,9 @@ texts:
     de: "Zugriffssteuerung für Lösung"
     es: "Control de acceso a la solución"
     fr: "Contrôle d'accès aux solutions"
+    it: "Controllo accesso alla soluzione"
+    pt: "Controle de acesso à solução"
+    vi: "Kiểm soát truy cập giải pháp"
   project_list.menu.backup:
     zh: 备份方案
     en: Back up Solution
@@ -3550,6 +4048,9 @@ texts:
     de: "Lösung sichern"
     es: "Respaldar solución"
     fr: "Solution de sauvegarde"
+    it: "Backup soluzione"
+    pt: "Voltar up Solução"
+    vi: "Sao lưu giải pháp"
   project_list.menu.reset_project_ids:
     zh: 重置工程编号
     en: Reset Project IDs
@@ -3558,6 +4059,9 @@ texts:
     de: "Projekt-IDs zurücksetzen"
     es: "Restablecer IDs de proyecto"
     fr: "Réinitialiser les ID de projet"
+    it: "Ripristina ID progetto"
+    pt: "Redefinir IDs dos projetos"
+    vi: "Đặt lại ID dự án"
   solution.unsaved.temporary:
     zh: 方案存储在临时目录
     en: The solution is stored in a temporary directory. Do you want to save all the changes made to the solution and then close?
@@ -3566,6 +4070,9 @@ texts:
     de: "Die Lösung ist in einem temporären Verzeichnis gespeichert. Möchten Sie alle an der Lösung vorgenommenen Änderungen speichern und dann schließen?"
     es: "La solución se almacena en un directorio temporal. ¿Desea guardar todos los cambios realizados en la solución y luego cerrar?"
     fr: "La solution est stockée dans un répertoire temporaire. Voulez-vous enregistrer toutes les modifications apportées à la solution puis fermer\u00a0?"
+    it: "La soluzione è memorizzata in una directory temporanea. Salvare tutte le modifiche apportate alla soluzione e poi chiudere?"
+    pt: "A solução está armazenada em um diretório temporário. Deseja salvar todas as alterações feitas na solução e depois fechá-la?"
+    vi: "Giải pháp được lưu trong thư mục tạm thời. Bạn có muốn lưu tất cả thay đổi đã thực hiện cho giải pháp rồi đóng không?"
   solution.unsaved.saved:
     zh: 未保存对工程所作的更改
     en: "Changes to the project(s) unsaved. Do you want to save all the changes made to the solution?"
@@ -3574,6 +4081,10 @@ texts:
     de: "Änderungen am Projekt/den Projekten sind nicht gespeichert. Möchten Sie alle an der Lösung vorgenommenen Änderungen speichern?"
     es: "Cambios en los proyectos sin guardar. ¿Desea guardar todos los cambios realizados en la solución?"
     fr: "Modifications apportées au(x) projet(s) non enregistrées. Voulez-vous enregistrer toutes les modifications apportées à la solution\u00a0?"
+    it: "Modifiche ai progetti non salvate. Salvare tutte le modifiche apportate alla soluzione?"
+    pt: "Há alterações não salvas nos projetos. Deseja salvar todas as alterações feitas na solução?"
+    vi: "Thay đổi dự án chưa lưu. Bạn có muốn lưu tất cả thay đổi đã thực hiện cho giải pháp không?"
+  # 意大利语、葡萄牙语和越南语临时方案弹窗的正文已本地化，三个标准按钮的 UIA Name 仍为英文。
   solution.unsaved.save:
     zh: 保存
     en: Save
@@ -3582,6 +4093,9 @@ texts:
     de: "Speichern"
     es: "Save"
     fr: "Enregistrer"
+    it: "Save"
+    pt: "Save"
+    vi: "Save"
   solution.unsaved.cancel:
     zh: 取消
     en: Cancel
@@ -3590,6 +4104,9 @@ texts:
     de: "Abbrechen"
     es: "Cancel"
     fr: "Annuler"
+    it: "Cancel"
+    pt: "Cancel"
+    vi: "Cancel"
   solution.unsaved.discard:
     zh: 丢弃
     en: Discard
@@ -3598,6 +4115,9 @@ texts:
     de: "Verwerfen"
     es: "Discard"
     fr: "Ne pas tenir compte"
+    it: "Discard"
+    pt: "Discard"
+    vi: "Discard"
   global_variables.menu:
     zh: 全局变量管理器
     en: Global Variable Management
@@ -3606,6 +4126,9 @@ texts:
     de: "Globale Variablenverwaltung"
     es: "Gestión de variables globales"
     fr: "Gestion globale des variables"
+    it: "Gestione variabili globali"
+    pt: "Global Variável Gerenciamento"
+    vi: "Quản lý biến toàn cục"
   global_variables.window_title:
     zh: 全局变量管理器
     en: Global Variable Management
@@ -3614,6 +4137,9 @@ texts:
     de: "Globale Variablenverwaltung"
     es: "Gestión de variables globales"
     fr: "Gestion globale des variables"
+    it: "Gestione variabili globali"
+    pt: "Global Variável Gerenciamento"
+    vi: "Quản lý biến toàn cục"
   global_variables.reset:
     zh: 重置变量编号
     en: Reset variable IDs
@@ -3622,6 +4148,9 @@ texts:
     de: "Variable-IDs zurücksetzen"
     es: "Restablecer IDs de variables"
     fr: "Réinitialiser les ID de variables"
+    it: "Reimposta ID variabili"
+    pt: "Redefinir IDs das variáveis"
+    vi: "Đặt lại ID biến"
   global_variables.add:
     zh: 添加变量
     en: Add a variable
@@ -3630,6 +4159,9 @@ texts:
     de: "Variable hinzufügen"
     es: "Agregar una variable"
     fr: "Ajouter une variable"
+    it: "Aggiungi una variabile"
+    pt: "Adicionar variável"
+    vi: "Thêm biến"
   global_variables.default_mode:
     zh: 单次结果
     en: Single result
@@ -3638,6 +4170,9 @@ texts:
     de: "Einzelnes Ergebnis"
     es: "Resultado único"
     fr: "Résultat unique"
+    it: "Risultato singolo"
+    pt: "Único resultado"
+    vi: "Kết quả đơn"
   global_variables.default_type:
     zh: 跟随数据流
     en: Matches data flow
@@ -3646,6 +4181,20 @@ texts:
     de: "Entspricht dem Datenfluss"
     es: "Coincide con el flujo de datos"
     fr: "Correspond au flux de données"
+    it: "Corrisponde al flusso dati"
+    pt: "Segue o fluxo de dados"
+    vi: "Khớp luồng dữ liệu"
+  global_variables.initial_na:
+    zh: "N/A"
+    en: "N/A"
+    ja: "N/A"
+    ko: "N/A"
+    de: "N/A"
+    es: "N/D"
+    fr: "N/D"
+    it: "N/D"
+    pt: "N/Um"
+    vi: "N/A"
   global_variables.select_step_and_parameters:
     zh: 选择步骤和参数
     en: Select Step and Parameters
@@ -3654,6 +4203,9 @@ texts:
     de: "Wählen Sie Schritt und Parameter aus"
     es: "Seleccionar paso y parámetros"
     fr: "Sélectionnez l'étape et les paramètres"
+    it: "Seleziona Step e parametri"
+    pt: "Selecionar Etapa e Parâmetros"
+    vi: "Chọn Bước và tham số"
   global_variables.delete_prefix:
     zh: 确定要删除全局变量
     en: Are you sure you want to delete global variable
@@ -3662,6 +4214,9 @@ texts:
     de: "Sind Sie sicher, dass Sie die globale Variable"
     es: "¿Está seguro de que desea eliminar la variable global"
     fr: "Êtes-vous sûr de vouloir supprimer la variable globale"
+    it: "Eliminare la variabile globale"
+    pt: "Tem certeza você deseja excluir global variable"
+    vi: "Bạn có chắc muốn xóa biến toàn cục"
   main.step_library:
     zh: 步骤库
     en: Step Library
@@ -3670,6 +4225,9 @@ texts:
     de: "Schrittbibliothek"
     es: "Biblioteca de pasos"
     fr: "Bibliothèque d'étapes"
+    it: "Libreria Step"
+    pt: "Biblioteca de etapas"
+    vi: "Thư viện Step"
   main.step_parameters:
     zh: 步骤参数
     en: Step Parameters
@@ -3678,6 +4236,9 @@ texts:
     de: "Schrittparameter"
     es: "Parámetros del paso"
     fr: "Paramètres d'étape"
+    it: "Parametri Step"
+    pt: "Parâmetros da Etapa"
+    vi: "Tham số bước"
   main.graphical_workspace:
     zh: 工程编辑区
     en: Graphical Programming Workspace
@@ -3686,6 +4247,9 @@ texts:
     de: "Grafischer Programmierarbeitsbereich"
     es: "Espacio de trabajo de programación gráfica"
     fr: "Espace de programmation graphique"
+    it: "Area di lavoro programmazione grafica"
+    pt: "Área de programação gráfica"
+    vi: "Không gian làm việc lập trình đồ họa"
   main.default_project:
     zh: 工程1
     en: Project1
@@ -3694,6 +4258,9 @@ texts:
     de: "Projekt1"
     es: "Proyecto1"
     fr: "Projet1"
+    it: "Progetto1"
+    pt: "Projeto1"
+    vi: "Dự án1"
   welcome.window_title:
     zh: 欢迎使用Mech-Vision
     en: Welcome to Mech-Vision
@@ -3702,6 +4269,9 @@ texts:
     de: "Willkommen bei Mech-Vision"
     es: "Bienvenido a Mech-Vision"
     fr: "Bienvenue à Mech-Vision"
+    it: "Benvenuto in Mech-Vision"
+    pt: "Bem-vindo ao Mech-Vision"
+    vi: "Chào mừng đến Mech-Vision"
   welcome.project_version_warning:
     zh: "软件版本不匹配"
     en: "Software Version Mismatch"
@@ -3710,6 +4280,9 @@ texts:
     de: "Softwareversion stimmt nicht überein"
     es: "Incompatibilidad de versión de software"
     fr: "Incompatibilité de version du logiciel"
+    it: "Versione del software non corrispondente"
+    pt: "Incompatibilidade de versão do software"
+    vi: "Không khớp phiên bản phần mềm"
   welcome.project_loaded_warning:
     zh: "工程加载成功，但需注意警告"
     en: "The project was successfully loaded, but please pay attention to the warnings"
@@ -3718,6 +4291,9 @@ texts:
     de: "Das Projekt wurde erfolgreich geladen, beachten Sie jedoch die Warnungen"
     es: "El proyecto se cargó correctamente, pero tenga en cuenta las advertencias"
     fr: "Le projet a été chargé avec succès, mais veuillez prêter attention aux avertissements"
+    it: "Il progetto è stato caricato con successo, ma prestare attenzione agli avvisi"
+    pt: "O projeto foi carregado com sucesso, mas preste atenção aos avisos"
+    vi: "Dự án đã được tải thành công, nhưng vui lòng chú ý các cảnh báo"
   welcome.solution:
     zh: 方案
     en: Solution
@@ -3726,6 +4302,9 @@ texts:
     de: "Lösung"
     es: "Solución"
     fr: "Solution"
+    it: "Soluzione"
+    pt: "Solução"
+    vi: "Giải pháp"
   welcome.project:
     zh: 工程
     en: Project
@@ -3734,6 +4313,9 @@ texts:
     de: "Projekt"
     es: "Proyecto"
     fr: "Projet"
+    it: "Progetto"
+    pt: "Projeto"
+    vi: "Dự án"
   welcome.library_title:
     zh: 案例库
     en: Solution Library
@@ -3742,6 +4324,9 @@ texts:
     de: "Lösungsbibliothek"
     es: "Biblioteca de soluciones"
     fr: "Bibliothèque de solutions"
+    it: "Libreria soluzioni"
+    pt: "Biblioteca de soluções"
+    vi: "Thư viện giải pháp"
   welcome.open_solution:
     zh: 打开方案
     en: Open solution
@@ -3750,6 +4335,9 @@ texts:
     de: "Lösung öffnen"
     es: "Abrir solución"
     fr: "Solution ouverte"
+    it: "Apri soluzione"
+    pt: "Abrir solução"
+    vi: "Mở giải pháp"
   welcome.open_project:
     zh: 打开工程
     en: Open project
@@ -3758,6 +4346,9 @@ texts:
     de: "Projekt öffnen"
     es: "Abrir proyecto"
     fr: "Projet ouvert"
+    it: "Apri progetto"
+    pt: "Abrir projeto"
+    vi: "Mở dự án"
   welcome.open_solution_dialog:
     zh: 打开方案
     en: Open Solution
@@ -3766,6 +4357,9 @@ texts:
     de: "Lösung öffnen"
     es: "Abrir solución"
     fr: "Solution ouverte"
+    it: "Apri soluzione"
+    pt: "Abrir Solução"
+    vi: "Mở giải pháp"
   welcome.open_project_dialog:
     zh: 打开工程
     en: Open Project
@@ -3774,6 +4368,9 @@ texts:
     de: "Projekt öffnen"
     es: "Abrir proyecto"
     fr: "Projet ouvert"
+    it: "Apri progetto"
+    pt: "Abrir Projeto"
+    vi: "Mở dự án"
   welcome.save_to_dialog:
     zh: 保存至
     en: Save To
@@ -3782,6 +4379,9 @@ texts:
     de: "Speichern unter"
     es: "Guardar en"
     fr: "Enregistrer dans"
+    it: "Salva in"
+    pt: "Salvar Para"
+    vi: "Lưu vào"
   welcome.toolbar_library:
     zh: 从案例库新建
     en: Create from Solution Library
@@ -3790,6 +4390,9 @@ texts:
     de: "Aus Lösungsbibliothek erstellen"
     es: "Crear desde la biblioteca de soluciones"
     fr: "Créer à partir de la bibliothèque de solutions"
+    it: "Crea dalla libreria soluzioni"
+    pt: "Criar a partir da biblioteca de soluções"
+    vi: "Tạo từ thư viện giải pháp"
   welcome.create_from_library:
     zh: 从案例库新建
     en: "Create from \nsolution library"
@@ -3798,6 +4401,9 @@ texts:
     de: "Aus \nLösungsbibliothek \nerstellen"
     es: "Crear desde la \nbiblioteca de \nsoluciones"
     fr: "Créer à partir de la \nbibliothèque de \nsolutions"
+    it: "Crea dalla libreria \nsoluzioni"
+    pt: "Criar a partir da \nbiblioteca de \nsoluções"
+    vi: "Tạo từ thư viện giải \npháp"
   # 德语、西班牙语和法语 Mech-Vision 在中文 Windows 中使用系统文件夹对话框，以下三项为系统控件文案。
   welcome.select_folder:
     zh: 选择文件夹
@@ -3807,6 +4413,9 @@ texts:
     de: "选择文件夹"
     es: "选择文件夹"
     fr: "选择文件夹"
+    it: "选择文件夹"
+    pt: "选择文件夹"
+    vi: "选择文件夹"
   welcome.folder_type:
     zh: 文件夹
     en: 文件夹
@@ -3815,6 +4424,9 @@ texts:
     de: "文件夹"
     es: "文件夹"
     fr: "文件夹"
+    it: "文件夹"
+    pt: "文件夹"
+    vi: "文件夹"
   welcome.invalid_folder:
     zh: 文件夹名无效
     en: 文件夹名无效
@@ -3823,6 +4435,9 @@ texts:
     de: "文件夹名无效"
     es: "文件夹名无效"
     fr: "文件夹名无效"
+    it: "文件夹名无效"
+    pt: "文件夹名无效"
+    vi: "文件夹名无效"
   welcome.invalid_solution:
     zh: 无效方案文件夹
     en: Not a valid solution folder.
@@ -3831,6 +4446,9 @@ texts:
     de: "Kein gültiger Lösungsordner."
     es: "No es una carpeta de solución válida."
     fr: "Il ne s'agit pas d'un dossier de solution valide."
+    it: "La cartella non è una cartella di soluzione valida."
+    pt: "Not um válido solução pasta."
+    vi: "Không phải thư mục giải pháp hợp lệ."
   welcome.download_confirm:
     zh: 确定
     en: Confirm
@@ -3839,6 +4457,9 @@ texts:
     de: "Bestätigen"
     es: "Confirmar"
     fr: "Confirmer"
+    it: "Conferma"
+    pt: "Confirmar"
+    vi: "Xác nhận"
   welcome.download_cancel:
     zh: 取消
     en: Cancel
@@ -3847,6 +4468,9 @@ texts:
     de: "Abbrechen"
     es: "Cancelar"
     fr: "Annuler"
+    it: "Annulla"
+    pt: "Cancelar"
+    vi: "Hủy"
   welcome.download_message:
     zh: 即将从网络服务器更新资源信息，请确保网络连接通畅
     en: The resource information will be updated from the web server. Please ensure the network is connected.
@@ -3855,6 +4479,9 @@ texts:
     de: "Die Ressourceninformationen werden vom Webserver aktualisiert. Bitte stellen Sie die Netzwerkverbindung sicher."
     es: "La información de recursos se actualizará desde el servidor web. Asegúrese de que la red esté conectada."
     fr: "Les informations sur les ressources seront mises à jour à partir du serveur Web. Veuillez vous assurer que le réseau est connecté."
+    it: "Le informazioni sulle risorse verranno aggiornate dal server web. Assicurarsi che la rete sia connessa."
+    pt: "As informações dos recursos serão atualizadas a partir do servidor web. Certifique-se de que a rede esteja conectada."
+    vi: "Thông tin tài nguyên sẽ được cập nhật từ máy chủ web. Vui lòng đảm bảo mạng được kết nối."
   welcome.library_up_to_date:
     zh: "当前已是最新案例库资源"
     en: "The solution library resources are up to date."
@@ -3863,6 +4490,9 @@ texts:
     de: "Die Ressourcen der Lösungsbibliothek sind aktuell."
     es: "Los recursos de la biblioteca de soluciones están actualizados."
     fr: "Les ressources de la bibliothèque de solutions sont à jour."
+    it: "Le risorse della libreria soluzioni sono aggiornate."
+    pt: "Os recursos da biblioteca de soluções estão atualizados."
+    vi: "Tài nguyên thư viện giải pháp đã cập nhật."
   welcome.category.application:
     zh: 应用模板
     en: Application templates
@@ -3871,6 +4501,9 @@ texts:
     de: "Anwendungsvorlagen"
     es: "Plantillas de aplicación"
     fr: "Modèles d’application"
+    it: "Modelli applicativi"
+    pt: "Modelos de aplicação"
+    vi: "Mẫu ứng dụng"
   welcome.category.hands_on:
     zh: 教学示例
     en: Hands-on examples
@@ -3879,6 +4512,9 @@ texts:
     de: "Praxisbeispiele"
     es: "Ejemplos prácticos"
     fr: "Exemples pratiques"
+    it: "Esempi pratici"
+    pt: "Exemplos práticos"
+    vi: "Ví dụ thực hành"
   welcome.category.typical:
     zh: 典型案例
     en: Typical cases
@@ -3887,6 +4523,9 @@ texts:
     de: "Typische Anwendungsfälle"
     es: "Casos típicos"
     fr: "Cas typiques"
+    it: "Casi tipici"
+    pt: "Casos típicos"
+    vi: "Trường hợp điển hình"
   welcome.sub.preprocessing:
     zh: 预处理
     en: Preprocessing
@@ -3895,6 +4534,9 @@ texts:
     de: "Vorverarbeitung"
     es: "Preprocesamiento"
     fr: "Prétraitement"
+    it: "Pre-elaborazione"
+    pt: "Pré-processamento"
+    vi: "Tiền xử lý"
   welcome.sub.locating_3d:
     zh: 3D定位
     en: 3D locating
@@ -3903,6 +4545,9 @@ texts:
     de: "3D-Lokalisierung"
     es: "Localización 3D"
     fr: "Localisation 3D"
+    it: "Localizzazione 3D"
+    pt: "Localização 3D"
+    vi: "Định vị 3D"
   welcome.sub.ordered_pick:
     zh: 有序工件拣选
     en: Neatly-arranged part picking
@@ -3911,6 +4556,9 @@ texts:
     de: "Entnahme ordentlich angeordneter Bauteile"
     es: "Recogida de piezas ordenadas"
     fr: "Préhension de pièces rangées"
+    it: "Prelievo di pezzi disposti ordinatamente"
+    pt: "Picking de peças dispostas de forma ordenada"
+    vi: "Gắp chi tiết xếp gọn gàng"
   welcome.headers.solution:
     zh:
       - 名称
@@ -3937,6 +4585,9 @@ texts:
       - "Nom"
       - "Heure modifiée"
       - "Ouvrir dans l'explorateur"
+    it: ["Nome", "Data di modifica", "Apri in Esplora risorse"]
+    pt: ["Nome", "Data de modificação", "Abrir no explorador"]
+    vi: ["Tên", "Thời gian sửa đổi", "Mở trong trình khám phá"]
   welcome.headers.project:
     zh:
       - 名称
@@ -3969,6 +4620,9 @@ texts:
       - "Version"
       - "Heure modifiée"
       - "Ouvrir dans l'explorateur"
+    it: ["Nome", "Versione", "Data di modifica", "Apri in Esplora risorse"]
+    pt: ["Nome", "Versão", "Data de modificação", "Abrir no explorador"]
+    vi: ["Tên", "Phiên bản", "Thời gian sửa đổi", "Mở trong trình khám phá"]
   welcome.subgroups.hands_on:
     zh:
       - 预处理
@@ -4035,6 +4689,9 @@ texts:
       - "Jugement logique"
       - "Fonctionnalité"
       - "Autres"
+    it: ["Pre-elaborazione", "Localizzazione 3D", "Localizzazione 2D", "Deep learning", "Regolazione della posa 3D", "Pianificazione delle traiettorie", "Prevenzione degli errori e filtraggio", "Valutazione logica", "Funzionalità", "Altro"]
+    pt: ["Pré-processamento", "Localização 3D", "Localização 2D", "Aprendizado profundo", "Ajuste de pose 3D", "Planejamento de trajetórias", "Prevenção de erros e filtragem", "Avaliação lógica", "Funcionalidade", "Outros"]
+    vi: ["Tiền xử lý", "Định vị 3D", "Định vị 2D", "Học sâu", "Điều chỉnh tư thế 3D", "Lập kế hoạch đường đi", "Ngăn ngừa lỗi và lọc", "Phán đoán logic", "Tính năng", "Khác"]
   welcome.subgroups.typical:
     zh:
       - 有序工件拣选
@@ -4073,6 +4730,9 @@ texts:
       - "Localisation et assemblage"
       - "Palettisation et dépalettisation"
       - "Autres"
+    it: ["Prelievo di pezzi disposti ordinatamente", "Prelievo di pezzi alla rinfusa", "Localizzazione e assemblaggio", "Palettizzazione e depalettizzazione", "Altro"]
+    pt: ["Picking de peças dispostas de forma ordenada", "Picking de peças empilhadas aleatoriamente", "Localização e montagem", "Paletização e despaletização", "Outros"]
+    vi: ["Gắp chi tiết xếp gọn gàng", "Gắp chi tiết xếp chồng ngẫu nhiên", "Định vị và lắp ráp", "Xếp pallet và dỡ pallet", "Khác"]
   deep_learning.menu:
     zh: 深度学习(D)
     en: Deep Learning(D)
@@ -4081,6 +4741,9 @@ texts:
     de: "Deep Learning(D)"
     es: "Aprendizaje profundo (D)"
     fr: "Deep Learning(D)"
+    it: "Deep Learning(D)"
+    pt: "Aprendizado Profundo(D)"
+    vi: "Học sâu(D)"
   deep_learning.tool:
     zh: 深度学习模型包管理工具
     en: Deep Learning Model Package Management Tool
@@ -4089,6 +4752,9 @@ texts:
     de: "Deep-Learning-Modellpaketverwaltungstool"
     es: "Herramienta de gestión de paquetes de modelo de aprendizaje profundo"
     fr: "Outil de gestion des packages de modèles d'apprentissage profond"
+    it: "Strumento di gestione pacchetti modello deep learning"
+    pt: "Aprendizado Profundo Pacote de Modelo Gerenciamento Ferram."
+    vi: "Công cụ quản lý gói mô hình học sâu"
   deep_learning.window_title:
     zh: 深度学习模型包管理
     en: Deep Learning Model Package Management
@@ -4097,6 +4763,9 @@ texts:
     de: "Paketverwaltung für Deep-Learning-Modelle"
     es: "Gestión de paquetes de modelo de aprendizaje profundo"
     fr: "Gestion des paquets de modèles de Deep Learning"
+    it: "Gestione pacchetti modello deep learning"
+    pt: "Aprendizado Profundo Pacote de Modelo Gerenciamento"
+    vi: "Quản lý gói mô hình học sâu"
   deep_learning.step:
     zh: 深度学习模型包推理
     en: Deep Learning Model Package Inference
@@ -4105,6 +4774,9 @@ texts:
     de: "Inferenz von Deep-Learning-Modellpaketen"
     es: "Inferencia de paquete de modelo de aprendizaje profundo"
     fr: "Inférence du package de modèle d’apprentissage profond"
+    it: "Inferenza pacchetto modello deep learning"
+    pt: "Aprendizado Profundo Pacote de Modelo Inferência"
+    vi: "Suy luận gói mô hình học sâu"
   deep_learning.parameter:
     zh: 模型包管理工具
     en: Model Manager Tool
@@ -4113,6 +4785,9 @@ texts:
     de: "Modellverwaltungstool"
     es: "Herramienta de gestión de modelos"
     fr: "Outil de gestion de modèles"
+    it: "Strumento gestione modelli"
+    pt: "Ferramenta de gerenciamento de pacotes de modelo"
+    vi: "Công cụ quản lý mô hình"
   deep_learning.file_dialog:
     zh: 选择文件
     en: Select Files
@@ -4121,6 +4796,9 @@ texts:
     de: "Wählen Sie Dateien aus"
     es: "Seleccionar archivos"
     fr: "Sélectionnez les fichiers"
+    it: "Seleziona file"
+    pt: "Sel. Arq.s"
+    vi: "Chọn tệp"
   deep_learning.download_tip:
     zh: 如需使用梅卡曼德通用模型，请前往下载中心下载相应深度学习模型包。
     en: To use Mech-Mind general models, go to the Download Center to download the corresponding deep learning model packages.
@@ -4129,6 +4807,9 @@ texts:
     de: "Um allgemeine Mech-Mind-Modelle zu verwenden, gehen Sie zu Download-Center, um die entsprechenden Deep-Learning-Modellpakete herunterzuladen."
     es: "Para usar los modelos generales de Mech-Mind, vaya al Centro de descargas para descargar los paquetes de modelo de aprendizaje profundo correspondientes."
     fr: "Pour utiliser les modèles généraux Mech-Mind, accédez au Centre de téléchargement pour télécharger les packages de modèles d'apprentissage profond correspondants."
+    it: "Per utilizzare i modelli generali Mech-Mind, andare al Centro download per scaricare i pacchetti modello di deep learning corrispondenti."
+    pt: "Para usar os modelos gerais da Mech-Mind, acesse a Central de downloads para baixar os pacotes de modelo de aprendizado profundo correspondentes."
+    vi: "Để sử dụng các mô hình chung của Mech-Mind, hãy truy cập Trung tâm tải xuống để tải xuống các gói mô hình học sâu tương ứng."
   deep_learning.memory_pattern:
     zh: '显存占用率：\s*\d+%\s*\([\d.]+GB/[\d.]+GB\)'
     en: 'Memory usage:\s*\d+%\s*\([\d.]+GB/[\d.]+GB\)'
@@ -4137,6 +4818,9 @@ texts:
     de: "Speichernutzung:\\s*\\d+%\\s*\\([\\d.]+GB/[\\d.]+GB\\)"
     es: "Uso de memoria:\\s*\\d+%\\s*\\([\\d.]+GB/[\\d.]+GB\\)"
     fr: "Utilisation de la mémoire :\\s*\\d+%\\s*\\([\\d.]+GB/[\\d.]+GB\\)"
+    it: "Utilizzo memoria:\\s*\\d+%\\s*\\([\\d.]+GB/[\\d.]+GB\\)"
+    pt: "Uso de memória:\\s*\\d+%\\s*\\([\\d.]+GB/[\\d.]+GB\\)"
+    vi: "Mức sử dụng bộ nhớ:\\s*\\d+%\\s*\\([\\d.]+GB/[\\d.]+GB\\)"
   deep_learning.operation_mode:
     zh: 运行模式
     en: Operation mode
@@ -4145,6 +4829,9 @@ texts:
     de: "Betriebsmodus"
     es: "Modo de operación"
     fr: "Mode de fonctionnement"
+    it: "Modalità di funzionamento"
+    pt: "Operação modo"
+    vi: "Chế độ vận hành"
   deep_learning.hardware_type:
     zh: 硬件类型
     en: Hardware type
@@ -4153,6 +4840,9 @@ texts:
     de: "Hardwaretyp"
     es: "Tipo de hardware"
     fr: "Type de matériel"
+    it: "Tipo di hardware"
+    pt: "Hardware tipo"
+    vi: "Loại phần cứng"
   deep_learning.model_efficiency:
     zh: 模型效率
     en: Model efficiency
@@ -4161,6 +4851,9 @@ texts:
     de: "Modelleffizienz"
     es: "Eficiencia del modelo"
     fr: "Efficacité du modèle"
+    it: "Efficienza del modello"
+    pt: "Eficiência do modelo"
+    vi: "Hiệu suất mô hình"
   deep_learning.operation_mode_phrases:
     zh:
       - 共享模式
@@ -4211,6 +4904,9 @@ texts:
       - "infèrent en parallèle"
       - "améliore la vitesse d'exécution"
       - "consomme plus de ressources"
+    it: ["Modalità condivisione", "messi in coda per l'inferenza", "risparmia risorse di runtime", "Modalità prestazioni", "inferenze in parallelo", "migliora la velocità di esecuzione", "consuma più risorse di runtime"]
+    pt: ["Modo de compartilhamento", "entram em fila para a inferência", "economiza recursos de execução", "Modo de desempenho", "inferências em paralelo", "aumenta a velocidade de execução", "consome mais recursos de execução"]
+    vi: ["Chế độ chia sẻ", "xếp hàng để suy luận", "tiết kiệm tài nguyên thời gian chạy", "Chế độ hiệu suất", "suy luận song song", "cải thiện tốc độ chạy", "tiêu tốn nhiều tài nguyên thời gian chạy hơn"]
   deep_learning.hardware_phrases:
     zh:
       - CPU
@@ -4254,6 +4950,9 @@ texts:
       - "augmentera"
       - "temps d'inférence"
       - "réduira la précision de reconnaissance"
+    it: ["CPU", "GPU (predefinito)", "GPU (ottimizzazione)", "aumenterà", "tempo di inferenza", "ridurrà la precisione del riconoscimento"]
+    pt: ["CPU", "GPU (padrão)", "GPU (otimização)", "aumenta", "tempo de inferência", "reduz a precisão de reconhecimento"]
+    vi: ["CPU", "GPU (mặc định)", "GPU (tối ưu hóa)", "tăng", "thời gian suy luận", "giảm độ chính xác nhận dạng"]
   deep_learning.hardware_duration:
     zh: '预计需要\s*5\s*~\s*15\s*分钟'
     en: 'expected to\s*take\s*5\s*to\s*15\s*minutes'
@@ -4262,6 +4961,9 @@ texts:
     de: "5\\s*bis\\s*15\\s*Minuten"
     es: "5\\s*a\\s*15\\s*minutos"
     fr: "devrait\\s*prendre 5 à 15 minutes"
+    it: "dovrebbe\\s*richiedere da 5 a 15 minuti"
+    pt: "deve\\s*levar de 5 a 15 minutos"
+    vi: "dự kiến\\s*mất 5 đến 15 phút"
   deep_learning.efficiency_phrase:
     zh: 仅Mech-DLK 2.4.0之后导出的模型可进行效率配置
     en: only supports models exported by Mech-DLK 2.4.0 or above
@@ -4270,6 +4972,9 @@ texts:
     de: "unterstützt nur Modelle, die von Mech-DLK 2.4.0 oder höher exportiert wurden"
     es: "solo es compatible con modelos exportados por Mech-DLK 2.4.0 o superior"
     fr: "ne prend en charge que les modèles exportés par Mech-DLK 2.4.0 ou version ultérieure"
+    it: "supporta solo modelli esportati da Mech-DLK 2.4.0 o versioni successive"
+    pt: "só oferece suporte a modelos exportados pelo Mech-DLK 2.4.0 ou superior"
+    vi: "chỉ hỗ trợ các mô hình được xuất bởi Mech-DLK 2.4.0 trở lên"
   deep_learning.headers:
     zh:
       - 缓存模型包名称
@@ -4334,6 +5039,9 @@ texts:
       - "Efficacité du modèle"
       - "État du paquet de modèle"
       - "Opération"
+    it: ["Pacchetto modello disponibile", "Nome progetto", "Tipo di pacchetto modello", "Modalità di funzionamento", "Tipo di hardware", "Efficienza del modello", "Stato del pacchetto modello", "Operazione"]
+    pt: ["Disponível pacote de modelo", "Projeto nome", "Tipo de pacote de modelo", "Operação modo", "Hardware tipo", "Eficiência do modelo", "Status do pacote de modelo", "Operação"]
+    vi: ["Gói mô hình khả dụng", "Tên dự án", "Loại gói mô hình", "Chế độ vận hành", "Loại phần cứng", "Hiệu suất mô hình", "Trạng thái gói mô hình", "Thao tác"]
   global_variables.headers:
     zh:
       - 编号
@@ -4396,6 +5104,9 @@ texts:
       - "Valeur actuelle"
       - "Paramètres liés"
       - "Communication"
+    it: ["ID", "Nome variabile", "Commento", "Modalità", "Tipo di dato", "Valore iniziale", "Valore corrente", "Parametri associati", "Comunicazione"]
+    pt: ["ID", "Variável nome", "Comentário", "Modo", "Dados tipo", "Inicial valor", "Atual valor", "Parâmetros vinculados", "Comunicação"]
+    vi: ["ID", "Tên biến", "Bình luận", "Chế độ", "Kiểu dữ liệu", "Giá trị ban đầu", "Giá trị hiện tại", "Tham số ràng buộc", "Truyền thông"]
   camera.menu.manager:
     zh: 2D相机管理
     en: 2D Camera Management
@@ -4404,6 +5115,9 @@ texts:
     de: "2D-Kameraverwaltung"
     es: "Gestión de cámaras 2D"
     fr: "Gestion des cameras 2D"
+    it: "Gestione fotocamera 2D"
+    pt: "Câmera 2D Gerenciamento"
+    vi: "Quản lý camera 2D"
   camera.menu.output:
     zh: 2D相机输出信号配置
     en: 2D Camera Output Signal Configuration
@@ -4412,6 +5126,9 @@ texts:
     de: "2D-Kamera-Ausgangssignalkonfiguration"
     es: "Configuración de la señal de salida de la cámara 2D"
     fr: "Configuration du signal de sortie camera 2D"
+    it: "Configurazione segnale di uscita della fotocamera 2D"
+    pt: "Câmera 2D Saída Sinal Configuração"
+    vi: "Cấu hình tín hiệu đầu ra camera 2D"
   camera.menu.rename:
     zh: 重命名
     en: Rename
@@ -4420,6 +5137,9 @@ texts:
     de: "Umbenennen"
     es: "Cambiar nombre"
     fr: "Renommer"
+    it: "Rinomina"
+    pt: "Renomear"
+    vi: "Đổi tên"
   camera.menu.delete:
     zh: 删除
     en: Delete
@@ -4428,6 +5148,9 @@ texts:
     de: "Löschen"
     es: "Eliminar"
     fr: "Supprimer"
+    it: "Elimina"
+    pt: "Excluir"
+    vi: "Xóa"
   camera.message.yes:
     zh: 是(Y)
     en: "Yes"
@@ -4436,6 +5159,9 @@ texts:
     de: "Ja"
     es: "Yes"
     fr: "Oui"
+    it: "Yes"
+    pt: "Yes"
+    vi: "Yes"
   camera.message.no:
     zh: 否(N)
     en: "No"
@@ -4444,6 +5170,9 @@ texts:
     de: "Nein"
     es: "No"
     fr: "Non"
+    it: "No"
+    pt: "No"
+    vi: "No"
   camera.quit_title:
     zh: 设置未完成
     en: Configuration not completed
@@ -4452,6 +5181,9 @@ texts:
     de: "Konfiguration nicht abgeschlossen"
     es: "Configuración no completada"
     fr: "Configuration non terminée"
+    it: "Configurazione non completata"
+    pt: "Configuração não concluído"
+    vi: "Cấu hình chưa hoàn thành"
   camera.quit_message:
     zh: 退出后，所有操作将不会被保存，是否确认退出？
     en: All configurations will not be saved after you exit. Are you sure you want to exit?
@@ -4460,6 +5192,9 @@ texts:
     de: "Nach dem Beenden werden alle Konfigurationen nicht gespeichert. Möchten Sie wirklich beenden?"
     es: "Todas las configuraciones no se guardarán después de salir. ¿Está seguro de que desea salir?"
     fr: "Toutes les configurations ne seront pas enregistrées après votre fermeture. Êtes-vous sûr de vouloir quitter\u00a0?"
+    it: "Tutte le configurazioni non verranno salvate dopo l'uscita. Uscire?"
+    pt: "Nenhuma configuração será salva após sair. Tem certeza de que deseja sair?"
+    vi: "Tất cả cấu hình sẽ không được lưu sau khi bạn thoát. Bạn có chắc muốn thoát không?"
   camera.delete_prefix:
     zh: 确定要删除相机
     en: Are you sure you want to delete camera
@@ -4468,6 +5203,9 @@ texts:
     de: "Möchten Sie die Kamera „"
     es: "¿Está seguro de que desea eliminar la cámara \""
     fr: "Etes-vous sur de vouloir supprimer la camera \""
+    it: "Eliminare la fotocamera \""
+    pt: "Tem certeza você deseja excluir câmera \""
+    vi: "Bạn có chắc muốn xóa camera \""
   camera.connect_prefix:
     zh: 连接相机
     en: "Camera "
@@ -4476,6 +5214,9 @@ texts:
     de: "Kamera"
     es: "La cámara"
     fr: "Caméra "
+    it: "Telecamera "
+    pt: "Câmera "
+    vi: "Camera "
   camera.connect_suffix:
     zh: 成功。
     en: " connected successfully."
@@ -4484,6 +5225,9 @@ texts:
     de: "erfolgreich verbunden."
     es: "se conectó correctamente."
     fr: " connectée avec succès."
+    it: " connessa con successo."
+    pt: " conectado com sucesso."
+    vi: " kết nối thành công."
   camera.resolution_prefix:
     zh: 相机分辨率：
     en: "Camera resolution: "
@@ -4492,6 +5236,9 @@ texts:
     de: "Kameraauflösung:"
     es: "Resolución de la cámara:"
     fr: "Resolution de la camera :"
+    it: "Risoluzione telecamera:"
+    pt: "Câmera resolução:"
+    vi: "Độ phân giải camera:"
   camera.log.connected:
     zh: 已连接
     en: ""
@@ -4500,6 +5247,9 @@ texts:
     de: "verbunden"
     es: "conectó"
     fr: "connecté"
+    it: "connesso"
+    pt: "conectado"
+    vi: "đã kết nối"
   camera.log.disconnected:
     zh: 已断开
     en: ""
@@ -4508,6 +5258,9 @@ texts:
     de: "getrennt"
     es: "desconectó"
     fr: "déconnecté"
+    it: "disconnesso"
+    pt: "desconectado"
+    vi: "đã ngắt kết nối"
   camera.log.connect_success:
     zh: 连接成功
     en: ""
@@ -4516,6 +5269,9 @@ texts:
     de: "erfolgreich verbunden"
     es: "se conectó correctamente"
     fr: "connecté avec succes"
+    it: "connessa con successo"
+    pt: "conectado com sucesso"
+    vi: "kết nối thành công"
   camera.log.disconnect_success:
     zh: 断开成功
     en: ""
@@ -4524,6 +5280,9 @@ texts:
     de: "erfolgreich getrennt"
     es: "se desconectó correctamente"
     fr: "déconnecté avec succes"
+    it: "disconnessa con successo"
+    pt: "desconectado com sucesso"
+    vi: "ngắt kết nối thành công"
   camera.log.start_capture:
     zh: 开始采集图像
     en: ""
@@ -4532,6 +5291,9 @@ texts:
     de: "Bildaufnahme wird gestartet."
     es: "Iniciando la adquisición de imágenes."
     fr: "Demarrage de l'acquisition d'image."
+    it: "Avvio dell'acquisizione delle immagini."
+    pt: "Iniciando a aquisição de imagens."
+    vi: "Bắt đầu thu nhận hình ảnh."
   camera.log.stop_capture:
     zh: 停止采集图像
     en: ""
@@ -4540,6 +5302,9 @@ texts:
     de: "Bildaufnahme wird beendet."
     es: "Deteniendo la adquisición de imágenes."
     fr: "Arret de l'acquisition d'image."
+    it: "Arresto dell'acquisizione delle immagini."
+    pt: "Parando a aquisição de imagens."
+    vi: "Đang dừng thu nhận hình ảnh."
   camera.manager.window_title:
     zh: 2D相机管理
     en: 2D Camera Management
@@ -4548,6 +5313,9 @@ texts:
     de: "2D-Kameraverwaltung"
     es: "Gestión de cámaras 2D"
     fr: "Gestion des cameras 2D"
+    it: "Gestione fotocamera 2D"
+    pt: "Câmera 2D Gerenciamento"
+    vi: "Quản lý camera 2D"
   camera.manager.list_label:
     zh: 相机列表
     en: Camera List
@@ -4556,6 +5324,9 @@ texts:
     de: "Kameraliste"
     es: "Lista de cámaras"
     fr: "Liste des cameras"
+    it: "Elenco telecamere"
+    pt: "Câmera Lista"
+    vi: "Danh sách camera"
   camera.manager.add:
     zh: 添加
     en: Add
@@ -4564,6 +5335,9 @@ texts:
     de: "Hinzufügen"
     es: "Agregar"
     fr: "Ajouter"
+    it: "Aggiungi"
+    pt: "Adicionar"
+    vi: "Thêm"
   camera.manager.empty_list:
     zh: 暂无相机，请添加
     en: "No camera added yet\nPlease add a camera first"
@@ -4574,6 +5348,9 @@ texts:
     de: "Noch keine Kamera hinzugefügt\nBitte fügen Sie zuerst eine Kamera hinzu"
     es: "Aún no se ha añadido ninguna cámara\nAñada primero una cámara"
     fr: "Aucune camera ajoutee pour le moment\nVeuillez d'abord ajouter une camera"
+    it: "Nessuna fotocamera aggiunta\nAggiungere prima una fotocamera"
+    pt: "Nenhuma câmera adicionada ainda\nAdicione uma câmera primeiro"
+    vi: "Chưa thêm camera nào\nVui lòng thêm camera trước"
   camera.manager.info_label:
     zh: 相机信息
     en: Camera Info
@@ -4582,6 +5359,9 @@ texts:
     de: "Kamerainfo"
     es: "Información de la cámara"
     fr: "Informations de la camera"
+    it: "Info telecamera"
+    pt: "Informações da câmera"
+    vi: "Thông tin camera"
   camera.manager.supported_models:
     zh: 支持的相机型号
     en: Supported camera models
@@ -4590,6 +5370,9 @@ texts:
     de: "Unterstützte Kameramodelle"
     es: "Modelos de cámara compatibles"
     fr: "Modeles de camera pris en charge"
+    it: "Modelli di fotocamera supportati"
+    pt: "Modelos de câmera suportados"
+    vi: "Mẫu camera được hỗ trợ"
   camera.manager.serial_number:
     zh: 序列号
     en: Serial number
@@ -4598,6 +5381,9 @@ texts:
     de: "Seriennummer"
     es: "Número de serie"
     fr: "Numero de serie"
+    it: "Numero di serie"
+    pt: "Número de série"
+    vi: "Số serial"
   camera.manager.ip_address:
     zh: IP地址
     en: IP address
@@ -4606,6 +5392,9 @@ texts:
     de: "IP-Adresse"
     es: "Dirección IP"
     fr: "Adresse IP"
+    it: "Indirizzo IP"
+    pt: "IP endereço"
+    vi: "Địa chỉ IP"
   camera.manager.type:
     zh: 类型
     en: Type
@@ -4614,6 +5403,9 @@ texts:
     de: "Typ"
     es: "Tipo"
     fr: "Type"
+    it: "Tipo"
+    pt: "Tipo"
+    vi: "Loại"
   camera.manager.firmware:
     zh: 固件版本
     en: Firmware version
@@ -4622,6 +5414,9 @@ texts:
     de: "Firmware-Version"
     es: "Versión del firmware"
     fr: "Version du firmware"
+    it: "Versione firmware"
+    pt: "Versão do firmware"
+    vi: "Phiên bản firmware"
   camera.manager.empty_info:
     zh:
       - 序列号
@@ -4678,6 +5473,9 @@ texts:
       - "-"
       - "Version du firmware"
       - "-"
+    it: ["Numero di serie", "-", "Indirizzo IP", "-", "Tipo", "-", "Versione firmware", "-"]
+    pt: ["Número de série", "-", "IP endereço", "-", "Tipo", "-", "Versão do firmware", "-"]
+    vi: ["Số serial", "-", "Địa chỉ IP", "-", "Loại", "-", "Phiên bản firmware", "-"]
   camera.manager.preview_label:
     zh: 实时图像预览
     en: Live Image Preview
@@ -4686,6 +5484,9 @@ texts:
     de: "Live-Bildvorschau"
     es: "Vista previa de imagen en vivo"
     fr: "Apercu image en direct"
+    it: "Anteprima immagine in tempo reale"
+    pt: "Visualização de imagem em tempo real"
+    vi: "Xem trước hình ảnh trực tiếp"
   camera.manager.no_image:
     zh: 暂无图像
     en: No image to display
@@ -4694,6 +5495,9 @@ texts:
     de: "Kein Bild zum Anzeigen"
     es: "No hay imagen para mostrar"
     fr: "Aucune image a afficher"
+    it: "Nessuna immagine da visualizzare"
+    pt: "Não imagem para exibir"
+    vi: "Không có hình ảnh để hiển thị"
   camera.manager.message_label:
     zh: 消息框
     en: Messages
@@ -4702,6 +5506,9 @@ texts:
     de: "Nachrichten"
     es: "Mensajes"
     fr: "Messages"
+    it: "Messaggi"
+    pt: "Mensagens"
+    vi: "Tin nhắn"
   camera.manager.parameter_label:
     zh: 相机参数
     en: Camera Parameters
@@ -4710,6 +5517,9 @@ texts:
     de: "Kameraparameter"
     es: "Parámetros de la cámara"
     fr: "Parametres de la camera"
+    it: "Parametri telecamera"
+    pt: "Câmera Parâmetros"
+    vi: "Tham số camera"
   camera.manager.common_parameters:
     zh: 常用参数
     en: Common parameters
@@ -4718,6 +5528,9 @@ texts:
     de: "Allgemeine Parameter"
     es: "Parámetros comunes"
     fr: "Paramètres communs"
+    it: "Parametri comuni"
+    pt: "Comum parâmetros"
+    vi: "Tham số thông dụng"
   camera.manager.all_parameters:
     zh: 全部参数
     en: All parameters
@@ -4726,6 +5539,9 @@ texts:
     de: "Alle Parameter"
     es: "Todos los parámetros"
     fr: "Tous les parametres"
+    it: "Tutti i parametri"
+    pt: "Todos parâmetros"
+    vi: "Tất cả tham số"
   camera.manager.no_camera:
     zh: 暂未连接相机
     en: No camera connected
@@ -4734,6 +5550,9 @@ texts:
     de: "Keine Kamera verbunden"
     es: "No hay cámara conectada"
     fr: "Aucune camera connectee"
+    it: "Nessuna fotocamera collegata"
+    pt: "Não câmera conectado"
+    vi: "Không có camera kết nối"
   camera.manager.acquire:
     zh: 连续采集
     en: Acquire continuously
@@ -4742,6 +5561,9 @@ texts:
     de: "Kontinuierlich erfassen"
     es: "Adquisición continua"
     fr: "Acquérir en continu"
+    it: "Acquisisci continuamente"
+    pt: "Adquirir continuamente"
+    vi: "Thu nhận liên tục"
   camera.manager.acquiring_tip:
     zh: 如有相机正在采集图像，不支持在相机列表中进行连接、断开连接等操作
     en: When a camera is acquiring images, operations such as connecting or disconnecting in the camera list are not allowed.
@@ -4750,6 +5572,9 @@ texts:
     de: "Wenn eine Kamera Bilder erfasst, sind Vorgänge wie Verbinden oder Trennen in der Kameraliste nicht zulässig."
     es: "Cuando una cámara está adquiriendo imágenes, no se permiten operaciones como conectar o desconectar en la lista de cámaras."
     fr: "Lorsqu'une camera acquiert des images, les operations telles que la connexion ou la deconnexion dans la liste des cameras ne sont pas autorisees."
+    it: "Quando una telecamera sta acquisendo immagini, non sono consentite operazioni come la connessione o la disconnessione nell'elenco delle telecamere."
+    pt: "Quando uma câmera estiver adquirindo imagens, operações como conectar ou desconectar na lista de câmeras não são permitidas."
+    vi: "Khi camera đang thu nhận hình ảnh, không cho phép thao tác kết nối hoặc ngắt kết nối trong danh sách camera."
   camera.manager.stop:
     zh: 停止采集
     en: ""
@@ -4758,6 +5583,9 @@ texts:
     de: "Aufnahme stoppen"
     es: "Detener adquisición"
     fr: "Arreter l'acquisition"
+    it: "Arresta acquisizione"
+    pt: "Parar aquisição"
+    vi: "Dừng thu nhận"
   camera.add.window_title:
     zh: 添加相机
     en: Add Camera
@@ -4766,6 +5594,9 @@ texts:
     de: "Kamera hinzufügen"
     es: "Agregar cámara"
     fr: "Ajouter une camera"
+    it: "Aggiungi fotocamera"
+    pt: "Adicionar câmera"
+    vi: "Thêm camera"
   camera.add.confirm:
     zh: 确定
     en: OK
@@ -4774,6 +5605,9 @@ texts:
     de: "OK"
     es: "OK"
     fr: "OK"
+    it: "OK"
+    pt: "OK"
+    vi: "OK"
   camera.add.cancel:
     zh: 取消
     en: Cancel
@@ -4782,6 +5616,9 @@ texts:
     de: "Abbrechen"
     es: "Cancel"
     fr: "Annuler"
+    it: "Annulla"
+    pt: "Cancelar"
+    vi: "Hủy"
   camera.add.search_method:
     zh: 相机搜索方式
     en: Camera search method
@@ -4790,6 +5627,9 @@ texts:
     de: "Kamerasuchmethode"
     es: "Método de búsqueda de cámara"
     fr: "Méthode de recherche de caméra"
+    it: "Metodo di ricerca telecamera"
+    pt: "Método de busca de câmeras"
+    vi: "Phương pháp tìm kiếm camera"
   camera.add.auto_search:
     zh: 自动搜索
     en: Automatic search
@@ -4798,6 +5638,9 @@ texts:
     de: "Automatische Suche"
     es: "Búsqueda automática"
     fr: "Recherche automatique"
+    it: "Ricerca automatica"
+    pt: "Busca automática"
+    vi: "Tìm kiếm tự động"
   camera.add.ip_search:
     zh: 通过IP地址搜索
     en: Search by IP address
@@ -4806,6 +5649,9 @@ texts:
     de: "Suche nach IP-Adresse"
     es: "Buscar por dirección IP"
     fr: "Rechercher par adresse IP"
+    it: "Cerca per indirizzo IP"
+    pt: "Pesquisar por IP endereço"
+    vi: "Tìm kiếm theo địa chỉ IP"
   camera.add.search_results:
     zh: 搜索结果
     en: Search results
@@ -4814,6 +5660,9 @@ texts:
     de: "Suchergebnisse"
     es: "Resultados de búsqueda"
     fr: "Résultats de la recherche"
+    it: "Risultati della ricerca"
+    pt: "Pesquisar result.s"
+    vi: "Kết quả tìm kiếm"
   camera.add.message_label:
     zh: 提示
     en: Information
@@ -4822,6 +5671,9 @@ texts:
     de: "Information"
     es: "Información"
     fr: "Informations"
+    it: "Informazioni"
+    pt: "Informação"
+    vi: "Thông tin"
   camera.output.window_title:
     zh: 2D相机输出信号配置
     en: 2D Camera Output Signal Configuration
@@ -4830,6 +5682,9 @@ texts:
     de: "2D-Kamera-Ausgangssignalkonfiguration"
     es: "Configuración de la señal de salida de la cámara 2D"
     fr: "Configuration du signal de sortie camera 2D"
+    it: "Configurazione segnale di uscita della fotocamera 2D"
+    pt: "Câmera 2D Saída Sinal Configuração"
+    vi: "Cấu hình tín hiệu đầu ra camera 2D"
   camera.output.select_camera:
     zh: 选择相机
     en: Select camera
@@ -4838,6 +5693,9 @@ texts:
     de: "Kamera auswählen"
     es: "Seleccionar cámara"
     fr: "Selectionner une camera"
+    it: "Seleziona fotocamera"
+    pt: "Sel. câmera"
+    vi: "Chọn camera"
   camera.output.tooltip:
     zh: 不支持配置未连接相机的参数。
     en: Parameters cannot be configured for disconnected cameras.
@@ -4846,6 +5704,9 @@ texts:
     de: "Für nicht verbundene Kameras können keine Parameter konfiguriert werden."
     es: "No se pueden configurar parámetros para cámaras desconectadas."
     fr: "Les parametres ne peuvent pas etre configures pour des cameras deconnectees."
+    it: "I parametri non possono essere configurati per fotocamere disconnesse."
+    pt: "Parâmetros não pode ser configurado para desconectado cameras."
+    vi: "Không thể cấu hình tham số cho camera đã ngắt kết nối."
   camera.output.camera_management:
     zh: 相机管理
     en: Camera management
@@ -4854,6 +5715,9 @@ texts:
     de: "Kameraverwaltung"
     es: "Gestión de cámaras"
     fr: "Gestion des caméras"
+    it: "Gestione fotocamera"
+    pt: "Gerenciamento de câmeras"
+    vi: "Quản lý camera"
   camera.output.trigger_order_tab:
     zh: 工程触发顺序
     en: Project trigger order
@@ -4862,6 +5726,9 @@ texts:
     de: "Auslösefolge des Projekts"
     es: "Orden de disparo del proyecto"
     fr: "Projet trigger order"
+    it: "Ordine di attivazione del progetto"
+    pt: "Ordem de acionamento dos projetos"
+    vi: "Thứ tự kích hoạt dự án"
   camera.output.output_tab:
     zh: 输出通道配置
     en: Output line configuration
@@ -4870,6 +5737,9 @@ texts:
     de: "Konfiguration der Ausgangleitungen"
     es: "Configuración de la línea de salida"
     fr: "Configuration de la ligne de sortie"
+    it: "Configurazione linea di uscita"
+    pt: "Saída linha configuração"
+    vi: "Cấu hình đường đầu ra"
   camera.output.select_projects:
     zh: 选择需触发的工程
     en: Select the projects to trigger
@@ -4878,6 +5748,9 @@ texts:
     de: "Wählen Sie die auszulösenden Projekte aus"
     es: "Seleccione los proyectos a activar"
     fr: "Selectionner les projets a declencher"
+    it: "Seleziona i progetti da attivare"
+    pt: "Selecione o projects para disparar"
+    vi: "Chọn dự án để kích hoạt"
   camera.output.select_project:
     zh: 选择工程
     en: Select project
@@ -4886,6 +5759,9 @@ texts:
     de: "Projekt auswählen"
     es: "Seleccionar proyecto"
     fr: "Selectionner un projet"
+    it: "Seleziona progetto"
+    pt: "Selecionar projeto"
+    vi: "Chọn dự án"
   camera.output.empty:
     zh: 暂无内容，请先选择相机
     en: "No content yet\nPlease select a camera first"
@@ -4896,6 +5772,9 @@ texts:
     de: "Noch kein Inhalt\nBitte wählen Sie zuerst eine Kamera"
     es: "Aún no hay contenido\nSeleccione primero una cámara"
     fr: "Aucun contenu pour le moment\nVeuillez d'abord selectionner une camera"
+    it: "Nessun contenuto\nSelezionare prima una fotocamera"
+    pt: "Não content ainda\nSelecione um câmera primeiro"
+    vi: "Chưa có nội dung\nVui lòng chọn camera trước"
   camera.output.hint:
     zh: 此处只显示手动配置的输出通道。如需修改输出通道模式，可单击上方的“相机管理”按钮，在2D相机管理工具中进行修改。
     en: Only output lines configured in “Manual control” mode are shown here. To modify the output mode, click the "Camera management" button above and make changes in the 2D Camera Management tool.
@@ -4904,6 +5783,9 @@ texts:
     de: "Hier werden nur Ausgangsleitungen angezeigt, die im Modus „Manuelle Steuerung“ konfiguriert sind. Um den Ausgabemodus zu ändern, klicken Sie oben auf „Kameraverwaltung“ und nehmen die Änderungen im 2D-Kameraverwaltungstool vor."
     es: "Aquí solo se muestran las líneas de salida configuradas en el modo \\u201cControl manual\\u201d. Para modificar el modo de salida, haga clic en el botón \"Gestión de cámaras\" de arriba y realice los cambios en la herramienta de gestión de cámaras 2D."
     fr: "Seules les lignes de sortie configurees en mode \"Controle manuel\" sont affichees ici. Pour modifier le mode de sortie, cliquez sur le bouton \"Gestion des cameras\" ci-dessus et effectuez les modifications dans l'outil Gestion des cameras 2D."
+    it: "Qui vengono mostrate solo le linee di uscita configurate in modalità “Controllo manuale”. Per modificare la modalità di uscita, fare clic sul pulsante \"Gestione fotocamera\" sopra e apportare le modifiche nello strumento di gestione fotocamera 2D."
+    pt: "Apenas as linhas de saída configuradas no modo “Controle manual” são mostradas aqui. Para modificar o modo de saída, clique no botão \"Gerenciamento de câmeras\" acima e faça as alterações na ferramenta de gerenciamento de câmeras 2D."
+    vi: "Chỉ hiển thị dòng đầu ra được cấu hình ở chế độ “Điều khiển thủ công”. Để sửa đổi chế độ đầu ra, nhấn nút \"Quản lý camera\" ở trên và thay đổi trong công cụ Quản lý Camera 2D."
   camera.output.confirm:
     zh: 确认
     en: OK
@@ -4912,6 +5794,9 @@ texts:
     de: "OK"
     es: "Aceptar"
     fr: "OK"
+    it: "OK"
+    pt: "OK"
+    vi: "OK"
   camera.output.cancel:
     zh: 取消
     en: Cancel
@@ -4920,6 +5805,9 @@ texts:
     de: "Abbrechen"
     es: "Cancelar"
     fr: "Annuler"
+    it: "Annulla"
+    pt: "Cancelar"
+    vi: "Hủy"
   camera.output.close:
     zh: 关闭
     en: Close
@@ -4928,6 +5816,9 @@ texts:
     de: "Schließen"
     es: "关闭"
     fr: "Fermer"
+    it: "Chiudi"
+    pt: "Fechar"
+    vi: "Đóng"
   camera.output.connected:
     zh: 已连接
     en: Connected
@@ -4936,6 +5827,9 @@ texts:
     de: "Verbunden"
     es: "Conectado"
     fr: "Connecté"
+    it: "Connesso"
+    pt: "Conectado"
+    vi: "Đã kết nối"
   camera.output.not_connected:
     zh: 未连接
     en: Not connected
@@ -4944,3 +5838,6 @@ texts:
     de: "Nicht verbunden"
     es: "No conectado"
     fr: "Non connecté"
+    it: "Non collegato"
+    pt: "Not conectado"
+    vi: "Chưa kết nối"

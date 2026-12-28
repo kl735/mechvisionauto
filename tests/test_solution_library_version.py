@@ -1,6 +1,7 @@
 """仅在临时安装目录和公共目录中验证版本切换、筛选和数据保护。"""
 
 import json
+from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
@@ -35,6 +36,28 @@ def installations(tmp_path, monkeypatch):
     monkeypatch.setattr(win32api, "GetFileVersionInfo", lambda exe, key: versions[Path(exe)])
     monkeypatch.setenv("MECH_VISION_EXE", str(new[0]))
     return old, new
+
+
+def test_application_template_docs_use_current_language(tmp_path, monkeypatch):
+    folder = tmp_path / "resource_89"
+    config = folder / "config"
+    config.mkdir(parents=True)
+    monkeypatch.setattr(library, "online_resource_dirs", lambda: [folder])
+    settings = replace(load_settings(), ui_language="vi")
+    monkeypatch.setattr(library, "load_settings", lambda: settings)
+    (config / "config_zh.json").write_text(json.dumps({
+        "project_resource_translate_name": "模板", "docs_url": "https://example.org/zh/",
+    }), encoding="utf-8")
+    with pytest.raises(FileNotFoundError):
+        library.application_template_info("模板")
+    local = config / "config_vi.json"
+    card = {"project_resource_translate_name": "Mẫu"}
+    local.write_text(json.dumps(card), encoding="utf-8")
+    with pytest.raises(KeyError, match="docs_url"):
+        library.application_template_info("模板")
+    for url, expected in [(None, False), ("https://example.org/vi/", True)]:
+        local.write_text(json.dumps({**card, "docs_url": url}), encoding="utf-8")
+        assert library.application_template_info("模板") == ("Mẫu", expected)
 
 
 def test_version_switch_uses_matching_request_cache_and_library(installations, tmp_path, monkeypatch):

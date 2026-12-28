@@ -406,8 +406,7 @@ def _card_name(resource_dir: Path) -> str:
     ).strip()
 
 
-def card_display_name(name: str) -> str:
-    """把任意语言的卡片名换成当前界面上显示的名称。"""
+def _find_card_dir(name: str) -> Path | None:
     for resource_dir in online_resource_dirs():
         config_dir = resource_dir / "config"
         if not config_dir.is_dir():
@@ -423,8 +422,30 @@ def card_display_name(name: str) -> str:
             if translated:
                 known.add(translated)
         if name in known:
-            return _card_name(resource_dir) or name
-    return name
+            return resource_dir
+    return None
+
+
+def card_display_name(name: str) -> str:
+    """把任意语言的卡片名换成当前界面上显示的名称。"""
+    directory = _find_card_dir(name)
+    return (_card_name(directory) or name) if directory else name
+
+
+def application_template_info(name: str) -> tuple[str, bool]:
+    """严格读取本语言的模板名和教程可用性，只有显式 null 表示无教程。"""
+    directory = _find_card_dir(name)
+    if directory is None:
+        raise LookupError(f"未找到应用模板资源：{name}")
+    path = directory / "config" / f"config_{load_settings().ui_language}.json"
+    config = _load_json(path)
+    title = config.get("project_resource_translate_name")
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError(f"缺少应用模板名称：{path}")
+    url = config["docs_url"]
+    if url is not None and (not isinstance(url, str) or not url.strip()):
+        raise ValueError(f"应用模板 docs_url 无效：{path}")
+    return title.strip(), url is not None
 
 
 def remove_online_card(name: str) -> str | None:
