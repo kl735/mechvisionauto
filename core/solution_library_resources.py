@@ -1,5 +1,5 @@
 # coding: utf-8
-"""管理公共目录下的案例库分组配置和在线资源缓存。"""
+"""管理当前启动版本的案例库分组配置和在线资源缓存。"""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import stat
+import time
 import uuid
 from pathlib import Path
 
@@ -14,11 +15,8 @@ from core.path_config import load_paths
 from core.settings_config import load_settings
 
 
-SOLUTION_LIBRARY_DIR = load_paths().solution_library_dir
-LIBRARY_GROUP_PATH = SOLUTION_LIBRARY_DIR / "library_group.json"
-ONLINE_DIR = SOLUTION_LIBRARY_DIR / "online"
-CURRENT_VERSION = load_settings().solution_library.version
-# 教学示例卡片的难度排序权重
+# 教学示例的分类 ID 跨语言不变。
+_TEACHING_CATEGORY_ID = "0ef25f24-c3ff-4a2e-8f62-1dd63e192ff8"
 DIFFICULTY_ORDER = {
     "beginner": 0,
     "intermediate": 1,
@@ -31,19 +29,26 @@ def _remove_readonly(func, path, _exc_info) -> None:
     func(path)
 
 
+def library_group_path() -> Path:
+    """在访问分组文件前校验启动版本对应的案例库。"""
+    return load_paths().solution_library_dir / "library_group.json"
+
+
 def clear_online_resources() -> None:
     """删除本地 online 目录，不影响 library_group.json。"""
-    if ONLINE_DIR.exists():
-        shutil.rmtree(ONLINE_DIR, onexc=_remove_readonly)
+    online = load_paths().solution_library_dir / "online"
+    if online.exists():
+        shutil.rmtree(online, onexc=_remove_readonly)
 
 
 def online_resource_dirs() -> list[Path]:
     """返回 online 下的 resource_* 目录。"""
-    if not ONLINE_DIR.is_dir():
+    online = load_paths().solution_library_dir / "online"
+    if not online.is_dir():
         return []
     return sorted(
         path
-        for path in ONLINE_DIR.iterdir()
+        for path in online.iterdir()
         if path.is_dir() and path.name.startswith("resource_")
     )
 
@@ -51,6 +56,61 @@ def online_resource_dirs() -> list[Path]:
 def count_online_resources() -> int:
     """返回已下载的 online 资源目录数量。"""
     return len(online_resource_dirs())
+
+
+def _download_snapshot() -> dict[Path, tuple[int, int]]:
+    """记录分组及每个包的文件大小和修改时间，不能只看目录数量。"""
+    resources = online_resource_dirs()
+    if not resources:
+        raise ValueError("online 中尚无 resource_* 资源目录")
+    files = {library_group_path()}
+    language = load_settings().ui_language
+    for directory in resources:
+        # 下载验证要求本语言配置已落盘，不能把中文回退误认为下载完成。
+        package_path = directory / "package.json"
+        config_path = directory / "config" / f"config_{language}.json"
+        package = _load_json(package_path)
+        config = _load_json(config_path)
+        if not isinstance(package, dict) or not package.get("card_resource_pack_id"):
+            raise ValueError(f"缺少资源包编号：{package_path}")
+        if not isinstance(config, dict) or not config.get("project_resource_translate_name"):
+            raise ValueError(f"缺少卡片名称：{config_path}")
+        files.update(path for path in directory.rglob("*") if path.is_file())
+    snapshot = {}
+    for path in files:
+        info = path.stat()
+        if not info.st_size:
+            raise ValueError(f"文件仍为空：{path}")
+        snapshot[path] = (info.st_size, info.st_mtime_ns)
+    return snapshot
+
+
+def wait_for_downloaded_catalog(timeout: float = 30) -> list[dict]:
+    """界面结束下载后，等文件稳定并在读取前后核对快照，避免使用半写入的目录。"""
+    deadline = time.monotonic() + timeout
+    previous = None
+    stable_since = 0.0
+    reason = "尚未读取资源"
+    while time.monotonic() < deadline:
+        try:
+            snapshot = _download_snapshot()
+            if snapshot != previous:
+                previous = snapshot
+                stable_since = time.monotonic()
+                reason = f"资源文件还在变化（{len(snapshot)} 个文件）"
+            elif time.monotonic() - stable_since >= 2:
+                catalog = online_category_catalog()
+                if not any(c["cards"] or any(s["cards"] for s in c["subgroups"]) for c in catalog):
+                    raise ValueError("当前版本没有可见的案例卡片")
+                if snapshot == _download_snapshot():
+                    return catalog
+                reason = "读取分类和卡片期间文件发生变化"
+                previous = None
+        except (OSError, ValueError, KeyError) as exc:
+            previous = None
+            reason = str(exc)
+        time.sleep(0.3)
+    raise TimeoutError(f"{timeout} 秒内案例库未写入完成：{reason}")
 
 
 def parse_version(value) -> tuple[int, ...]:
@@ -101,14 +161,15 @@ def _config_file(resource_dir: Path) -> Path:
 
 def library_categories() -> list[dict]:
     """读取 library_group.json，返回当前版本可见的一级/二级分类。"""
-    data = _load_json(LIBRARY_GROUP_PATH)
+    data = _load_json(library_group_path())
+    version = load_paths().mech_vision_version
     categories: list[dict] = []
     for group in data.get("group") or []:
-        if parse_version(group.get("min_version")) > CURRENT_VERSION:
+        if parse_version(group.get("min_version")) > version:
             continue
         subgroups: list[dict] = []
         for sub in group.get("subgroup") or []:
-            if parse_version(sub.get("min_version")) > CURRENT_VERSION:
+            if parse_version(sub.get("min_version")) > version:
                 continue
             subgroups.append(
                 {
@@ -128,13 +189,14 @@ def library_categories() -> list[dict]:
 
 def remove_library_group(name: str) -> dict | None:
     """从 library_group.json 的 group 中删除指定中文分组。"""
-    data = _load_json(LIBRARY_GROUP_PATH)
+    path = library_group_path()
+    data = _load_json(path)
     groups = data.get("group") or []
     for index, group in enumerate(groups):
         if _display_name(group) != name:
             continue
         removed = groups.pop(index)
-        LIBRARY_GROUP_PATH.write_text(
+        path.write_text(
             json.dumps(data, ensure_ascii=False, indent=4),
             encoding="utf-8",
         )
@@ -144,12 +206,13 @@ def remove_library_group(name: str) -> dict | None:
 
 def rename_library_group(old_name: str, new_name: str) -> bool:
     """修改 library_group.json 中指定分组的中文名称。"""
-    data = _load_json(LIBRARY_GROUP_PATH)
+    path = library_group_path()
+    data = _load_json(path)
     for group in data.get("group") or []:
         if _display_name(group) != old_name:
             continue
         group[_display_name_key()] = new_name
-        LIBRARY_GROUP_PATH.write_text(
+        path.write_text(
             json.dumps(data, ensure_ascii=False, indent=4),
             encoding="utf-8",
         )
@@ -163,7 +226,8 @@ def rename_library_subgroup(
     new_name: str,
 ) -> bool:
     """修改指定一级分组下子分组的中文名称。"""
-    data = _load_json(LIBRARY_GROUP_PATH)
+    path = library_group_path()
+    data = _load_json(path)
     for group in data.get("group") or []:
         if _display_name(group) != group_name:
             continue
@@ -171,7 +235,7 @@ def rename_library_subgroup(
             if _display_name(subgroup) != old_name:
                 continue
             subgroup[_display_name_key()] = new_name
-            LIBRARY_GROUP_PATH.write_text(
+            path.write_text(
                 json.dumps(data, ensure_ascii=False, indent=4),
                 encoding="utf-8",
             )
@@ -185,7 +249,8 @@ def add_library_subgroup(
     subgroup_name: str,
 ) -> str | None:
     """在指定一级分组下新增子分组，返回新分组 UUID。"""
-    data = _load_json(LIBRARY_GROUP_PATH)
+    path = library_group_path()
+    data = _load_json(path)
     for group in data.get("group") or []:
         if _display_name(group) != group_name:
             continue
@@ -221,7 +286,7 @@ def add_library_subgroup(
                 "subgroup": [],
             }
         )
-        LIBRARY_GROUP_PATH.write_text(
+        path.write_text(
             json.dumps(data, ensure_ascii=False, indent=4),
             encoding="utf-8",
         )
@@ -234,7 +299,8 @@ def remove_library_subgroup(
     subgroup_name: str,
 ) -> dict | None:
     """从指定一级分组中删除子分组，并返回被删除的数据。"""
-    data = _load_json(LIBRARY_GROUP_PATH)
+    path = library_group_path()
+    data = _load_json(path)
     for group in data.get("group") or []:
         if _display_name(group) != group_name:
             continue
@@ -243,7 +309,7 @@ def remove_library_subgroup(
             if _display_name(subgroup) != subgroup_name:
                 continue
             removed = subgroups.pop(index)
-            LIBRARY_GROUP_PATH.write_text(
+            path.write_text(
                 json.dumps(data, ensure_ascii=False, indent=4),
                 encoding="utf-8",
             )
@@ -254,13 +320,14 @@ def remove_library_subgroup(
 
 def _visible_online_cards() -> list[dict]:
     cards: list[dict] = []
+    version = load_paths().mech_vision_version
     for resource_dir in online_resource_dirs():
         config_path = _config_file(resource_dir)
         package_path = resource_dir / "package.json"
         if not config_path.is_file() or not package_path.is_file():
             continue
         config = _load_json(config_path)
-        if parse_version(config.get("min_version")) > CURRENT_VERSION:
+        if parse_version(config.get("min_version")) > version:
             continue
         name = str(config.get("project_resource_translate_name") or "").strip()
         if not name:
@@ -277,17 +344,17 @@ def _visible_online_cards() -> list[dict]:
     return cards
 
 
-def _sorted_card_names(cards: list[dict], by_difficulty: bool) -> list[str]:
-    if by_difficulty:
-        ordered = sorted(
-            cards,
-            key=lambda card: (
-                DIFFICULTY_ORDER.get(str(card["difficulty"]), 99),
-                card["pack_id"],
-            ),
-        )
-    else:
-        ordered = sorted(cards, key=lambda card: card["pack_id"])
+def card_display_order(category_id: str, difficulty: str, pack_id: int) -> tuple[int, int]:
+    """分类内的展示顺序与 ZIP 条目顺序无关；仅教学示例优先按难度排序。"""
+    rank = DIFFICULTY_ORDER.get(difficulty, 99) if category_id == _TEACHING_CATEGORY_ID else 0
+    return rank, pack_id
+
+
+def _sorted_card_names(cards: list[dict]) -> list[str]:
+    ordered = sorted(
+        cards,
+        key=lambda card: card_display_order(card["group_parts"][0], card["difficulty"], card["pack_id"]),
+    )
     return [card["name"] for card in ordered]
 
 
@@ -299,14 +366,10 @@ def online_category_catalog() -> list[dict]:
 
     catalog: list[dict] = []
     for category in library_categories():
-        by_difficulty = category["id"] == "0ef25f24-c3ff-4a2e-8f62-1dd63e192ff8"
         if category["subgroups"]:
             subgroups = []
             for sub in category["subgroups"]:
-                names = _sorted_card_names(
-                    buckets.get((category["id"], sub["id"]), []),
-                    by_difficulty,
-                )
+                names = _sorted_card_names(buckets.get((category["id"], sub["id"]), []))
                 subgroups.append(
                     {
                         "id": sub["id"],
@@ -328,10 +391,7 @@ def online_category_catalog() -> list[dict]:
                 "id": category["id"],
                 "name": category["name"],
                 "subgroups": [],
-                "cards": _sorted_card_names(
-                    buckets.get((category["id"],), []),
-                    by_difficulty,
-                ),
+                "cards": _sorted_card_names(buckets.get((category["id"],), [])),
             }
         )
     return catalog
@@ -346,8 +406,7 @@ def _card_name(resource_dir: Path) -> str:
     ).strip()
 
 
-def card_display_name(name: str) -> str:
-    """把任意语言的卡片名换成当前界面上显示的名称。"""
+def _find_card_dir(name: str) -> Path | None:
     for resource_dir in online_resource_dirs():
         config_dir = resource_dir / "config"
         if not config_dir.is_dir():
@@ -363,8 +422,30 @@ def card_display_name(name: str) -> str:
             if translated:
                 known.add(translated)
         if name in known:
-            return _card_name(resource_dir) or name
-    return name
+            return resource_dir
+    return None
+
+
+def card_display_name(name: str) -> str:
+    """把任意语言的卡片名换成当前界面上显示的名称。"""
+    directory = _find_card_dir(name)
+    return (_card_name(directory) or name) if directory else name
+
+
+def application_template_info(name: str) -> tuple[str, bool]:
+    """严格读取本语言的模板名和教程可用性，只有显式 null 表示无教程。"""
+    directory = _find_card_dir(name)
+    if directory is None:
+        raise LookupError(f"未找到应用模板资源：{name}")
+    path = directory / "config" / f"config_{load_settings().ui_language}.json"
+    config = _load_json(path)
+    title = config.get("project_resource_translate_name")
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError(f"缺少应用模板名称：{path}")
+    url = config["docs_url"]
+    if url is not None and (not isinstance(url, str) or not url.strip()):
+        raise ValueError(f"应用模板 docs_url 无效：{path}")
+    return title.strip(), url is not None
 
 
 def remove_online_card(name: str) -> str | None:

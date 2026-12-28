@@ -28,14 +28,14 @@ python -m pytest -o addopts= -q tests/test_ui_text.py tests/test_image_similarit
 
 ### 2. 配置本机路径与语言
 
-确认能手动启动 Mech-Vision 并新建空白方案。在 [config/paths.yaml](config/paths.yaml) 中填写本机路径，在 [config/settings.yaml](config/settings.yaml) 中设置界面语言和案例库版本。也可以用环境变量临时覆盖部分设置：
+确认能手动启动 Mech-Vision 并新建空白方案。在 [config/paths.yaml](config/paths.yaml) 中填写本机路径，在 [config/settings.yaml](config/settings.yaml) 中设置界面语言。切换版本只需修改 `paths.mech_vision_exe`，或用优先级更高的环境变量临时覆盖：
 
 ```powershell
 $env:MECH_VISION_EXE = "D:\Mech-Vision\mmind_vision.exe"
 $env:MECH_UI_LANGUAGE = "zh"
 ```
 
-语言可选中文 `zh`、英文 `en`、日文 `ja`、韩文 `ko`、德文 `de`、西班牙文 `es`。**先在软件中切换语言，再设置相同的语言代码。** 环境变量优先于 YAML，只影响当前 PowerShell 会话及其子进程，不会切换软件语言。
+语言可选中文 `zh`、英文 `en`、日文 `ja`、韩文 `ko`、德文 `de`、西班牙文 `es`、法文 `fr`、意大利文 `it`、葡萄牙文 `pt`、越南文 `vi`。**先在软件中切换语言，再设置相同的语言代码。** 例如越南语界面使用 `$env:MECH_UI_LANGUAGE = "vi"`。环境变量优先于 YAML，只影响当前 PowerShell 会话及其子进程，不会切换软件语言。
 
 ### 3. 运行第一条桌面用例
 
@@ -141,21 +141,29 @@ python -m pytest -o addopts= -v tests/accuracy --html=artifacts/report.html --se
   welcome:
     test_vis_file: "D:/测试方案/工程1/工程1.vis"
     test_solution_dir: "D:/测试方案"
-    test_solution_path: "D:/mechvisionauto"
+    test_solution_path: "."
     not_solution_dir: "D:/普通文件夹"
     open_project_folder: "D:/测试方案/工程1"
 ```
 
 - `test_vis_file` 是可独立打开的 `.vis` 文件。`test_solution_dir` 是方案根目录，需包含 `.msoln` 和其中声明的各个 `工程名/工程名.vis`。工程名和步骤从文件读取，无需与示例相同。
-- `test_solution_path` 是 `test_VIS_018783` 预期的“打开方案”对话框**初始目录**，不会设置对话框路径。若软件记住了上次位置，请核对实际初始目录。
+- `test_solution_path` 是 `test_VIS_018783` 预期的“打开方案”对话框**初始目录**，`.` 表示当前仓库根目录，不会设置对话框路径。若软件记住了上次位置，请核对实际初始目录。
+- 应用模板按当前语言的案例资源验证教程入口：`docs_url` 为 `null` 时验证入口不显示；有链接时仍点击并对照 `config/links.yaml` 校验浏览器地址。
 - `not_solution_dir` 是存在但不含方案的普通目录。`open_project_folder` 是包含 `.vis`、但本身不是方案的工程目录。
 
 </details>
 
 <details>
-<summary>案例库：公共目录、下载和数据恢复</summary>
+<summary>案例库：版本目录、下载和数据恢复</summary>
 
-`paths.solution_library_dir` 或 `SOLUTION_LIBRARY_DIR` 应指向软件实际使用的公共目录，例如 `C:/Users/Public/Documents/Mech-Mind/Mech-Vision-2.2.3/resource/solution_library`，而不是安装目录或 `online` 子目录。将 `config/settings.yaml` 中的 `solution_library.version` 设为对应版本。
+切换 `paths.mech_vision_exe`（或 `MECH_VISION_EXE`）后重新运行 pytest。测试读取 EXE 文件版本的前三段，统一用于 `/card_info` 的 `version`、快照缓存和卡片版本筛选。`language` 来自 `ui_language` 或 `MECH_UI_LANGUAGE`，应与客户端界面语言一致。
+
+备份、清空、下载校验和恢复使用同一个案例库，按 `library_group.json` 识别，不能仅凭空目录或 `online` 是否存在判断。只检查以下两处：
+
+- `<EXE 所在目录>/resource/vision/solution_library`（实测 2.1.2）。
+- `<Windows 公共文档>/Mech-Mind/Mech-Vision-<版本>/resource/solution_library`（实测 2.2.2、2.2.3）。
+
+首次使用请先启动对应版本并初始化案例库。版本无法读取、两处均未初始化或两处都有分组文件、目录与 `SOLUTION_LIBRARY_DIR` 不一致时停止操作，不搜索其他版本。若曾设置旧变量，在 PowerShell 中执行 `Remove-Item Env:SOLUTION_LIBRARY_DIR -ErrorAction SilentlyContinue`。
 
 分组用例需要 `library_group.json`，卡片用例需要 `online/` 中有对应资源。下载和教程跳转需要联网。部分用例会修改分组、删除卡片或清空缓存，首次执行前请备份重要数据。
 
@@ -188,7 +196,7 @@ python -m pytest -o addopts= -v tests/accuracy --html=artifacts/report.html --se
 
 - [tests/](tests/)：按功能模块组织测试用例和夹具。
 - [pages/](pages/)：通过 Page Object 封装窗口、菜单、弹窗与控件操作。
-- [控件定位](config/locators/ui_locators.yaml) · [六语言文案](config/expectations/ui_texts.yaml) · [文档与下载链接](config/links.yaml)。
+- [控件定位](config/locators/ui_locators.yaml) · [多语言文案](config/expectations/ui_texts.yaml) · [文档与下载链接](config/links.yaml)。
 - [core/](core/)、[test_support/](test_support/)、[services/](services/)、[utils/](utils/)：分别负责应用与配置、测试流程、SDK 调用和通用工具。
 
 进一步阅读：[项目结构](docs/项目结构.md) · [UI 定位配置规范](docs/UI定位配置规范.md)

@@ -14,18 +14,22 @@ from tempfile import mkdtemp
 from core.path_config import load_paths
 
 
-RESOURCES = {"library_group", "online", "camera_solution", "temp_solution"}
+LIBRARY_RESOURCES = {"library_group", "online"}
+RESOURCES = LIBRARY_RESOURCES | {"camera_solution", "temp_solution"}
 
 
-def _targets(temp: Path) -> dict[str, Path]:
+def _targets(temp: Path, resources: set[str]) -> dict[str, Path]:
     paths = load_paths()
-    return {
-        "library_group": paths.solution_library_dir / "library_group.json",
-        "online": paths.solution_library_dir / "online",
+    targets = {
         "camera_solution": paths.camera.solution_dir,
         # 只清理本次子进程独占的 --basetemp，不扫描系统临时目录。
         "temp_solution": temp / "pytest",
     }
+    if resources & LIBRARY_RESOURCES:
+        library = paths.solution_library_dir
+        targets["library_group"] = library / "library_group.json"
+        targets["online"] = library / "online"
+    return targets
 
 
 def _signature(path: Path) -> dict[str, str] | None:
@@ -117,7 +121,7 @@ def protect_data(resources: set[str], temp: Path, blocked: dict[str, str]):
     """准备失败不启动用例；恢复失败保留快照，并阻止本轮依赖该资源的用例。"""
     result = CaseResult()
     snapshots = {}
-    targets = _targets(temp) if resources else {}
+    targets = _targets(temp, resources) if resources else {}
     try:
         for name in sorted(resources):
             snapshots[name] = _Snapshot.capture(targets[name])

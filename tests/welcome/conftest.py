@@ -1,6 +1,7 @@
 # coding: utf-8
 """欢迎页测试专用夹具。"""
 
+import os
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -9,11 +10,40 @@ import pytest
 
 from core.mech_vision_app import MechVisionApp, wait_for_main_window
 from core.path_config import load_paths
+from core.settings_config import load_settings
 from pages.main_window_page import MainWindowPage
 from pages.welcome.welcome_page import SolutionLibraryPanel, WelcomePage
 from test_support.application import open_main_page, start_mech_vision
 from test_support.solution_files import read_solution_steps
+from test_support.solution_library_images import ServerResources, fetch_server_resources
 from utils.ui_wait import wait_until
+
+
+_LIBRARY_CACHE_ENV = "MECH_TEST_LIBRARY_SNAPSHOT_DIR"
+
+
+def pytest_collection_finish(session):
+    """隔离模式每个场景启动一个子进程，父进程只为本轮多条案例库用例共享临时 ZIP。"""
+    if not session.config.option.ui_timeout or session.config.option.collectonly:
+        return
+    if sum("server_resources" in item.fixturenames for item in session.items) < 2:
+        return
+    cache = TemporaryDirectory(prefix="mv-library-")
+    session.config.add_cleanup(cache.cleanup)
+    patch = pytest.MonkeyPatch()
+    patch.setenv(_LIBRARY_CACHE_ENV, cache.name)
+    session.config.add_cleanup(patch.undo)
+
+
+@pytest.fixture(scope="session")
+def server_resources() -> ServerResources:
+    paths = load_paths()
+    print(
+        f"案例库基线：version={paths.mech_vision_version_text}，"
+        f"language={load_settings().ui_language}，本地目录={paths.solution_library_dir}"
+    )
+    directory = os.environ.get(_LIBRARY_CACHE_ENV)
+    return fetch_server_resources(Path(directory) if directory else None)
 
 
 @pytest.fixture

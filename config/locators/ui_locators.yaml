@@ -56,6 +56,12 @@ pages:
       library_category_group:
         auto_id: ${page.vars.template_card_prefix}.widget_group
         control_type: Group
+      library_category_viewport:
+        class_name: QScrollArea
+        control_type: Group
+      library_category_scroll_button:
+        class_name: mmind::PushButton
+        control_type: Button
       library_card_list:
         auto_id: ${page.vars.template_card_prefix}.listView_cards
         control_type: List
@@ -874,11 +880,11 @@ pages:
       detailed_document:
         title: "{title}"
         control_type: Text
-      previous_button:
-        title: "{title}"
-        control_type: Button
-      next_button:
-        title: "{title}"
+      wizard_button_group:
+        class_name: mmind::WizardButtonWidget
+        control_type: Group
+      wizard_button:
+        class_name: mmind::PushButton
         control_type: Button
       open_button:
         title: "{title}"

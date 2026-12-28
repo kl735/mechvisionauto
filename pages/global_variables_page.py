@@ -233,7 +233,7 @@ class GlobalVariablesPage:
     MAX_VARIABLES = 100
     MAX_NAME_LENGTH = 128
     COMM_OFF = "false"
-    INITIAL_NA = "N/A"
+    INITIAL_NA = UiTextAttribute("global_variables.initial_na")
     TYPE_NAMES = {
         "String": "String",
         "Number": "Number",

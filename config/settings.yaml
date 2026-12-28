@@ -1,13 +1,12 @@
 schema_version: 1
 
 # 相机序列号可用环境变量 CAMERA_SN 覆盖。
-# 界面语言可用环境变量 MECH_UI_LANGUAGE 覆盖，只允许 zh、en、ja、ko、de 或 es。
+# 界面语言可用环境变量 MECH_UI_LANGUAGE 覆盖，只允许 zh、en、ja、ko、de、es、fr、it、pt 或 vi。
 
-ui_language: zh
+ui_language: vi
 
-solution_library:
-  version: "2.2.3"
 camera:
   serial_number: EG77404AAK00002
 deep_learning:
   model_package_file: box_vision_1.72-1.82_20240724_01.dlkpack
+

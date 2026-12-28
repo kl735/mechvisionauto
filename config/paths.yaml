@@ -2,19 +2,19 @@ schema_version: 1
 
 # 机器相关的固定路径。相对路径按仓库根目录解析。
 # 下列环境变量非空时覆盖对应项：
-# MECH_VISION_EXE、SOLUTION_LIBRARY_DIR、
+# MECH_VISION_EXE、
 # CAMERA_SOLUTION_DIR、CAMERA_SOLUTION_BACKUP_DIR、DL_SOLUTION_DIR。
 
 paths:
+  # EXE 文件版本决定接口版本；从 EXE 安装目录和对应版本公共目录识别已初始化的案例库。
   mech_vision_exe: "D:/project/Mech-Vision & Mech-Viz-2.2.3/Mech-Vision/mmind_vision.exe"
-  # 案例库分组文件 library_group.json 和 online 下载缓存共用此公共目录。
-  solution_library_dir: "C:/Users/Public/Documents/Mech-Mind/Mech-Vision-2.2.3/resource/solution_library"
+  # mech_vision_exe: "D:/project/Mech-Vision & Mech-Viz-2.1.2-dev-12-09/Mech-Vision/mmind_vision.exe"
   text_font: "C:/Windows/Fonts/msyh.ttc"
   dl_model_cache: "C:/TEMP/dl_model_lib"
   welcome:
     test_vis_file: "E:/一维码_二维码_读码方案/工程1/工程1.vis"
     test_solution_dir: "E:/一维码_二维码_读码方案"
-    test_solution_path: "C:/Users/mech-mind/Desktop/MechvisionAuto"
+    test_solution_path: "."
     not_solution_dir: "E:/工具"
     open_project_folder: "C:/Users/mech-mind/2D工件识别（防错检查）/2D Target Object Recognition (Error-Proofing Check)"
   camera:

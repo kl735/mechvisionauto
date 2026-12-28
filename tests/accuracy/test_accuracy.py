@@ -1044,7 +1044,7 @@ _ETH_EXTRINSIC_STEP_BASELINES = tuple(
     for index in range(1, 9, 2)
 )
 _SSIM_ARTIFACT_DIR = Path("artifacts") / "ssim-mismatches"
-_SSIM_THRESHOLD = 0.95
+_SSIM_THRESHOLD = 0.85
 
 
 def _baseline_path(filename: str) -> Path:

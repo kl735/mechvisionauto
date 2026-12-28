@@ -4,15 +4,15 @@
 from __future__ import annotations
 
 from core.ui_text import ui_label, ui_text
-from utils.ui_wait import wait_until
 
-from .base_panels import _AnalysisSubPanel
+from .base_panels import _AnalysisSubPanel, _WizardPanel
 
 
-class _ExtrinsicDetailPanel(_AnalysisSubPanel):
+class _ExtrinsicDetailPanel(_WizardPanel):
     """EIH/ETH 外参误差分析向导页面公共封装。"""
 
     PAGE_TITLE_KEY = ""
+    WAIT_FOR_ENABLED = True
 
     @property
     def PAGE_TITLE(self) -> str:
@@ -71,47 +71,6 @@ class _ExtrinsicDetailPanel(_AnalysisSubPanel):
         return self._visible_label(
             "detailed_document",
             "accuracy.detailed_document",
-        )
-
-    def previous_button(self):
-        """定位“上一步”按钮。"""
-        return self._wait_navigation_button(
-            "previous_button",
-            "accuracy.previous_button",
-        )
-
-    def next_button(self):
-        """定位“下一步”按钮。"""
-        return self._wait_navigation_button("next_button", "accuracy.next_button")
-
-    def _wait_navigation_button(self, locator_id: str, text_key: str):
-        """等待导航按钮可见且启用；ButtonWrapper 不提供 ``wait`` 方法。"""
-        button = self._visible_label(locator_id, text_key)
-
-        def ready_button():
-            try:
-                if button.is_visible() and button.is_enabled():
-                    return button
-            except Exception:
-                return None
-            return None
-
-        return wait_until(
-            ready_button,
-            timeout=self.page.timeout,
-            description=(
-                f"{self.ROOT_CLASS} 中导航按钮可见且启用："
-                f"{ui_label(text_key)!r}"
-            ),
-        )
-
-    def has_next_button(self) -> bool:
-        """判断当前页面是否包含“下一步”按钮。"""
-        next_title = ui_label("accuracy.next_button")
-        return any(
-            control.is_visible()
-            and control.window_text().strip() == next_title
-            for control in self.root().descendants(control_type="Button")
         )
 
     def description_texts(self) -> list[str]:
@@ -258,6 +217,7 @@ class EihEvaluationPanel(_ExtrinsicDetailPanel):
     """封装 EIH 外参误差的位姿数据评估页面。"""
 
     ROOT_CLASS = "mmind::EihEvaluationPage"
+    PREVIOUS_ONLY = True
     PAGE_TITLE_KEY = "accuracy.eih_extrinsic_page_title"
 
     def pose_data_label(self):
@@ -449,6 +409,7 @@ class EthRecommendationsPanel(_ExtrinsicDetailPanel):
     """封装 ETH 外参误差分析最终建议页面。"""
 
     ROOT_CLASS = "mmind::EthRecommendationsPage"
+    PREVIOUS_ONLY = True
     PAGE_TITLE_KEY = "accuracy.eth_extrinsic_page_title"
 
     def recommendation_texts(self) -> list[str]:

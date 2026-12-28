@@ -10,6 +10,8 @@ import time
 import win32con  # pyright: ignore[reportMissingModuleSource]
 import win32gui  # pyright: ignore[reportMissingModuleSource]
 import win32process  # pyright: ignore[reportMissingModuleSource]
+import win32ui  # pyright: ignore[reportMissingModuleSource]
+from PIL import Image
 from pywinauto import Application
 from pywinauto.application import ProcessNotFoundError
 
@@ -131,6 +133,52 @@ def process_id_from_window(hwnd: int) -> int:
     """返回窗口所属进程 ID。"""
     _, process_id = win32process.GetWindowThreadProcessId(hwnd)
     return process_id
+
+
+def click_window_point(hwnd: int, point) -> None:
+    """向目标窗口点击 UIA 屏幕点。Qt 自绘列表的 Select 不会同步底部方案名。"""
+    x, y = win32gui.ScreenToClient(hwnd, (point.x, point.y))
+    _, _, width, height = win32gui.GetClientRect(hwnd)
+    if not (0 <= x < width and 0 <= y < height):
+        raise ValueError(f"点击点不在目标窗口内：{hwnd=}，{x=}，{y=}")
+    position = (y << 16) | x
+    win32gui.SendMessage(hwnd, win32con.WM_LBUTTONDOWN, win32con.MK_LBUTTON, position)
+    win32gui.SendMessage(hwnd, win32con.WM_LBUTTONUP, 0, position)
+
+
+def scroll_window_at(hwnd: int, point, notches: int) -> None:
+    """向没有 UIA ScrollPattern 的自绘列表发送滚轮消息，正值向上。"""
+    position = ((point.y & 0xFFFF) << 16) | (point.x & 0xFFFF)
+    delta = ((notches * 120) & 0xFFFF) << 16
+    win32gui.SendMessage(hwnd, win32con.WM_MOUSEWHEEL, delta, position)
+
+
+def capture_window_region(hwnd: int, rect) -> Image.Image:
+    """按 UIA 屏幕矩形裁剪目标窗口的渲染图，避免桌面其他窗口遮挡。"""
+    left, top, right, bottom = win32gui.GetWindowRect(hwnd)
+    if not (left <= rect.left < rect.right <= right and top <= rect.top < rect.bottom <= bottom):
+        raise ValueError(f"截图区域不完整：{rect}，窗口={(left, top, right, bottom)}")
+    size = right - left, bottom - top
+    dc = win32gui.GetWindowDC(hwnd)
+    source = win32ui.CreateDCFromHandle(dc)
+    target = source.CreateCompatibleDC()
+    bitmap = win32ui.CreateBitmap()
+    try:
+        bitmap.CreateCompatibleBitmap(source, *size)
+        previous = target.SelectObject(bitmap)
+        try:
+            # PW_RENDERFULLCONTENT：直接让目标窗口绘制，不从桌面复制像素。
+            if not ctypes.windll.user32.PrintWindow(hwnd, target.GetSafeHdc(), 2):
+                raise RuntimeError(f"PrintWindow 截图失败：{hwnd=}")
+            image = Image.frombuffer("RGB", size, bitmap.GetBitmapBits(True), "raw", "BGRX", 0, 1)
+            return image.crop((rect.left - left, rect.top - top, rect.right - left, rect.bottom - top))
+        finally:
+            target.SelectObject(previous)
+    finally:
+        win32gui.DeleteObject(bitmap.GetHandle())
+        target.DeleteDC()
+        source.DeleteDC()
+        win32gui.ReleaseDC(hwnd, dc)
 
 
 def visible_process_windows(process_id: int) -> list[int]:

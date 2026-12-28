@@ -19,7 +19,8 @@ import win32con
 import win32event
 import win32job
 
-from test_support.case_data import RESOURCES, protect_data
+from core.path_config import load_paths
+from test_support.case_data import LIBRARY_RESOURCES, RESOURCES, protect_data
 
 
 DEFAULT_TIMEOUT = 360
@@ -105,7 +106,7 @@ def _run_isolated(item, seconds, resources, blocked):
         with TemporaryDirectory(prefix="mv-case-", ignore_cleanup_errors=True) as directory:
             temp = Path(directory)
             with protect_data(resources, temp, blocked) as result:
-                reports = _run_worker(item, seconds, temp)
+                reports = _run_worker(item, seconds, temp, resources)
                 result.passed = all(r.passed for r in reports) and any(r.when == "call" for r in reports)
             # 只有父进程完成数据校验后才提交结果，避免恢复失败同时留下通过记录。
             if (temp / "allure").is_dir():
@@ -134,7 +135,7 @@ def _run_isolated(item, seconds, resources, blocked):
     item.ihook.pytest_runtest_logfinish(nodeid=item.nodeid, location=item.location)
 
 
-def _run_worker(item, seconds, temp):
+def _run_worker(item, seconds, temp, resources):
     # 每条用例独占一个 Job，子进程必须在导入测试和启动 Mech-Vision 之前加入。
     # 不按进程名清理，用户已打开的同名实例不属于这个 Job。
     name = f"Local\\MechVisionAuto-{uuid4().hex}"
@@ -152,6 +153,11 @@ def _run_worker(item, seconds, temp):
         args.append(f"--alluredir={temp / 'allure'}")
     env = os.environ.copy()
     env.pop("PYTEST_ADDOPTS", None)  # 子进程不得重复清空父进程的报告目录。
+    if resources & LIBRARY_RESOURCES:
+        # 锁定父进程备份时的启动路径；子进程独立读取版本并校验目录一致性。
+        paths = load_paths()
+        env["MECH_VISION_EXE"] = str(paths.mech_vision_exe)
+        env["SOLUTION_LIBRARY_DIR"] = str(paths.solution_library_dir)
     job = win32job.CreateJobObject(None, name)
     try:
         info = win32job.QueryInformationJobObject(job, win32job.JobObjectExtendedLimitInformation)

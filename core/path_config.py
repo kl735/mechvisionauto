@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import cached_property
 import os
 from pathlib import Path
 from typing import Any
@@ -17,7 +18,6 @@ DEFAULT_PATHS_FILE = (
 )
 _ENV_OVERRIDES = {
     ("mech_vision_exe",): "MECH_VISION_EXE",
-    ("solution_library_dir",): "SOLUTION_LIBRARY_DIR",
     ("camera", "solution_dir"): "CAMERA_SOLUTION_DIR",
     ("camera", "solution_backup_dir"): "CAMERA_SOLUTION_BACKUP_DIR",
     ("deep_learning", "solution_dir"): "DL_SOLUTION_DIR",
@@ -26,6 +26,29 @@ _ENV_OVERRIDES = {
 
 class PathConfigurationError(ValueError):
     """路径配置缺失、类型错误或包含未知字段。"""
+
+
+def _file_version(exe: Path) -> tuple[int, int, int]:
+    """读取 Windows 文件版本的前三段，不依赖安装文件夹名称或构建号。"""
+    import win32api
+
+    if exe.name.lower() != "mmind_vision.exe" or not exe.is_file():
+        raise PathConfigurationError(f"请检查 Mech-Vision 启动路径：{exe}")
+    try:
+        info = win32api.GetFileVersionInfo(str(exe), "\\")
+        ms, ls = info["FileVersionMS"], info["FileVersionLS"]
+    except (win32api.error, KeyError) as exc:
+        raise PathConfigurationError(f"无法读取 Mech-Vision 文件版本：{exe}") from exc
+    version = (ms >> 16, ms & 0xFFFF, ls >> 16)
+    if version == (0, 0, 0):
+        raise PathConfigurationError(f"Mech-Vision 文件版本无效：{exe}")
+    return version
+
+
+def _public_documents() -> Path:
+    from win32com.shell import shell, shellcon  # pyright: ignore[reportMissingModuleSource]
+
+    return Path(shell.SHGetFolderPath(0, shellcon.CSIDL_COMMON_DOCUMENTS, 0, 0))
 
 
 @dataclass(frozen=True)
@@ -59,12 +82,61 @@ class AppPaths:
     """仓库里需要按机器调整的固定路径。"""
 
     mech_vision_exe: Path
-    solution_library_dir: Path
     text_font: Path
     dl_model_cache: Path
     welcome: WelcomePaths
     camera: CameraPaths
     deep_learning: DeepLearningPaths
+
+    @cached_property
+    def mech_vision_version(self) -> tuple[int, int, int]:
+        return _file_version(self.mech_vision_exe)
+
+    @property
+    def mech_vision_version_text(self) -> str:
+        """接口 version、快照文件名和公共目录使用相同的三段 EXE 版本。"""
+        return ".".join(map(str, self.mech_vision_version))
+
+    @property
+    def solution_library_dir(self) -> Path:
+        """只在当前 EXE 的安装目录和同版本公共目录中选择唯一已初始化的案例库。"""
+        version = self.mech_vision_version_text
+        root = _public_documents() / "Mech-Mind"
+        product = root / f"Mech-Vision-{version}"
+        public = product / "resource" / "solution_library"
+        install = self.mech_vision_exe.parent
+        bundled = install / "resource" / "vision" / "solution_library"
+        candidates = (
+            (public, (root, product)),
+            (bundled, (self.mech_vision_exe, install, install / "resource")),
+        )
+        initialized = []
+        for directory, ancestors in candidates:
+            group = directory / "library_group.json"
+            for path in (*ancestors, directory.parent, directory, group, directory / "online"):
+                if path.is_symlink() or path.is_junction():
+                    raise PathConfigurationError(f"案例库路径不能使用符号链接或目录联接：{path}")
+            # 新版安装目录也可能有空壳；online 则会在全量下载测试中被主动清空。
+            if group.is_file():
+                initialized.append(directory)
+        if not initialized:
+            raise PathConfigurationError(
+                f"Mech-Vision {version} 案例库未初始化，未找到 library_group.json："
+                f"{public} 或 {bundled}。请先启动 {self.mech_vision_exe} 并初始化案例库。"
+            )
+        if len(initialized) > 1:
+            raise PathConfigurationError(
+                f"Mech-Vision {version} 存在两个已初始化的案例库，无法确定客户端使用的目录："
+                f"{public} 和 {bundled}。已停止操作。"
+            )
+        library = initialized[0]
+        override = os.environ.get("SOLUTION_LIBRARY_DIR", "").strip()
+        if override and Path(override) != library:
+            raise PathConfigurationError(
+                f"SOLUTION_LIBRARY_DIR={override} 与启动版本不符，请清除此变量。"
+                f"预期案例库：{library}"
+            )
+        return library
 
 
 class PathConfig:
@@ -114,9 +186,6 @@ class PathConfig:
         return AppPaths(
             mech_vision_exe=_leaf(
                 paths, "mech_vision_exe", repo_root
-            ),
-            solution_library_dir=_leaf(
-                paths, "solution_library_dir", repo_root
             ),
             text_font=_leaf(paths, "text_font", repo_root),
             dl_model_cache=_leaf(paths, "dl_model_cache", repo_root),

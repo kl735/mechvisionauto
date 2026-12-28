@@ -12,10 +12,10 @@ from core.ui_text import ui_label, ui_text
 from pages.pose_input_dialog import PoseInputDialog, clipboard_text
 from utils.window_helper import activate_window, get_foreground_window_info
 
-from .base_panels import _AnalysisSubPanel
+from .base_panels import _AnalysisSubPanel, _WizardPanel
 
 
-class _RobotDetailPanel(_AnalysisSubPanel):
+class _RobotDetailPanel(_WizardPanel):
     """机器人检查入口打开后的二级页面公共封装。"""
 
     PAGE_TITLE_KEY = ""
@@ -74,26 +74,6 @@ class _RobotDetailPanel(_AnalysisSubPanel):
         except Exception:
             label.invoke()
 
-    def previous_button(self):
-        """定位“上一步”按钮。"""
-        return self._visible_label(
-            "previous_button",
-            "accuracy.previous_button",
-        )
-
-    def next_button(self):
-        """定位“下一步”按钮。"""
-        return self._visible_label("next_button", "accuracy.next_button")
-
-    def has_next_button(self) -> bool:
-        """判断当前二级页面是否包含“下一步”按钮。"""
-        next_title = ui_label("accuracy.next_button")
-        return any(
-            control.is_visible()
-            and control.window_text().strip() == next_title
-            for control in self.root().descendants(control_type="Button")
-        )
-
     def description_texts(self) -> list[str]:
         """返回除页面标题和“详细文档”外的说明文本。"""
         excluded = {
@@ -131,6 +111,7 @@ class DhParametersCheckPanel(_RobotDetailPanel):
     """封装“DH参数检查”二级页面。"""
 
     ROOT_CLASS = "mmind::DHParametersCheckPage"
+    PREVIOUS_ONLY = True
     PAGE_TITLE_KEY = "accuracy.dh_page_title"
 
     def explanation(self) -> str:
@@ -269,6 +250,7 @@ class RobotAbsoluteAccuracyRecommendationsPanel(_RobotDetailPanel):
     """封装机器人绝对精度检查的最终建议页面。"""
 
     ROOT_CLASS = "mmind::RecommendationsPage"
+    PREVIOUS_ONLY = True
     PAGE_TITLE_KEY = "accuracy.absolute_accuracy_page_title"
 
     def recommendation_texts(self) -> list[str]:
@@ -564,6 +546,7 @@ class RobotRepeatabilityEvaluationPanel(_RobotDetailPanel):
     """封装机器人重复精度的位姿数据评估页面。"""
 
     ROOT_CLASS = "mmind::EvaluationErrorPage"
+    PREVIOUS_ONLY = True
     PAGE_TITLE_KEY = "accuracy.repeatability_page_title"
     # IMAGE_SIZE_FILTER：评估页如出现该尺寸以上图片，需补充对应基线。
     UNCONFIGURED_IMAGE_MIN_SIZE = 100

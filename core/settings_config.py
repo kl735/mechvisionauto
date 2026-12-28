@@ -17,7 +17,7 @@ DEFAULT_LINKS_FILE = _CONFIG_DIR / "links.yaml"
 DEFAULT_SETTINGS_FILE = _CONFIG_DIR / "settings.yaml"
 _CAMERA_SN_ENV = "CAMERA_SN"
 _UI_LANGUAGE_ENV = "MECH_UI_LANGUAGE"
-UI_LANGUAGES = ("zh", "en", "ja", "ko", "de", "es")
+UI_LANGUAGES = ("zh", "en", "ja", "ko", "de", "es", "fr", "it", "pt", "vi")
 
 
 class SettingsConfigurationError(ValueError):
@@ -34,13 +34,6 @@ class AppLinks:
     step_help: str
     application_templates: dict[str, str]
     help_links: dict[str, str]
-
-
-@dataclass(frozen=True)
-class SolutionLibrarySettings:
-    """案例库版本。"""
-
-    version: tuple[int, ...]
 
 
 @dataclass(frozen=True)
@@ -62,7 +55,6 @@ class AppSettings:
     """不随路径变化、但仍需集中调整的参数。"""
 
     ui_language: str
-    solution_library: SolutionLibrarySettings
     camera: CameraSettings
     deep_learning: DeepLearningSettings
 
@@ -165,7 +157,6 @@ def _validate_settings(raw: Mapping[str, Any], path: Path) -> AppSettings:
         {
             "schema_version",
             "ui_language",
-            "solution_library",
             "camera",
             "deep_learning",
         },
@@ -174,11 +165,6 @@ def _validate_settings(raw: Mapping[str, Any], path: Path) -> AppSettings:
     ui_language = _text(raw, "ui_language", env_name=_UI_LANGUAGE_ENV)
     if ui_language not in UI_LANGUAGES:
         raise SettingsConfigurationError(f"ui_language 只能是 {'/'.join(UI_LANGUAGES)}")
-    library = _group(
-        raw,
-        "solution_library",
-        {"version"},
-    )
     camera = _group(raw, "camera", {"serial_number"})
     deep_learning = _group(
         raw,
@@ -187,9 +173,6 @@ def _validate_settings(raw: Mapping[str, Any], path: Path) -> AppSettings:
     )
     return AppSettings(
         ui_language=ui_language,
-        solution_library=SolutionLibrarySettings(
-            version=_version(_text(library, "version"), "solution_library.version"),
-        ),
         camera=CameraSettings(
             serial_number=_text(
                 camera,
@@ -293,10 +276,3 @@ def _localized_text(value: Any, language: str | None, label: str) -> str:
 
 def _apply_language(value: str, language: str) -> str:
     return value.replace("{language}", language)
-
-
-def _version(value: str, label: str) -> tuple[int, ...]:
-    parts = value.split(".")
-    if not parts or any(not part.isdigit() for part in parts):
-        raise SettingsConfigurationError(f"{label} 必须是点分数字版本")
-    return tuple(int(part) for part in parts)

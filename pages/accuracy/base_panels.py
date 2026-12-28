@@ -699,10 +699,73 @@ class ToolIntroductionPanel(_AnalysisSubPanel):
         return items
 
 
-class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
+class _WizardPanel(_AnalysisSubPanel):
+    """相机、机器人和外参向导共用的导航栏。"""
+
+    PREVIOUS_ONLY = False
+    WAIT_FOR_ENABLED = False
+
+    def _navigation_buttons(self, *, target: str | None = None) -> list:
+        # 按钮组可能是步骤页的兄弟节点，先确认当前步骤，再从右侧内容页查找。
+        self.page.wait_for_visible_class(self.ROOT_CLASS)
+        group_query = self._panel_criteria("wizard_button_group")
+        button_query = self._panel_criteria("wizard_button")
+        deadline = time.monotonic() + self.page.timeout
+        state = "未找到向导按钮组"
+        while time.monotonic() < deadline:
+            content = self.page.current_content_page()
+            groups = [
+                group for group in content.descendants(**group_query)
+                if group.is_visible()
+            ]
+            state = f"可见按钮组数量={len(groups)}"
+            if len(groups) == 1:
+                buttons = [
+                    button for button in groups[0].children(**button_query)
+                    if button.is_visible()
+                ]
+                # 两个按钮同类且无 AutomationId，按实际左右关系区分，不依赖枚举顺序。
+                buttons.sort(key=lambda button: button.rectangle().left)
+                rects = [button.rectangle() for button in buttons]
+                state += f"，按钮范围={rects}"
+                pair = (
+                    len(rects) == 2
+                    and rects[0].right <= rects[1].left
+                    and max(rects[0].top, rects[1].top) < min(rects[0].bottom, rects[1].bottom)
+                )
+                # 双按钮页短暂缺一项时，不能把唯一可见的“下一步”当作“上一步”点击。
+                single = len(rects) == 1 and (
+                    target is None or (target == "previous" and self.PREVIOUS_ONLY)
+                )
+                if pair or single:
+                    if target is None or not self.WAIT_FOR_ENABLED:
+                        return buttons
+                    if buttons[0 if target == "previous" else 1].is_enabled():
+                        return buttons
+                    state += "，目标按钮未启用"
+            time.sleep(0.1)
+        raise TimeoutError(
+            f"{self.ROOT_CLASS} 无法确定向导导航按钮 {target or '布局'}：{state}"
+        )
+
+    def previous_button(self):
+        """定位向导的上一步按钮。"""
+        return self._navigation_buttons(target="previous")[0]
+
+    def next_button(self):
+        """定位向导的下一步按钮。"""
+        return self._navigation_buttons(target="next")[1]
+
+    def has_next_button(self) -> bool:
+        """按实际可见按钮判断，不将禁用的下一步误判为不存在。"""
+        return len(self._navigation_buttons()) == 2
+
+
+class CameraIntrinsicCheckPanel(_WizardPanel):
     """封装点击“检查相机内参”后显示的检查步骤页面。"""
 
     ROOT_CLASS = "mmind::IntriCheckPage"
+    PREVIOUS_ONLY = True
 
     def is_open(self) -> bool:
         """判断内参引导页或其嵌套页面是否可见。"""
@@ -822,14 +885,6 @@ class CameraIntrinsicCheckPanel(_AnalysisSubPanel):
     def is_open_viewer_enabled(self) -> bool:
         """返回 Viewer“打开”按钮是否可用。"""
         return bool(self.open_viewer_button().is_enabled())
-
-    def previous_button(self):
-        """定位底部“上一步”按钮。"""
-        return self._visible_label(
-            "previous_button",
-            "accuracy.previous_button",
-            container=self.page.current_content_page(),
-        )
 
     def page_elements(self) -> dict:
         """汇总新页面中已封装的文本和可交互元素。"""
